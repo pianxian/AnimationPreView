@@ -327,13 +327,37 @@ function Set-RegistryValue {
 
     Invoke-Action -Description "Set registry value '$Path' name '$Name' to '$Value'" -Action {
         if (-not (Test-Path $Path)) {
-            New-Item -Path $Path -Force | Out-Null
+            Ensure-RegistryPath -Path $Path
         }
 
         if ([string]::IsNullOrEmpty($Name)) {
             Set-Item -Path $Path -Value $Value
         } else {
             New-ItemProperty -Path $Path -Name $Name -Value $Value -PropertyType String -Force | Out-Null
+        }
+    }
+}
+
+function Ensure-RegistryPath {
+    param(
+        [string]$Path
+    )
+
+    if (Test-Path $Path) {
+        return
+    }
+
+    $normalizedPath = $Path -replace '^Registry::', ''
+    $segments = $normalizedPath -split '\\'
+    if ($segments.Length -lt 2) {
+        throw "Registry path is invalid: $Path"
+    }
+
+    $currentPath = "Registry::$($segments[0])"
+    for ($index = 1; $index -lt $segments.Length; $index += 1) {
+        $currentPath = "$currentPath\$($segments[$index])"
+        if (-not (Test-Path $currentPath)) {
+            New-Item -Path $currentPath -Force | Out-Null
         }
     }
 }
