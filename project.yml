@@ -6,7 +6,6 @@ options:
 settings:
   base:
     SWIFT_VERSION: 5.0
-    PRODUCT_BUNDLE_IDENTIFIER: com.bandian.svgapreview
     GENERATE_INFOPLIST_FILE: YES
     DEVELOPMENT_TEAM: ""
     SUPPORTS_MACCATALYST: NO
@@ -15,9 +14,41 @@ targets:
     type: application
     platform: macOS
     sources:
-      - path: svgapreView
+      - path: HostApp
     settings:
       base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bandian.svgapreview
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+    dependencies:
+      - target: SVGAPreviewExtension
+        embed: true
+    scheme:
+      testTargets: []
+  SVGAPreviewExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: QuickLookExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bandian.svgapreview.extension
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: SVGA Preview
+        INFOPLIST_KEY_NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.preview
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewProvider
+          QLIsDataBasedPreview: YES
+          QLSupportedContentTypes:
+            - com.bandian.svga
+        INFOPLIST_KEY_UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.bandian.svga
+            UTTypeDescription: SVGA Animation File
+            UTTypeConformsTo:
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - svga
+              public.mime-type:
+                - application/octet-stream
     scheme:
       testTargets: []

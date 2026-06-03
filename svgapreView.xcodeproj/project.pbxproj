@@ -7,239 +7,132 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		02041508521C4DB19CFEA75C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 49E94E37E409CB4E4CC12CF6 /* Assets.xcassets */; };
-		05E3B7766FC04C7783D80AED /* SVGAPreviewLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35380D36E2F9C84605972606 /* SVGAPreviewLogger.swift */; };
-		0B5E34688B58A47A38E95217 /* FontUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C3C34AAFFD406FDD93EB2E /* FontUtility.swift */; };
-		0FD73E11EFDDC8EAC8C3F80B /* SVGAWebPlayerCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BA4B7D67855797034BB1152 /* SVGAWebPlayerCommand.swift */; };
-		1498DA490ECED983259A1511 /* SVGAPreviewActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273C4EBD9BB65662BDB37170 /* SVGAPreviewActionButton.swift */; };
-		16EB01A5926A46EEFEECC8C5 /* SVGAPreviewProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2016EA40F2E85191DACA7D90 /* SVGAPreviewProgress.swift */; };
-		1D6F3FCE7DC0FEBD46E14DA1 /* SVGAWebPlayerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B9FD5E867DA0D45EE2740D7 /* SVGAWebPlayerViewModel.swift */; };
-		1E83F4F97BE3E3F429587F48 /* SVGAPreviewHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52CF819DA0A3A2C40CC1230 /* SVGAPreviewHeaderView.swift */; };
-		224A8D6020AAC46C0CDA4E16 /* SVGAPreviewApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A927928A2564D1F1CF1802 /* SVGAPreviewApp.swift */; };
-		27C3DBF1533E2FA0805641C6 /* SVGAPreviewInfoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EF3A997C21EC29BADD1850A /* SVGAPreviewInfoRow.swift */; };
-		3DEB46CEE11A4409E73C932B /* SVGAPreviewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA88B9784D2B56064F7C4C9 /* SVGAPreviewScreen.swift */; };
-		458E80705330C8F9F53630F7 /* SVGAPreviewJSMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2038D28A3CC66284B1B7F237 /* SVGAPreviewJSMessage.swift */; };
-		4E69837E558F26CC41195C29 /* SVGAPreviewInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 275D2802CFAC980FDD557BB4 /* SVGAPreviewInfoView.swift */; };
-		51B2A90AE04383C909342AC7 /* SVGAPreviewProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED5883F9C5BBA254FF567EA3 /* SVGAPreviewProgressView.swift */; };
-		61B09EAD2AB6C6CCD16A6A06 /* SVGALocalFileImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A2586D71AC8778529B2F82 /* SVGALocalFileImportService.swift */; };
-		6B23E3593A37D4DA658ABD7A /* index.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 20CE8BEDFD2EB843CD1B3488 /* index.min.js */; };
-		6E600B3A24F3DBED6B728734 /* SVGAPreviewFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532140458E4EEC9E2706E50F /* SVGAPreviewFile.swift */; };
-		7863E28312A2C16F04076F95 /* SVGAPreviewControlBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E851883F994ADCF931EE62FE /* SVGAPreviewControlBarView.swift */; };
-		78A522CAB1D4A559C55E4E73 /* SVGAPreviewTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A560252A4C00D85282BEEC58 /* SVGAPreviewTheme.swift */; };
-		7FE03019E199D73B38A6B40E /* SVGAPreviewErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6A1A83CC26686B391D4CAF /* SVGAPreviewErrorView.swift */; };
-		8474DB25F194A8398F312633 /* SVGAWebPlayerContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0D279142B128672BE1550D /* SVGAWebPlayerContainerView.swift */; };
-		8CD3F5BD1AE63EA27D67C98F /* SVGAPreviewPlayerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 407EA79C77EF2645A12F6010 /* SVGAPreviewPlayerCard.swift */; };
-		91CC4DBDC77AE529E2BD6F47 /* SVGAPreviewLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23CFF2825294DB70129CD41F /* SVGAPreviewLoadingView.swift */; };
-		92A8BCD10BA05566E53940AB /* SVGAPreviewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49FFEC0AF3A398CE5A5DFA01 /* SVGAPreviewState.swift */; };
-		9EDEBE3E4E179A4EF4569329 /* SVGAMediaInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDAA095E9C23901B30C9527F /* SVGAMediaInfo.swift */; };
-		A57201E2756344B94D6B1FFB /* SVGAPreviewCardModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D819E1196B0C5DBB7814DFD /* SVGAPreviewCardModifier.swift */; };
-		A67BE4B29DE5D105F6DCF8E0 /* SVGAWebVideoInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50FDD6BE9512CF38D836AE55 /* SVGAWebVideoInfo.swift */; };
-		AC3807B15587C67A2C413022 /* SVGAPreviewStateSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 171C13C04A85D22AB70517BF /* SVGAPreviewStateSection.swift */; };
-		B399D007BA389BF9DB866AAF /* SVGAPreviewStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D193D599D0F1C89DF38DF27 /* SVGAPreviewStatusBanner.swift */; };
-		B79517F96A98E89EB02B0314 /* SVGAPreviewError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E22C616D0B22EC09A1A7F03 /* SVGAPreviewError.swift */; };
-		B9A6A227EB5194EDA20BA198 /* svga_player.html in Resources */ = {isa = PBXBuildFile; fileRef = B8DD9F0116F7DE8BFCD6E7D8 /* svga_player.html */; };
-		C271937C434D89B24412A57A /* SVGAPreviewRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EF6F4E9B557E9C0C278F644 /* SVGAPreviewRootView.swift */; };
-		C443EFBD689F81067633E476 /* SVGAPreviewEmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1552F06ACC8B3D910B84BD9C /* SVGAPreviewEmptyStateView.swift */; };
-		F7FE439FB3FFC502ED9EB518 /* FileSizeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A536D3C494CCE8DC3A7334D /* FileSizeFormatter.swift */; };
+		2A095E1A1A3C4BD71F3F26CB /* SVGAPreviewHostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F86731A6C048E91CED75476 /* SVGAPreviewHostApp.swift */; };
+		356D827F780FE36E829E081A /* SVGAPreviewHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAF1E4554EBF9383F180049 /* SVGAPreviewHostView.swift */; };
+		4CAF619153A5BCC719A510B4 /* SVGAQuickLookHTMLBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13346A29B8AFC8470E12FEE2 /* SVGAQuickLookHTMLBuilder.swift */; };
+		7C242F1939183E677801AD14 /* SVGAPreviewExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ABD4BF6E43DC21CE7919EFD6 /* SVGAPreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7CBED733E1BCC83DA9D3033E /* SVGAQuickLookError.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEF0A9F52C5E99CBE762FD5C /* SVGAQuickLookError.swift */; };
+		B2544E4AA282055F885CFECA /* index.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 5775A06D3342F30112A6F861 /* index.min.js */; };
+		EABAE53BC67B443309805E29 /* SVGAQuickLookAssetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 593105FD2765C455198C2D0F /* SVGAQuickLookAssetLoader.swift */; };
+		EB70C9F9F50E839AD6ECB838 /* PreviewProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA439CA3E8A72B3E95139451 /* PreviewProvider.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6CFA90B2DAC61E07D7375A10 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 57402FF5A8B6D65F8A14F77F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 23480ED38D0CC385F18735CD;
+			remoteInfo = SVGAPreviewExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FFAE73F8943639DE7B7F70B8 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7C242F1939183E677801AD14 /* SVGAPreviewExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		123388614FECFAC9269BEB5D /* svgapreView.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = svgapreView.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		1552F06ACC8B3D910B84BD9C /* SVGAPreviewEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewEmptyStateView.swift; sourceTree = "<group>"; };
-		171C13C04A85D22AB70517BF /* SVGAPreviewStateSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewStateSection.swift; sourceTree = "<group>"; };
-		1BA4B7D67855797034BB1152 /* SVGAWebPlayerCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAWebPlayerCommand.swift; sourceTree = "<group>"; };
-		1D193D599D0F1C89DF38DF27 /* SVGAPreviewStatusBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewStatusBanner.swift; sourceTree = "<group>"; };
-		1EF6F4E9B557E9C0C278F644 /* SVGAPreviewRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewRootView.swift; sourceTree = "<group>"; };
-		2016EA40F2E85191DACA7D90 /* SVGAPreviewProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewProgress.swift; sourceTree = "<group>"; };
-		2038D28A3CC66284B1B7F237 /* SVGAPreviewJSMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewJSMessage.swift; sourceTree = "<group>"; };
-		20CE8BEDFD2EB843CD1B3488 /* index.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = index.min.js; sourceTree = "<group>"; };
-		23CFF2825294DB70129CD41F /* SVGAPreviewLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewLoadingView.swift; sourceTree = "<group>"; };
-		273C4EBD9BB65662BDB37170 /* SVGAPreviewActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewActionButton.swift; sourceTree = "<group>"; };
-		275D2802CFAC980FDD557BB4 /* SVGAPreviewInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewInfoView.swift; sourceTree = "<group>"; };
-		2A0D279142B128672BE1550D /* SVGAWebPlayerContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAWebPlayerContainerView.swift; sourceTree = "<group>"; };
-		2E22C616D0B22EC09A1A7F03 /* SVGAPreviewError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewError.swift; sourceTree = "<group>"; };
-		35380D36E2F9C84605972606 /* SVGAPreviewLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewLogger.swift; sourceTree = "<group>"; };
-		407EA79C77EF2645A12F6010 /* SVGAPreviewPlayerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewPlayerCard.swift; sourceTree = "<group>"; };
-		49E94E37E409CB4E4CC12CF6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		49FFEC0AF3A398CE5A5DFA01 /* SVGAPreviewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewState.swift; sourceTree = "<group>"; };
-		4A536D3C494CCE8DC3A7334D /* FileSizeFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSizeFormatter.swift; sourceTree = "<group>"; };
-		4B9FD5E867DA0D45EE2740D7 /* SVGAWebPlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAWebPlayerViewModel.swift; sourceTree = "<group>"; };
-		4BA88B9784D2B56064F7C4C9 /* SVGAPreviewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewScreen.swift; sourceTree = "<group>"; };
-		50FDD6BE9512CF38D836AE55 /* SVGAWebVideoInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAWebVideoInfo.swift; sourceTree = "<group>"; };
-		532140458E4EEC9E2706E50F /* SVGAPreviewFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewFile.swift; sourceTree = "<group>"; };
-		6EF3A997C21EC29BADD1850A /* SVGAPreviewInfoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewInfoRow.swift; sourceTree = "<group>"; };
-		76C3C34AAFFD406FDD93EB2E /* FontUtility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontUtility.swift; sourceTree = "<group>"; };
-		92A927928A2564D1F1CF1802 /* SVGAPreviewApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewApp.swift; sourceTree = "<group>"; };
-		9D819E1196B0C5DBB7814DFD /* SVGAPreviewCardModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewCardModifier.swift; sourceTree = "<group>"; };
-		A560252A4C00D85282BEEC58 /* SVGAPreviewTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewTheme.swift; sourceTree = "<group>"; };
-		B8DD9F0116F7DE8BFCD6E7D8 /* svga_player.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = svga_player.html; sourceTree = "<group>"; };
-		C52CF819DA0A3A2C40CC1230 /* SVGAPreviewHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewHeaderView.swift; sourceTree = "<group>"; };
-		CF6A1A83CC26686B391D4CAF /* SVGAPreviewErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewErrorView.swift; sourceTree = "<group>"; };
-		E5A2586D71AC8778529B2F82 /* SVGALocalFileImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGALocalFileImportService.swift; sourceTree = "<group>"; };
-		E851883F994ADCF931EE62FE /* SVGAPreviewControlBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewControlBarView.swift; sourceTree = "<group>"; };
-		ED5883F9C5BBA254FF567EA3 /* SVGAPreviewProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewProgressView.swift; sourceTree = "<group>"; };
-		EDAA095E9C23901B30C9527F /* SVGAMediaInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAMediaInfo.swift; sourceTree = "<group>"; };
+		13346A29B8AFC8470E12FEE2 /* SVGAQuickLookHTMLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAQuickLookHTMLBuilder.swift; sourceTree = "<group>"; };
+		5775A06D3342F30112A6F861 /* index.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = index.min.js; sourceTree = "<group>"; };
+		593105FD2765C455198C2D0F /* SVGAQuickLookAssetLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAQuickLookAssetLoader.swift; sourceTree = "<group>"; };
+		5FAF1E4554EBF9383F180049 /* SVGAPreviewHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewHostView.swift; sourceTree = "<group>"; };
+		6F86731A6C048E91CED75476 /* SVGAPreviewHostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewHostApp.swift; sourceTree = "<group>"; };
+		ABD4BF6E43DC21CE7919EFD6 /* SVGAPreviewExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SVGAPreviewExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BEF0A9F52C5E99CBE762FD5C /* SVGAQuickLookError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAQuickLookError.swift; sourceTree = "<group>"; };
+		DA439CA3E8A72B3E95139451 /* PreviewProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewProvider.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		0B074A326B1F8364FEAF7F22 = {
 			isa = PBXGroup;
 			children = (
-				B75EE6E933D32AF5F3D0FC63 /* svgapreView */,
+				21B59D8DE5149F043264352B /* HostApp */,
+				C5FBF5C66069FD0EFB66AADD /* QuickLookExtension */,
 				8161F18E8D81DD209D5409C1 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		0B0AEC4AD9F599EB529D9965 /* Services */ = {
+		21B59D8DE5149F043264352B /* HostApp */ = {
 			isa = PBXGroup;
 			children = (
-				E5A2586D71AC8778529B2F82 /* SVGALocalFileImportService.swift */,
-				35380D36E2F9C84605972606 /* SVGAPreviewLogger.swift */,
+				6F86731A6C048E91CED75476 /* SVGAPreviewHostApp.swift */,
+				5FAF1E4554EBF9383F180049 /* SVGAPreviewHostView.swift */,
 			);
-			path = Services;
-			sourceTree = "<group>";
-		};
-		0FD5EB829A4BC63715CC711A /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				273C4EBD9BB65662BDB37170 /* SVGAPreviewActionButton.swift */,
-				9D819E1196B0C5DBB7814DFD /* SVGAPreviewCardModifier.swift */,
-				E851883F994ADCF931EE62FE /* SVGAPreviewControlBarView.swift */,
-				1552F06ACC8B3D910B84BD9C /* SVGAPreviewEmptyStateView.swift */,
-				CF6A1A83CC26686B391D4CAF /* SVGAPreviewErrorView.swift */,
-				C52CF819DA0A3A2C40CC1230 /* SVGAPreviewHeaderView.swift */,
-				6EF3A997C21EC29BADD1850A /* SVGAPreviewInfoRow.swift */,
-				275D2802CFAC980FDD557BB4 /* SVGAPreviewInfoView.swift */,
-				23CFF2825294DB70129CD41F /* SVGAPreviewLoadingView.swift */,
-				407EA79C77EF2645A12F6010 /* SVGAPreviewPlayerCard.swift */,
-				ED5883F9C5BBA254FF567EA3 /* SVGAPreviewProgressView.swift */,
-				4BA88B9784D2B56064F7C4C9 /* SVGAPreviewScreen.swift */,
-				171C13C04A85D22AB70517BF /* SVGAPreviewStateSection.swift */,
-				1D193D599D0F1C89DF38DF27 /* SVGAPreviewStatusBanner.swift */,
-				A560252A4C00D85282BEEC58 /* SVGAPreviewTheme.swift */,
-				2A0D279142B128672BE1550D /* SVGAWebPlayerContainerView.swift */,
-			);
-			path = Views;
-			sourceTree = "<group>";
-		};
-		47CC6FEC93C0DE2CDA585E36 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				49E94E37E409CB4E4CC12CF6 /* Assets.xcassets */,
-				73A55A1437A0CF3772088977 /* WebRuntime */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		4889D52158F73CBAB67D1A34 /* Player */ = {
-			isa = PBXGroup;
-			children = (
-				1BA4B7D67855797034BB1152 /* SVGAWebPlayerCommand.swift */,
-				4B9FD5E867DA0D45EE2740D7 /* SVGAWebPlayerViewModel.swift */,
-			);
-			path = Player;
-			sourceTree = "<group>";
-		};
-		4FEEE80080BF4B73C40CC309 /* Features */ = {
-			isa = PBXGroup;
-			children = (
-				760C1EF89D3D9CD2B8FE4F40 /* SVGAPreview */,
-			);
-			path = Features;
-			sourceTree = "<group>";
-		};
-		68408285C88187AE7A600520 /* Utilities */ = {
-			isa = PBXGroup;
-			children = (
-				4A536D3C494CCE8DC3A7334D /* FileSizeFormatter.swift */,
-				76C3C34AAFFD406FDD93EB2E /* FontUtility.swift */,
-			);
-			path = Utilities;
-			sourceTree = "<group>";
-		};
-		73A55A1437A0CF3772088977 /* WebRuntime */ = {
-			isa = PBXGroup;
-			children = (
-				20CE8BEDFD2EB843CD1B3488 /* index.min.js */,
-				B8DD9F0116F7DE8BFCD6E7D8 /* svga_player.html */,
-			);
-			path = WebRuntime;
-			sourceTree = "<group>";
-		};
-		760C1EF89D3D9CD2B8FE4F40 /* SVGAPreview */ = {
-			isa = PBXGroup;
-			children = (
-				B3A9C554AD06B12A2B22994F /* Models */,
-				4889D52158F73CBAB67D1A34 /* Player */,
-				0B0AEC4AD9F599EB529D9965 /* Services */,
-				0FD5EB829A4BC63715CC711A /* Views */,
-			);
-			path = SVGAPreview;
+			path = HostApp;
 			sourceTree = "<group>";
 		};
 		8161F18E8D81DD209D5409C1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				123388614FECFAC9269BEB5D /* svgapreView.app */,
+				ABD4BF6E43DC21CE7919EFD6 /* SVGAPreviewExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		B3A9C554AD06B12A2B22994F /* Models */ = {
+		BF51E42C23E1CC2118BB54DE /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				EDAA095E9C23901B30C9527F /* SVGAMediaInfo.swift */,
-				2E22C616D0B22EC09A1A7F03 /* SVGAPreviewError.swift */,
-				532140458E4EEC9E2706E50F /* SVGAPreviewFile.swift */,
-				2038D28A3CC66284B1B7F237 /* SVGAPreviewJSMessage.swift */,
-				2016EA40F2E85191DACA7D90 /* SVGAPreviewProgress.swift */,
-				49FFEC0AF3A398CE5A5DFA01 /* SVGAPreviewState.swift */,
-				50FDD6BE9512CF38D836AE55 /* SVGAWebVideoInfo.swift */,
+				5775A06D3342F30112A6F861 /* index.min.js */,
 			);
-			path = Models;
+			path = Resources;
 			sourceTree = "<group>";
 		};
-		B75EE6E933D32AF5F3D0FC63 /* svgapreView */ = {
+		C5FBF5C66069FD0EFB66AADD /* QuickLookExtension */ = {
 			isa = PBXGroup;
 			children = (
-				F6AE35E4C76D62ACA49BA276 /* App */,
-				EEF9AF4F50CD704435B69EEB /* Common */,
-				4FEEE80080BF4B73C40CC309 /* Features */,
-				47CC6FEC93C0DE2CDA585E36 /* Resources */,
+				DA439CA3E8A72B3E95139451 /* PreviewProvider.swift */,
+				593105FD2765C455198C2D0F /* SVGAQuickLookAssetLoader.swift */,
+				BEF0A9F52C5E99CBE762FD5C /* SVGAQuickLookError.swift */,
+				13346A29B8AFC8470E12FEE2 /* SVGAQuickLookHTMLBuilder.swift */,
+				BF51E42C23E1CC2118BB54DE /* Resources */,
 			);
-			path = svgapreView;
-			sourceTree = "<group>";
-		};
-		EEF9AF4F50CD704435B69EEB /* Common */ = {
-			isa = PBXGroup;
-			children = (
-				68408285C88187AE7A600520 /* Utilities */,
-			);
-			path = Common;
-			sourceTree = "<group>";
-		};
-		F6AE35E4C76D62ACA49BA276 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				92A927928A2564D1F1CF1802 /* SVGAPreviewApp.swift */,
-				1EF6F4E9B557E9C0C278F644 /* SVGAPreviewRootView.swift */,
-			);
-			path = App;
+			path = QuickLookExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		23480ED38D0CC385F18735CD /* SVGAPreviewExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B52B32B12D09F2858F86B523 /* Build configuration list for PBXNativeTarget "SVGAPreviewExtension" */;
+			buildPhases = (
+				23A7FB5C108A78A1DFFBC10E /* Sources */,
+				EE816E221170E352BAD972AC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SVGAPreviewExtension;
+			packageProductDependencies = (
+			);
+			productName = SVGAPreviewExtension;
+			productReference = ABD4BF6E43DC21CE7919EFD6 /* SVGAPreviewExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		32FB1CD32765261C81C01A6C /* svgapreView */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E5BACBBD3A7D36ED74D49AD2 /* Build configuration list for PBXNativeTarget "svgapreView" */;
 			buildPhases = (
 				8A6BB2F78784C5AD801D8332 /* Sources */,
-				C69774427D1A029D5C86E7A4 /* Resources */,
+				FFAE73F8943639DE7B7F70B8 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				9CD41AF1B510D024D087C9B9 /* PBXTargetDependency */,
 			);
 			name = svgapreView;
 			packageProductDependencies = (
@@ -257,6 +150,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					23480ED38D0CC385F18735CD = {
+						DevelopmentTeam = "";
+					};
 					32FB1CD32765261C81C01A6C = {
 						DevelopmentTeam = "";
 					};
@@ -276,66 +172,73 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				23480ED38D0CC385F18735CD /* SVGAPreviewExtension */,
 				32FB1CD32765261C81C01A6C /* svgapreView */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		C69774427D1A029D5C86E7A4 /* Resources */ = {
+		EE816E221170E352BAD972AC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				02041508521C4DB19CFEA75C /* Assets.xcassets in Resources */,
-				6B23E3593A37D4DA658ABD7A /* index.min.js in Resources */,
-				B9A6A227EB5194EDA20BA198 /* svga_player.html in Resources */,
+				B2544E4AA282055F885CFECA /* index.min.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		23A7FB5C108A78A1DFFBC10E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EB70C9F9F50E839AD6ECB838 /* PreviewProvider.swift in Sources */,
+				EABAE53BC67B443309805E29 /* SVGAQuickLookAssetLoader.swift in Sources */,
+				7CBED733E1BCC83DA9D3033E /* SVGAQuickLookError.swift in Sources */,
+				4CAF619153A5BCC719A510B4 /* SVGAQuickLookHTMLBuilder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8A6BB2F78784C5AD801D8332 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F7FE439FB3FFC502ED9EB518 /* FileSizeFormatter.swift in Sources */,
-				0B5E34688B58A47A38E95217 /* FontUtility.swift in Sources */,
-				61B09EAD2AB6C6CCD16A6A06 /* SVGALocalFileImportService.swift in Sources */,
-				9EDEBE3E4E179A4EF4569329 /* SVGAMediaInfo.swift in Sources */,
-				1498DA490ECED983259A1511 /* SVGAPreviewActionButton.swift in Sources */,
-				224A8D6020AAC46C0CDA4E16 /* SVGAPreviewApp.swift in Sources */,
-				A57201E2756344B94D6B1FFB /* SVGAPreviewCardModifier.swift in Sources */,
-				7863E28312A2C16F04076F95 /* SVGAPreviewControlBarView.swift in Sources */,
-				C443EFBD689F81067633E476 /* SVGAPreviewEmptyStateView.swift in Sources */,
-				B79517F96A98E89EB02B0314 /* SVGAPreviewError.swift in Sources */,
-				7FE03019E199D73B38A6B40E /* SVGAPreviewErrorView.swift in Sources */,
-				6E600B3A24F3DBED6B728734 /* SVGAPreviewFile.swift in Sources */,
-				1E83F4F97BE3E3F429587F48 /* SVGAPreviewHeaderView.swift in Sources */,
-				27C3DBF1533E2FA0805641C6 /* SVGAPreviewInfoRow.swift in Sources */,
-				4E69837E558F26CC41195C29 /* SVGAPreviewInfoView.swift in Sources */,
-				458E80705330C8F9F53630F7 /* SVGAPreviewJSMessage.swift in Sources */,
-				91CC4DBDC77AE529E2BD6F47 /* SVGAPreviewLoadingView.swift in Sources */,
-				05E3B7766FC04C7783D80AED /* SVGAPreviewLogger.swift in Sources */,
-				8CD3F5BD1AE63EA27D67C98F /* SVGAPreviewPlayerCard.swift in Sources */,
-				16EB01A5926A46EEFEECC8C5 /* SVGAPreviewProgress.swift in Sources */,
-				51B2A90AE04383C909342AC7 /* SVGAPreviewProgressView.swift in Sources */,
-				C271937C434D89B24412A57A /* SVGAPreviewRootView.swift in Sources */,
-				3DEB46CEE11A4409E73C932B /* SVGAPreviewScreen.swift in Sources */,
-				92A8BCD10BA05566E53940AB /* SVGAPreviewState.swift in Sources */,
-				AC3807B15587C67A2C413022 /* SVGAPreviewStateSection.swift in Sources */,
-				B399D007BA389BF9DB866AAF /* SVGAPreviewStatusBanner.swift in Sources */,
-				78A522CAB1D4A559C55E4E73 /* SVGAPreviewTheme.swift in Sources */,
-				0FD73E11EFDDC8EAC8C3F80B /* SVGAWebPlayerCommand.swift in Sources */,
-				8474DB25F194A8398F312633 /* SVGAWebPlayerContainerView.swift in Sources */,
-				1D6F3FCE7DC0FEBD46E14DA1 /* SVGAWebPlayerViewModel.swift in Sources */,
-				A67BE4B29DE5D105F6DCF8E0 /* SVGAWebVideoInfo.swift in Sources */,
+				2A095E1A1A3C4BD71F3F26CB /* SVGAPreviewHostApp.swift in Sources */,
+				356D827F780FE36E829E081A /* SVGAPreviewHostView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		9CD41AF1B510D024D087C9B9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 23480ED38D0CC385F18735CD /* SVGAPreviewExtension */;
+			targetProxy = 6CFA90B2DAC61E07D7375A10 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		016F59D386A12D2598DD5E58 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "SVGA Preview";
+				INFOPLIST_KEY_NSExtension = "[\"QLIsDataBasedPreview\": true, \"NSExtensionPrincipalClass\": \"$(PRODUCT_MODULE_NAME).PreviewProvider\", \"NSExtensionPointIdentifier\": \"com.apple.quicklook.preview\", \"QLSupportedContentTypes\": [\"com.bandian.svga\"]]";
+				INFOPLIST_KEY_UTExportedTypeDeclarations = "[[\"UTTypeIdentifier\": \"com.bandian.svga\", \"UTTypeConformsTo\": [\"public.data\"], \"UTTypeDescription\": \"SVGA Animation File\", \"UTTypeTagSpecification\": [\"public.filename-extension\": [\"svga\"], \"public.mime-type\": [\"application/octet-stream\"]]]]";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bandian.svgapreview.extension;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
 		0E408C304CAC07207908E888 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -346,6 +249,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bandian.svgapreview;
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -407,7 +311,6 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.bandian.svgapreview;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
@@ -427,6 +330,25 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bandian.svgapreview;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		DBC9144CD032DBB892A83F85 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "SVGA Preview";
+				INFOPLIST_KEY_NSExtension = "[\"QLIsDataBasedPreview\": true, \"NSExtensionPrincipalClass\": \"$(PRODUCT_MODULE_NAME).PreviewProvider\", \"NSExtensionPointIdentifier\": \"com.apple.quicklook.preview\", \"QLSupportedContentTypes\": [\"com.bandian.svga\"]]";
+				INFOPLIST_KEY_UTExportedTypeDeclarations = "[[\"UTTypeIdentifier\": \"com.bandian.svga\", \"UTTypeConformsTo\": [\"public.data\"], \"UTTypeDescription\": \"SVGA Animation File\", \"UTTypeTagSpecification\": [\"public.filename-extension\": [\"svga\"], \"public.mime-type\": [\"application/octet-stream\"]]]]";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bandian.svgapreview.extension;
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -481,7 +403,6 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.bandian.svgapreview;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
@@ -499,6 +420,15 @@
 			buildConfigurations = (
 				3E466892AE8DFF4704AF3753 /* Debug */,
 				F4921C9DD920601DCE2112D9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B52B32B12D09F2858F86B523 /* Build configuration list for PBXNativeTarget "SVGAPreviewExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DBC9144CD032DBB892A83F85 /* Debug */,
+				016F59D386A12D2598DD5E58 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
