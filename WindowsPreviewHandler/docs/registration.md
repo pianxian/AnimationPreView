@@ -7,7 +7,7 @@ This document describes the registry state required for Explorer Preview Pane to
 - shared ProgID: `Bandian.PreviewHandler`
 - supported extensions: `.svga`, `.pag`
 - current CLSID in repo: `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
-- current AppID in repo: `{8698868E-123B-4763-B9DE-3C217FCBCC37}`
+- host AppID in repo: `{6D2B5079-2F0B-48DD-AB7F-97CEC514D30B}` (`Prevhost.exe`)
 
 ## Registry mapping overview
 
@@ -53,19 +53,10 @@ Required keys:
 Expected values:
 
 - `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}` default = `Bandian Preview Handler`
-- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\AppID` = `{8698868E-123B-4763-B9DE-3C217FCBCC37}`
+- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\AppID` = `{6D2B5079-2F0B-48DD-AB7F-97CEC514D30B}`
+- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\DisableLowILProcessIsolation` = `1`
 - `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\InprocServer32` default = full path to `BandianPreviewHandler.dll`
 - `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\InprocServer32\ThreadingModel` = `Apartment`
-
-### 4. AppID registration
-
-Required key:
-
-- `HKLM\SOFTWARE\Classes\AppID\{8698868E-123B-4763-B9DE-3C217FCBCC37}`
-
-Expected value:
-
-- default = `Bandian Preview Handler`
 
 ### 5. Preview Handlers catalog entry
 
@@ -90,6 +81,7 @@ Expected value:
 - verify `web/` renderer assets exist for install mode
 - verify `WebView2Loader.dll` exists next to the DLL
 - write the registry keys for both `.svga` and `.pag`
+- bind the CLSID to the system `Prevhost.exe` AppID
 - remove those keys in uninstall mode
 - support dry-run logging through `-WhatIf`
 - remind the operator that WebView2 Runtime may still need to be installed machine-wide
@@ -143,8 +135,9 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 -Unregister
 2. Open Explorer and enable the Preview Pane.
 3. Select a `.svga` file and confirm the animation preview appears.
 4. Select a `.pag` file and confirm the animation preview appears.
-5. If Preview Pane state looks stale, restart Explorer or `prevhost.exe`.
-6. Run uninstall and confirm both extension bindings and CLSID entries are removed.
+5. If Preview Pane still says it cannot preview the file, inspect `%LOCALAPPDATA%\BandianPreviewHandler\BandianPreviewHandler.log`.
+6. If Preview Pane state looks stale, restart Explorer or `prevhost.exe`.
+7. Run uninstall and confirm both extension bindings and CLSID entries are removed.
 
 ## Known limitations
 

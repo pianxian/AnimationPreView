@@ -16,7 +16,10 @@ $ErrorActionPreference = "Stop"
 
 $progId = "Bandian.PreviewHandler"
 $previewHandlerClsid = "{D5875B64-6C54-4841-A5F8-CF5A68320019}"
-$previewHandlerAppId = "{8698868E-123B-4763-B9DE-3C217FCBCC37}"
+$previewHandlerHostAppId = "{6D2B5079-2F0B-48DD-AB7F-97CEC514D30B}"
+$legacyPreviewHandlerAppIds = @(
+    "{8698868E-123B-4763-B9DE-3C217FCBCC37}"
+)
 $previewHandlerName = "Bandian Preview Handler"
 $classesRoot = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes"
 $previewHandlersCatalog = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\PreviewHandlers"
@@ -344,6 +347,26 @@ function Set-RegistryValue {
     }
 }
 
+function Set-RegistryDwordValue {
+    param(
+        [string]$Path,
+        [string]$Name,
+        [uint32]$Value
+    )
+
+    Invoke-Action -Description "Set registry DWORD '$Path' name '$Name' to '$Value'" -Action {
+        $nativePath = Convert-ToNativeRegistryPath -Path $Path
+        $regOutput = & reg.exe add $nativePath /v $Name /t REG_DWORD /d $Value /f 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            $detail = ($regOutput | Out-String).Trim()
+            if ([string]::IsNullOrWhiteSpace($detail)) {
+                $detail = "No additional reg.exe output was captured."
+            }
+            throw "reg.exe failed while writing DWORD '$nativePath'.`n$detail"
+        }
+    }
+}
+
 function Convert-ToNativeRegistryPath {
     param(
         [string]$Path
@@ -412,7 +435,7 @@ Write-Step "WebView2 loader DLL: $resolvedWebView2LoaderDll"
 Write-Step "Build source root: $sourceRoot"
 Write-Step "Build root: $buildRoot"
 Write-Step "Preview handler CLSID: $previewHandlerClsid"
-Write-Step "Preview handler AppID: $previewHandlerAppId"
+Write-Step "Preview handler host AppID: $previewHandlerHostAppId"
 Write-Step "Supported extensions: $($supportedExtensions -join ', ')"
 
 if ($Unregister) {
@@ -424,8 +447,11 @@ if ($Unregister) {
 
     Remove-RegistryTreeIfExists -Path "$classesRoot\$progId"
     Remove-RegistryTreeIfExists -Path "$classesRoot\CLSID\$previewHandlerClsid"
-    Remove-RegistryTreeIfExists -Path "$classesRoot\AppID\$previewHandlerAppId"
     Remove-RegistryValueIfExists -Path $previewHandlersCatalog -Name $previewHandlerClsid
+
+    foreach ($legacyAppId in $legacyPreviewHandlerAppIds) {
+        Remove-RegistryTreeIfExists -Path "$classesRoot\AppID\$legacyAppId"
+    }
 
     Write-Step "Unregister complete."
     Write-Step "Explorer or prevhost.exe may need a restart before the Preview Pane reflects removal."
@@ -477,12 +503,17 @@ Set-RegistryValue -Path "$classesRoot\$progId\ShellEx\$previewHandlerShellEx" -N
 
 Write-Step "Writing CLSID registration."
 Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid" -Name "" -Value $previewHandlerName
-Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid" -Name "AppID" -Value $previewHandlerAppId
+# Preview handlers are normally hosted by the system prevhost surrogate, not a custom AppID.
+Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid" -Name "AppID" -Value $previewHandlerHostAppId
+Set-RegistryDwordValue -Path "$classesRoot\CLSID\$previewHandlerClsid" -Name "DisableLowILProcessIsolation" -Value 1
 Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid\InprocServer32" -Name "" -Value $resolvedPreviewHandlerDll
 Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid\InprocServer32" -Name "ThreadingModel" -Value "Apartment"
+Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid\InprocServer32" -Name "ProgID" -Value $progId
 
-Write-Step "Writing AppID registration."
-Set-RegistryValue -Path "$classesRoot\AppID\$previewHandlerAppId" -Name "" -Value $previewHandlerName
+Write-Step "Removing legacy custom AppID registrations if they exist."
+foreach ($legacyAppId in $legacyPreviewHandlerAppIds) {
+    Remove-RegistryTreeIfExists -Path "$classesRoot\AppID\$legacyAppId"
+}
 
 Write-Step "Writing PreviewHandlers catalog entry."
 Set-RegistryValue -Path $previewHandlersCatalog -Name $previewHandlerClsid -Value $previewHandlerName

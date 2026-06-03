@@ -1,6 +1,7 @@
 #include "PreviewAssetResolver.h"
 
 #include "ComModule.h"
+#include "Diagnostics.h"
 
 #include <ShlObj.h>
 #include <windows.h>
@@ -75,6 +76,7 @@ HRESULT PreviewAssetResolver::Resolve(
     std::filesystem::path moduleDirectory;
     HRESULT result = ResolveModuleDirectory(&moduleDirectory, errorMessage);
     if (FAILED(result)) {
+        Diagnostics::LogHResult(L"ResolveModuleDirectory", result);
         return result;
     }
 
@@ -88,6 +90,7 @@ HRESULT PreviewAssetResolver::Resolve(
         if (errorMessage != nullptr) {
             *errorMessage = FormatMissingPathMessage(L"Preview page", previewPagePath);
         }
+        Diagnostics::Log(*errorMessage);
         return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
     }
 
@@ -95,6 +98,7 @@ HRESULT PreviewAssetResolver::Resolve(
         if (errorMessage != nullptr) {
             *errorMessage = FormatMissingPathMessage(L"Bridge script", bridgeScriptPath);
         }
+        Diagnostics::Log(*errorMessage);
         return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
     }
 
@@ -102,6 +106,7 @@ HRESULT PreviewAssetResolver::Resolve(
         if (errorMessage != nullptr) {
             *errorMessage = FormatMissingPathMessage(L"Shared stylesheet", metricsStylePath);
         }
+        Diagnostics::Log(*errorMessage);
         return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
     }
 
@@ -109,6 +114,7 @@ HRESULT PreviewAssetResolver::Resolve(
         if (errorMessage != nullptr) {
             *errorMessage = FormatMissingPathMessage(L"Renderer runtime", runtimePath);
         }
+        Diagnostics::Log(*errorMessage);
         return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
     }
 
@@ -118,6 +124,7 @@ HRESULT PreviewAssetResolver::Resolve(
             if (errorMessage != nullptr) {
                 *errorMessage = FormatMissingPathMessage(L"PAG wasm", wasmPath);
             }
+            Diagnostics::Log(*errorMessage);
             return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
         }
     }
@@ -125,6 +132,7 @@ HRESULT PreviewAssetResolver::Resolve(
     std::filesystem::path localAppDataDirectory;
     result = ResolveLocalAppDataDirectory(&localAppDataDirectory, errorMessage);
     if (FAILED(result)) {
+        Diagnostics::LogHResult(L"ResolveLocalAppDataDirectory", result);
         return result;
     }
 
@@ -135,6 +143,7 @@ HRESULT PreviewAssetResolver::Resolve(
         if (errorMessage != nullptr) {
             *errorMessage = L"Unable to create the WebView2 user data directory.";
         }
+        Diagnostics::Log(*errorMessage);
         return HRESULT_FROM_WIN32(createError.value());
     }
 
@@ -147,6 +156,7 @@ HRESULT PreviewAssetResolver::Resolve(
     resolvedPaths.virtualHostName = L"bandian-preview.local";
     resolvedPaths.previewPageUrl = L"https://" + resolvedPaths.virtualHostName + L"/" + previewPagePath.filename().wstring();
     resolvedPaths.userDataRoot = userDataRoot.wstring();
+    Diagnostics::Log(L"Preview assets resolved successfully.");
     *paths = std::move(resolvedPaths);
     return S_OK;
 }

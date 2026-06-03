@@ -1,5 +1,7 @@
 #include "WebViewPreviewHost.h"
 
+#include "Diagnostics.h"
+
 #include <windows.h>
 
 #include <cstddef>
@@ -104,21 +106,25 @@ WebViewPreviewHost::WebViewPreviewHost(HWND hostWindow, StatusCallback statusCal
 
 HRESULT WebViewPreviewHost::Initialize(const std::wstring& filePath, const std::wstring& formatKey) {
     filePath_ = filePath;
+    Diagnostics::Log(L"WebViewPreviewHost::Initialize start.");
 
     std::wstring errorMessage;
     const HRESULT resolveResult = PreviewAssetResolver::Resolve(filePath, formatKey, &assetPaths_, &errorMessage);
     if (FAILED(resolveResult)) {
+        Diagnostics::Log(L"PreviewAssetResolver failure: " + errorMessage);
         NotifyFailure(errorMessage.empty() ? L"Unable to resolve preview assets." : errorMessage);
         return resolveResult;
     }
 
     const HRESULT payloadResult = LoadBootstrapPayload();
     if (FAILED(payloadResult)) {
+        Diagnostics::LogHResult(L"LoadBootstrapPayload", payloadResult);
         NotifyFailure(L"Unable to read preview file payload.");
         return payloadResult;
     }
 
     bootstrapJson_ = BuildBootstrapJson();
+    Diagnostics::Log(L"WebViewPreviewHost prepared bootstrap payload.");
     NotifyStatus(L"Loading WebView2 renderer...");
     return StartEnvironmentCreation();
 }
@@ -162,6 +168,7 @@ HRESULT WebViewPreviewHost::LoadBootstrapPayload() {
 }
 
 HRESULT WebViewPreviewHost::StartEnvironmentCreation() {
+    Diagnostics::Log(L"Creating CoreWebView2 environment.");
     const HRESULT result = CreateCoreWebView2EnvironmentWithOptions(
         nullptr,
         assetPaths_.userDataRoot.c_str(),
@@ -169,28 +176,34 @@ HRESULT WebViewPreviewHost::StartEnvironmentCreation() {
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
             [this](HRESULT environmentResult, ICoreWebView2Environment* createdEnvironment) -> HRESULT {
                 if (FAILED(environmentResult) || createdEnvironment == nullptr) {
+                    Diagnostics::LogHResult(L"CreateCoreWebView2EnvironmentWithOptions callback", environmentResult);
                     NotifyFailure(L"WebView2 environment creation failed (" + FormatHResult(environmentResult) + L").");
                     return environmentResult;
                 }
 
                 environment_ = createdEnvironment;
+                Diagnostics::Log(L"CoreWebView2 environment created.");
                 return environment_->CreateCoreWebView2Controller(
                     hostWindow_,
                     Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
                         [this](HRESULT controllerResult, ICoreWebView2Controller* createdController) -> HRESULT {
                             if (FAILED(controllerResult) || createdController == nullptr) {
+                                Diagnostics::LogHResult(L"CreateCoreWebView2Controller callback", controllerResult);
                                 NotifyFailure(L"WebView2 controller creation failed (" + FormatHResult(controllerResult) + L").");
                                 return controllerResult;
                             }
 
                             controller_ = createdController;
+                            Diagnostics::Log(L"CoreWebView2 controller created.");
                             controller_->get_CoreWebView2(&webView_);
                             if (webView_ == nullptr) {
+                                Diagnostics::Log(L"CoreWebView2 controller returned null webView.");
                                 NotifyFailure(L"WebView2 returned a null CoreWebView2 instance.");
                                 return E_UNEXPECTED;
                             }
                             const HRESULT configureResult = ConfigureWebView();
                             if (FAILED(configureResult)) {
+                                Diagnostics::LogHResult(L"ConfigureWebView", configureResult);
                                 NotifyFailure(L"WebView2 setup failed (" + FormatHResult(configureResult) + L").");
                                 return configureResult;
                             }
@@ -199,6 +212,7 @@ HRESULT WebViewPreviewHost::StartEnvironmentCreation() {
                             GetClientRect(hostWindow_, &clientRect);
                             Resize(clientRect);
                             controller_->put_IsVisible(TRUE);
+                            Diagnostics::Log(L"Navigating to preview page.");
                             return webView_->Navigate(assetPaths_.previewPageUrl.c_str());
                         }
                     ).Get()
@@ -208,6 +222,7 @@ HRESULT WebViewPreviewHost::StartEnvironmentCreation() {
     );
 
     if (FAILED(result)) {
+        Diagnostics::LogHResult(L"CreateCoreWebView2EnvironmentWithOptions", result);
         NotifyFailure(L"WebView2 loader is unavailable (" + FormatHResult(result) + L").");
     }
     return result;
@@ -242,6 +257,7 @@ HRESULT WebViewPreviewHost::ConfigureWebView() {
         COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY_CORS
     );
     if (FAILED(result)) {
+        Diagnostics::LogHResult(L"SetVirtualHostNameToFolderMapping", result);
         return result;
     }
 
@@ -254,8 +270,10 @@ HRESULT WebViewPreviewHost::ConfigureWebView() {
                 }
 
                 if (!isSuccess) {
+                    Diagnostics::Log(L"Preview page navigation failed.");
                     NotifyFailure(L"Preview page navigation failed.");
                 } else {
+                    Diagnostics::Log(L"Preview page navigation completed.");
                     NotifyStatus(L"Preview page loaded. Waiting for renderer...");
                 }
                 return S_OK;
@@ -284,9 +302,11 @@ HRESULT WebViewPreviewHost::ConfigureWebView() {
                 CoTaskMemFree(messagePointer);
 
                 if (message == L"state:bridge-ready") {
+                    Diagnostics::Log(L"Bridge ready signal received.");
                     return PostBootstrapMessageIfNeeded();
                 }
 
+                Diagnostics::Log(L"Web message received: " + message);
                 NotifyStatus(message);
                 return S_OK;
             }
@@ -300,6 +320,7 @@ HRESULT WebViewPreviewHost::ConfigureWebView() {
     result = webView_->add_ProcessFailed(
         Callback<ICoreWebView2ProcessFailedEventHandler>(
             [this](ICoreWebView2*, ICoreWebView2ProcessFailedEventArgs*) -> HRESULT {
+                Diagnostics::Log(L"WebView2 renderer process failed.");
                 NotifyFailure(L"WebView2 renderer process failed inside prevhost.exe.");
                 return S_OK;
             }
@@ -317,11 +338,13 @@ HRESULT WebViewPreviewHost::PostBootstrapMessageIfNeeded() {
     bootstrapPosted_ = true;
     const HRESULT result = webView_->PostWebMessageAsJson(bootstrapJson_.c_str());
     if (FAILED(result)) {
+        Diagnostics::LogHResult(L"PostWebMessageAsJson", result);
         NotifyFailure(L"Unable to send preview payload to the renderer.");
         bootstrapPosted_ = false;
         return result;
     }
 
+    Diagnostics::Log(L"Bootstrap payload sent to renderer.");
     NotifyStatus(L"Preview payload delivered.");
     return S_OK;
 }

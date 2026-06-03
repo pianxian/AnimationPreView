@@ -135,7 +135,7 @@ If Explorer continues to show cached state, restart Explorer or `prevhost.exe` a
 - can download a local WebView2 SDK copy for standalone installs
 - can configure and build the DLL through `-BuildFromSource`
 - writes the `CLSID` and `InprocServer32` registry entries
-- writes the `AppID` registry entry
+- binds the handler CLSID to the system `Prevhost.exe` AppID
 - adds the handler name to the system Preview Handlers catalog
 - supports dry-run output through `-WhatIf`
 - supports uninstall through `-Unregister`
@@ -167,8 +167,9 @@ That means the recipient can still double-click install and let the script build
 4. Verify the expected registry keys from `docs/registration.md`.
 5. In Explorer Preview Pane, select one `.svga` file and confirm the animation starts automatically.
 6. In Explorer Preview Pane, select one `.pag` file and confirm the animation starts automatically.
-7. Confirm expected behavior, or capture the Explorer / `prevhost.exe` failure mode.
-8. Run uninstall and confirm the registry entries are removed cleanly.
+7. If Explorer still reports that the file cannot be previewed, inspect `%LOCALAPPDATA%\BandianPreviewHandler\BandianPreviewHandler.log`.
+8. Confirm expected behavior, or capture the Explorer / `prevhost.exe` failure mode.
+9. Run uninstall and confirm the registry entries are removed cleanly.
 
 ## Handoff files
 

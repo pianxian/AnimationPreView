@@ -37,6 +37,7 @@ endif()
 add_library(BandianPreviewHandler SHARED
   src/Bandian.PreviewHandler/dllmain.cpp
   src/Bandian.PreviewHandler/ComModule.cpp
+  src/Bandian.PreviewHandler/Diagnostics.cpp
   src/Bandian.PreviewHandler/PreviewHandler.cpp
   src/Bandian.PreviewHandler/ClassFactory.cpp
   src/Bandian.PreviewHandler/PreviewAssetResolver.cpp

@@ -1,6 +1,7 @@
 #include "PreviewHandler.h"
 
 #include "ComModule.h"
+#include "Diagnostics.h"
 #include "WebViewPreviewHost.h"
 
 #include <algorithm>
@@ -45,9 +46,11 @@ PreviewHandler::PreviewHandler()
       previewRect_{0, 0, 0, 0},
       site_(nullptr) {
     ModuleAddRef();
+    Diagnostics::Log(L"PreviewHandler constructed.");
 }
 
 PreviewHandler::~PreviewHandler() {
+    Diagnostics::Log(L"PreviewHandler destructing.");
     DestroyPreviewWindow();
     if (site_ != nullptr) {
         site_->Release();
@@ -91,6 +94,7 @@ IFACEMETHODIMP_(ULONG) PreviewHandler::Release() {
 
 IFACEMETHODIMP PreviewHandler::SetWindow(HWND parent, const RECT* rect) {
     parentWindow_ = parent;
+    Diagnostics::Log(L"PreviewHandler::SetWindow invoked.");
     if (rect != nullptr) {
         previewRect_ = *rect;
     }
@@ -108,6 +112,7 @@ IFACEMETHODIMP PreviewHandler::SetRect(const RECT* rect) {
         return E_INVALIDARG;
     }
 
+    Diagnostics::Log(L"PreviewHandler::SetRect invoked.");
     previewRect_ = *rect;
     if (previewWindow_ != nullptr) {
         SetWindowPos(
@@ -130,10 +135,12 @@ IFACEMETHODIMP PreviewHandler::SetRect(const RECT* rect) {
 }
 
 IFACEMETHODIMP PreviewHandler::DoPreview() {
+    Diagnostics::Log(L"PreviewHandler::DoPreview invoked.");
     return EnsurePreviewWindow();
 }
 
 IFACEMETHODIMP PreviewHandler::Unload() {
+    Diagnostics::Log(L"PreviewHandler::Unload invoked.");
     DestroyPreviewWindow();
     return S_OK;
 }
@@ -163,6 +170,7 @@ IFACEMETHODIMP PreviewHandler::Initialize(LPCWSTR filePath, DWORD) {
         return E_INVALIDARG;
     }
     filePath_ = filePath;
+    Diagnostics::Log(L"PreviewHandler::Initialize received file path.");
     return S_OK;
 }
 
@@ -240,11 +248,13 @@ LRESULT CALLBACK PreviewHandler::PreviewWndProc(HWND window, UINT message, WPARA
 
 HRESULT PreviewHandler::EnsurePreviewWindow() {
     if (parentWindow_ == nullptr) {
+        Diagnostics::Log(L"EnsurePreviewWindow aborted because parentWindow_ is null.");
         return E_FAIL;
     }
 
     const HRESULT registerResult = RegisterPreviewWindowClass();
     if (FAILED(registerResult)) {
+        Diagnostics::LogHResult(L"RegisterPreviewWindowClass", registerResult);
         return registerResult;
     }
 
@@ -265,12 +275,16 @@ HRESULT PreviewHandler::EnsurePreviewWindow() {
         );
 
         if (previewWindow_ == nullptr) {
+            Diagnostics::LogHResult(L"CreateWindowExW", HRESULT_FROM_WIN32(GetLastError()));
             return HRESULT_FROM_WIN32(GetLastError());
         }
+
+        Diagnostics::Log(L"PreviewHandler child window created.");
     }
 
     if (filePath_.empty()) {
         previewStatus_ = L"Preview file path has not been initialized.";
+        Diagnostics::Log(L"EnsurePreviewWindow found empty file path.");
         InvalidateRect(previewWindow_, nullptr, TRUE);
         return S_OK;
     }
@@ -284,6 +298,7 @@ HRESULT PreviewHandler::EnsurePreviewWindow() {
         }
 
         previewStatus_ = L"Preparing WebView2 preview host...";
+        Diagnostics::Log(L"Creating WebViewPreviewHost.");
         webViewHost_ = std::make_unique<WebViewPreviewHost>(
             previewWindow_,
             [this](const std::wstring& message) {
@@ -292,6 +307,7 @@ HRESULT PreviewHandler::EnsurePreviewWindow() {
         );
         const HRESULT hostResult = webViewHost_->Initialize(filePath_, detectedFormat);
         if (FAILED(hostResult)) {
+            Diagnostics::LogHResult(L"WebViewPreviewHost::Initialize", hostResult);
             webViewHost_.reset();
         }
     }
@@ -307,6 +323,7 @@ HRESULT PreviewHandler::EnsurePreviewWindow() {
 }
 
 void PreviewHandler::HandleHostStatus(const std::wstring& message) {
+    Diagnostics::Log(L"Preview status: " + message);
     if (message.starts_with(L"state:")) {
         previewStatus_ = message.substr(6);
     } else if (message.starts_with(L"error:")) {

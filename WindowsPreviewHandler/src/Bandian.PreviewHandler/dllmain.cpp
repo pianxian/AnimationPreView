@@ -1,5 +1,6 @@
 #include "ClassFactory.h"
 #include "ComModule.h"
+#include "Diagnostics.h"
 #include "Guids.h"
 
 #include <windows.h>
@@ -15,6 +16,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
         SetModuleInstance(module);
         DisableThreadLibraryCalls(module);
+        Bandian::PreviewHandler::Diagnostics::Log(L"DLL_PROCESS_ATTACH");
     }
     return TRUE;
 }
@@ -24,8 +26,10 @@ extern "C" STDAPI DllGetClassObject(REFCLSID classId, REFIID riid, void** object
         return E_POINTER;
     }
     *object = nullptr;
+    Bandian::PreviewHandler::Diagnostics::Log(L"DllGetClassObject called.");
 
     if (classId != CLSID_BandianPreviewHandler) {
+        Bandian::PreviewHandler::Diagnostics::Log(L"DllGetClassObject rejected unexpected CLSID.");
         return CLASS_E_CLASSNOTAVAILABLE;
     }
 
@@ -35,6 +39,9 @@ extern "C" STDAPI DllGetClassObject(REFCLSID classId, REFIID riid, void** object
     }
 
     const HRESULT result = factory->QueryInterface(riid, object);
+    if (FAILED(result)) {
+        Bandian::PreviewHandler::Diagnostics::LogHResult(L"ClassFactory::QueryInterface", result);
+    }
     factory->Release();
     return result;
 }
