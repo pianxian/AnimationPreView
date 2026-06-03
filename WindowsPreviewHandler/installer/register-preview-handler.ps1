@@ -87,6 +87,30 @@ function Get-BuildToolsInstallPath {
     return $installPath.Trim()
 }
 
+function Get-LatestVisualStudioInstallerLogs {
+    $tempDirectory = [System.IO.Path]::GetTempPath()
+    if (-not (Test-Path $tempDirectory)) {
+        return @()
+    }
+
+    return Get-ChildItem -Path $tempDirectory -Filter "dd_*" -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 8
+}
+
+function Format-VisualStudioLogHint {
+    $logs = Get-LatestVisualStudioInstallerLogs
+    if (-not $logs -or $logs.Count -eq 0) {
+        return "No Visual Studio setup logs were found under %TEMP%."
+    }
+
+    $logLines = $logs | ForEach-Object {
+        $_.FullName
+    }
+
+    return "Latest Visual Studio setup logs:`n" + ($logLines -join "`n")
+}
+
 function Resolve-CMakePath {
     $cmakeCommand = Get-Command cmake.exe -ErrorAction SilentlyContinue
     if ($cmakeCommand) {
@@ -145,7 +169,7 @@ function Ensure-VisualStudioBuildTools {
     }
 
     $arguments = @(
-        "--quiet",
+        "--passive",
         "--wait",
         "--norestart",
         "--nocache",
@@ -155,10 +179,12 @@ function Ensure-VisualStudioBuildTools {
     )
 
     Write-Step "Installing Visual Studio Build Tools with C++ workload..."
+    Write-Step "If the installer shows a Microsoft dialog, let it finish instead of closing it manually."
     if (-not $WhatIf) {
         $installer = Start-Process -FilePath $bootstrapperPath -ArgumentList $arguments -Wait -PassThru
         if ($installer.ExitCode -notin @(0, 3010)) {
-            throw "Visual Studio Build Tools installation failed with exit code $($installer.ExitCode)."
+            $logHint = Format-VisualStudioLogHint
+            throw "Visual Studio Build Tools installation failed with exit code $($installer.ExitCode).`n$logHint"
         }
         if ($installer.ExitCode -eq 3010) {
             Write-Step "Visual Studio Build Tools requested a restart. The build may still work without restarting, but reboot is recommended."

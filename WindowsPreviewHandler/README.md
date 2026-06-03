@@ -67,6 +67,8 @@ Run that command from inside the `WindowsPreviewHandler` directory in an elevate
 - configure and build the DLL
 - register the Preview Handler
 
+The Build Tools step now runs in `passive` mode so Windows can show the official installer progress and any blocking error instead of failing silently.
+
 2. Manual build path if the environment is already prepared:
 
 Configure the native project:

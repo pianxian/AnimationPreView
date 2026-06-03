@@ -103,6 +103,8 @@ powershell -ExecutionPolicy Bypass -File .\installer\register-preview-handler.ps
   -BuildFromSource
 ```
 
+If Visual Studio Build Tools cannot be installed, the script now prints the newest `dd_*` setup logs from `%TEMP%` so the machine-specific installer failure can be diagnosed quickly.
+
 Direct register command after a manual build:
 
 ```powershell
