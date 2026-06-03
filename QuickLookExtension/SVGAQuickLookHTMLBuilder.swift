@@ -11,7 +11,7 @@ struct SVGAQuickLookHTMLBuilder {
         let subtitle = format == .svga
             ? "Quick Look SVGA 预览，空格即可查看动画。"
             : "Quick Look PAG 预览，空格即可查看动画。"
-        let runtimeScriptTag = runtimeScriptTag(for: format)
+        let runtimeScriptTag = try runtimeScriptTag(for: format)
         let bootstrapScript = bootstrapScript(for: format)
 
         let html = """
@@ -179,6 +179,23 @@ struct SVGAQuickLookHTMLBuilder {
 
             function bridgeCall(method, message = '') {
               try {
+                if (typeof window !== 'undefined'
+                  && window.webkit
+                  && window.webkit.messageHandlers) {
+                  const handlerMap = {
+                    ready: 'previewReady',
+                    state: 'previewState',
+                    error: 'previewError',
+                    console: 'previewConsole'
+                  };
+                  const handlerName = handlerMap[method];
+                  const handler = handlerName ? window.webkit.messageHandlers[handlerName] : null;
+                  if (handler && typeof handler.postMessage === 'function') {
+                    handler.postMessage(String(message));
+                    return true;
+                  }
+                }
+
                 if (typeof previewBridge !== 'undefined') {
                   if (typeof previewBridge[method] === 'function') {
                     previewBridge[method](String(message));
@@ -256,13 +273,30 @@ struct SVGAQuickLookHTMLBuilder {
         return html
     }
 
-    private func runtimeScriptTag(for format: PreviewFormat) -> String {
+    private func runtimeScriptTag(for format: PreviewFormat) throws -> String {
         switch format {
         case .svga:
             return #"<script src="index.min.js"></script>"#
         case .pag:
-            // Placeholder hook: the PAG runtime will be added in the next implementation step.
-            return #"<script>window.libpag = window.libpag || null;</script>"#
+            let runtimeURL = Bundle.main.resourceURL?.appendingPathComponent("libpag.min.js")
+            let wasmURL = Bundle.main.resourceURL?.appendingPathComponent("libpag.wasm")
+
+            guard
+                let runtimeURL,
+                let wasmURL
+            else {
+                throw SVGAQuickLookError.missingJavaScript
+            }
+
+            let runtimeSource = try String(contentsOf: runtimeURL, encoding: .utf8)
+            let wasmBase64 = try Data(contentsOf: wasmURL).base64EncodedString()
+
+            return """
+            <script>
+            window.__bandianPagWasmBase64 = '\(wasmBase64)';
+            \(runtimeSource)
+            </script>
+            """
         }
     }
 
@@ -349,7 +383,58 @@ struct SVGAQuickLookHTMLBuilder {
         """
         async function startPreview() {
           sendState('state', 'startPreview');
-          throw new Error('PAG 预览运行时尚未接入');
+          const pagModule = window.libpag || window.PAG;
+          if (!pagModule || typeof pagModule.PAGInit !== 'function') {
+            throw new Error('PAG Web 运行时未正确加载');
+          }
+          sendState('state', 'module-loaded');
+
+          const bytes = decodeBase64(payload);
+          sendState('state', `decoded-${bytes.length}`);
+          const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+          const wasmBinary = decodeBase64(window.__bandianPagWasmBase64 || '').buffer;
+          sendState('state', 'pag-init-start');
+          const PAG = await pagModule.PAGInit({
+            wasmBinary: wasmBinary,
+            locateFile: function() {
+              return 'libpag.wasm';
+            }
+          });
+          sendState('state', 'pag-init-ready');
+
+          sendState('state', 'pag-load-start');
+          const pagFile = await PAG.PAGFile.load(buffer);
+          if (!pagFile) {
+            throw new Error('PAG 文件解析失败');
+          }
+          sendState('state', 'pag-loaded');
+
+          const width = pagFile.width();
+          const height = pagFile.height();
+          const duration = typeof pagFile.duration === 'function' ? pagFile.duration() : 0;
+          const frameRate = typeof pagFile.frameRate === 'function' ? pagFile.frameRate() : 0;
+          const frames = frameRate > 0 && duration > 0 ? Math.round(duration / 1_000_000 * frameRate) : 0;
+          sendState('state', `pag-metrics-${width}x${height}-${frameRate}-${frames}`);
+
+          canvas.width = width;
+          canvas.height = height;
+
+          sendState('state', 'pag-view-init-start');
+          const pagView = await PAG.PAGView.init(pagFile, canvas, { useScale: false });
+          sendState('state', 'player-mounted');
+          updateMetrics({
+            size: { width: width, height: height },
+            fps: frameRate,
+            frames: frames
+          });
+          meta.textContent = `${width}×${height} · ${frameRate} FPS · ${frames} 帧`;
+          progress.textContent = '播放中';
+
+          sendState('state', 'pag-play-start');
+          await pagView.play();
+          sendState('state', 'player-started');
+          sendState('state', 'first-frame-0');
+          sendState('ready', 'mounted');
         }
         """
     }

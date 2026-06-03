@@ -4,7 +4,9 @@ import WebKit
 
 @objc(PreviewViewController)
 final class PreviewViewController: NSViewController, QLPreviewingController {
-    private let bridge = PreviewLegacyWebViewBridge()
+    private let legacyBridge = PreviewLegacyWebViewBridge()
+    private let wkBridge = PreviewWKWebViewBridge()
+    private let containerView = PreviewContainerView()
 
     private let webView: WebView = {
         let webView = WebView(frame: .zero, frameName: nil, groupName: nil)!
@@ -13,20 +15,13 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
         return webView
     }()
 
+    private lazy var wkWebView: WKWebView = {
+        wkBridge.makeWebView()
+    }()
+
     override func loadView() {
-        view = NSView()
-        view.wantsLayer = true
-        view.layer?.backgroundColor = NSColor.black.cgColor
-        view.addSubview(webView)
-
-        NSLayoutConstraint.activate([
-            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            webView.topAnchor.constraint(equalTo: view.topAnchor),
-            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
-
-        webView.frameLoadDelegate = bridge
+        view = containerView
+        webView.frameLoadDelegate = legacyBridge
     }
 
     func preparePreviewOfFile(at url: URL) async throws {
@@ -39,12 +34,21 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             throw SVGAQuickLookError.missingJavaScript
         }
 
-        bridge.beginLoading()
-
-        await MainActor.run {
-            webView.mainFrame.loadHTMLString(html, baseURL: baseURL)
+        switch format {
+        case .svga:
+            legacyBridge.beginLoading()
+            await MainActor.run {
+                containerView.embed(webView)
+                webView.mainFrame.loadHTMLString(html, baseURL: baseURL)
+            }
+            try await legacyBridge.waitUntilReady()
+        case .pag:
+            wkBridge.beginLoading()
+            await MainActor.run {
+                containerView.embed(wkWebView)
+                wkWebView.loadHTMLString(html, baseURL: baseURL)
+            }
+            try await wkBridge.waitUntilReady()
         }
-
-        try await bridge.waitUntilReady()
     }
 }

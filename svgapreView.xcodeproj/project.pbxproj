@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		0FCF1081F72BB7463D913AE5 /* PreviewLegacyWebViewBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C5FDD060446CACAFB1D2829 /* PreviewLegacyWebViewBridge.swift */; };
+		17C7E3F92C1E4A4F9A3F0021 /* PreviewWKWebViewBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C7E3F82C1E4A4F9A3F0021 /* PreviewWKWebViewBridge.swift */; };
+		17C7E3FB2C1E4A659A3F0021 /* PreviewContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C7E3FA2C1E4A659A3F0021 /* PreviewContainerView.swift */; };
 		2A095E1A1A3C4BD71F3F26CB /* SVGAPreviewHostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F86731A6C048E91CED75476 /* SVGAPreviewHostApp.swift */; };
 		356D827F780FE36E829E081A /* SVGAPreviewHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAF1E4554EBF9383F180049 /* SVGAPreviewHostView.swift */; };
 		400353B8E4DB3A7123A4BEF5 /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FAE88F7D8CFF5452742ADA25 /* Quartz.framework */; };
@@ -19,6 +21,8 @@
 		B2544E4AA282055F885CFECA /* index.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 5775A06D3342F30112A6F861 /* index.min.js */; };
 		DCC594F6C929173836D5233B /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D03C9504F23B5ACF8B82382A /* WebKit.framework */; };
 		6E8A4D6B8C1F4E0993A50002 /* PreviewFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E8A4D6B8C1F4E0993A50001 /* PreviewFormat.swift */; };
+		6E8A4D6B8C1F4E0993A50005 /* libpag.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 6E8A4D6B8C1F4E0993A50003 /* libpag.min.js */; };
+		6E8A4D6B8C1F4E0993A50006 /* libpag.wasm in Resources */ = {isa = PBXBuildFile; fileRef = 6E8A4D6B8C1F4E0993A50004 /* libpag.wasm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -48,6 +52,8 @@
 /* Begin PBXFileReference section */
 		123388614FECFAC9269BEB5D /* svgapreView.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = svgapreView.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13346A29B8AFC8470E12FEE2 /* SVGAQuickLookHTMLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAQuickLookHTMLBuilder.swift; sourceTree = "<group>"; };
+		17C7E3F82C1E4A4F9A3F0021 /* PreviewWKWebViewBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewWKWebViewBridge.swift; sourceTree = "<group>"; };
+		17C7E3FA2C1E4A659A3F0021 /* PreviewContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewContainerView.swift; sourceTree = "<group>"; };
 		5775A06D3342F30112A6F861 /* index.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = index.min.js; sourceTree = "<group>"; };
 		5FAF1E4554EBF9383F180049 /* SVGAPreviewHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewHostView.swift; sourceTree = "<group>"; };
 		6C5FDD060446CACAFB1D2829 /* PreviewLegacyWebViewBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewLegacyWebViewBridge.swift; sourceTree = "<group>"; };
@@ -61,6 +67,8 @@
 		D364976406720FE39F92BF3D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FAE88F7D8CFF5452742ADA25 /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = Quartz.framework; sourceTree = "<group>"; };
 		6E8A4D6B8C1F4E0993A50001 /* PreviewFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewFormat.swift; sourceTree = "<group>"; };
+		6E8A4D6B8C1F4E0993A50003 /* libpag.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = libpag.min.js; sourceTree = "<group>"; };
+		6E8A4D6B8C1F4E0993A50004 /* libpag.wasm */ = {isa = PBXFileReference; lastKnownFileType = file; path = libpag.wasm; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -119,6 +127,8 @@
 			isa = PBXGroup;
 			children = (
 				5775A06D3342F30112A6F861 /* index.min.js */,
+				6E8A4D6B8C1F4E0993A50003 /* libpag.min.js */,
+				6E8A4D6B8C1F4E0993A50004 /* libpag.wasm */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -127,8 +137,10 @@
 			isa = PBXGroup;
 			children = (
 				D17B7B228C2C3E57B7C89D23 /* Info.plist */,
+				17C7E3FA2C1E4A659A3F0021 /* PreviewContainerView.swift */,
 				6E8A4D6B8C1F4E0993A50001 /* PreviewFormat.swift */,
 				6C5FDD060446CACAFB1D2829 /* PreviewLegacyWebViewBridge.swift */,
+				17C7E3F82C1E4A4F9A3F0021 /* PreviewWKWebViewBridge.swift */,
 				6CE0660D11C908FDA8FF5950 /* PreviewViewController.swift */,
 				BEF0A9F52C5E99CBE762FD5C /* SVGAQuickLookError.swift */,
 				13346A29B8AFC8470E12FEE2 /* SVGAQuickLookHTMLBuilder.swift */,
@@ -221,6 +233,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B2544E4AA282055F885CFECA /* index.min.js in Resources */,
+				6E8A4D6B8C1F4E0993A50005 /* libpag.min.js in Resources */,
+				6E8A4D6B8C1F4E0993A50006 /* libpag.wasm in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -231,6 +245,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				17C7E3FB2C1E4A659A3F0021 /* PreviewContainerView.swift in Sources */,
+				17C7E3F92C1E4A4F9A3F0021 /* PreviewWKWebViewBridge.swift in Sources */,
 				0FCF1081F72BB7463D913AE5 /* PreviewLegacyWebViewBridge.swift in Sources */,
 				6E8A4D6B8C1F4E0993A50002 /* PreviewFormat.swift in Sources */,
 				68730182799E8C95EDD42A02 /* PreviewViewController.swift in Sources */,
@@ -265,6 +281,7 @@
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -386,6 +403,7 @@
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
