@@ -15,7 +15,7 @@ public:
     IFACEMETHODIMP LockServer(BOOL lock) override;
 
 private:
-    ~ClassFactory() override;
+    ~ClassFactory();
 
     long refCount_;
 };

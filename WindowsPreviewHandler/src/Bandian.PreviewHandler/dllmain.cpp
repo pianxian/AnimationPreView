@@ -19,7 +19,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     return TRUE;
 }
 
-extern "C" __declspec(dllexport) HRESULT __stdcall DllGetClassObject(REFCLSID classId, REFIID riid, void** object) {
+extern "C" STDAPI DllGetClassObject(REFCLSID classId, REFIID riid, void** object) {
     if (object == nullptr) {
         return E_POINTER;
     }
@@ -39,6 +39,6 @@ extern "C" __declspec(dllexport) HRESULT __stdcall DllGetClassObject(REFCLSID cl
     return result;
 }
 
-extern "C" __declspec(dllexport) HRESULT __stdcall DllCanUnloadNow() {
+extern "C" STDAPI DllCanUnloadNow() {
     return ModuleCanUnload() ? S_OK : S_FALSE;
 }

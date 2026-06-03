@@ -40,7 +40,7 @@ public:
     static LRESULT CALLBACK PreviewWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
 private:
-    ~PreviewHandler() override;
+    ~PreviewHandler();
 
     HRESULT EnsurePreviewWindow();
     void HandleHostStatus(const std::wstring& message);
