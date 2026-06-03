@@ -3,9 +3,16 @@ param(
     [string]$PreviewHandlerDll = "$PSScriptRoot\\..\\build\\Release\\BandianPreviewHandler.dll",
     [string]$WebRoot = "$PSScriptRoot\\..\\build\\Release\\web",
     [string]$WebView2LoaderDll = "$PSScriptRoot\\..\\build\\Release\\WebView2Loader.dll",
+    [string]$Configuration = "Release",
+    [string]$Generator = "Visual Studio 17 2022",
+    [string]$Platform = "x64",
+    [switch]$InstallDependencies,
+    [switch]$BuildFromSource,
     [switch]$Unregister,
     [switch]$WhatIf
 )
+
+$ErrorActionPreference = "Stop"
 
 $progId = "Bandian.PreviewHandler"
 $previewHandlerClsid = "{D5875B64-6C54-4841-A5F8-CF5A68320019}"
@@ -28,6 +35,16 @@ function Assert-Admin {
     }
 }
 
+function Invoke-Download {
+    param(
+        [string]$Url,
+        [string]$Destination
+    )
+
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -Uri $Url -OutFile $Destination
+}
+
 function Invoke-Action {
     param(
         [string]$Description,
@@ -40,6 +57,187 @@ function Invoke-Action {
     }
 
     & $Action
+}
+
+function Get-VSWherePath {
+    $vsWherePath = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\\Installer\\vswhere.exe"
+    if (Test-Path $vsWherePath) {
+        return $vsWherePath
+    }
+
+    return $null
+}
+
+function Get-BuildToolsInstallPath {
+    $vsWherePath = Get-VSWherePath
+    if (-not $vsWherePath) {
+        return $null
+    }
+
+    $installPath = & $vsWherePath `
+        -latest `
+        -products * `
+        -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+        -property installationPath 2>$null
+
+    if ([string]::IsNullOrWhiteSpace($installPath)) {
+        return $null
+    }
+
+    return $installPath.Trim()
+}
+
+function Resolve-CMakePath {
+    $cmakeCommand = Get-Command cmake.exe -ErrorAction SilentlyContinue
+    if ($cmakeCommand) {
+        return $cmakeCommand.Source
+    }
+
+    $buildToolsInstallPath = Get-BuildToolsInstallPath
+    if ($buildToolsInstallPath) {
+        # Fall back to the CMake binary that ships with Visual Studio Build Tools.
+        $bundledCMake = Join-Path $buildToolsInstallPath "Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe"
+        if (Test-Path $bundledCMake) {
+            return $bundledCMake
+        }
+    }
+
+    return $null
+}
+
+function Test-WebView2RuntimeInstalled {
+    $runtimeClientId = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+    $candidateKeys = @(
+        "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\$runtimeClientId",
+        "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\$runtimeClientId",
+        "Registry::HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\$runtimeClientId"
+    )
+
+    foreach ($candidateKey in $candidateKeys) {
+        if (Test-Path $candidateKey) {
+            $client = Get-ItemProperty -Path $candidateKey -ErrorAction SilentlyContinue
+            if ($client -and -not [string]::IsNullOrWhiteSpace($client.pv)) {
+                return $true
+            }
+        }
+    }
+
+    return $false
+}
+
+function Ensure-VisualStudioBuildTools {
+    $existingInstallPath = Get-BuildToolsInstallPath
+    if ($existingInstallPath) {
+        Write-Step "Visual Studio Build Tools already available at: $existingInstallPath"
+        return
+    }
+
+    # Use the official Microsoft bootstrapper so the script stays self-contained on a fresh VM.
+    $bootstrapperUrl = "https://aka.ms/vs/17/release/vs_BuildTools.exe"
+    $bootstrapperPath = Join-Path $env:TEMP "vs_BuildTools.exe"
+    $targetInstallPath = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\\2022\\BuildTools"
+
+    Write-Step "Downloading Visual Studio Build Tools bootstrapper..."
+    if (-not $WhatIf) {
+        Invoke-Download -Url $bootstrapperUrl -Destination $bootstrapperPath
+    } else {
+        Write-Step "WhatIf: download $bootstrapperUrl"
+    }
+
+    $arguments = @(
+        "--quiet",
+        "--wait",
+        "--norestart",
+        "--nocache",
+        "--installPath", "`"$targetInstallPath`"",
+        "--add", "Microsoft.VisualStudio.Workload.VCTools",
+        "--includeRecommended"
+    )
+
+    Write-Step "Installing Visual Studio Build Tools with C++ workload..."
+    if (-not $WhatIf) {
+        $installer = Start-Process -FilePath $bootstrapperPath -ArgumentList $arguments -Wait -PassThru
+        if ($installer.ExitCode -notin @(0, 3010)) {
+            throw "Visual Studio Build Tools installation failed with exit code $($installer.ExitCode)."
+        }
+        if ($installer.ExitCode -eq 3010) {
+            Write-Step "Visual Studio Build Tools requested a restart. The build may still work without restarting, but reboot is recommended."
+        }
+    } else {
+        Write-Step "WhatIf: install Visual Studio Build Tools"
+    }
+}
+
+function Ensure-WebView2Runtime {
+    if (Test-WebView2RuntimeInstalled) {
+        Write-Step "WebView2 Runtime is already installed."
+        return
+    }
+
+    $runtimeUrl = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+    $runtimeInstallerPath = Join-Path $env:TEMP "MicrosoftEdgeWebView2Setup.exe"
+
+    Write-Step "Downloading Evergreen WebView2 Runtime bootstrapper..."
+    if (-not $WhatIf) {
+        Invoke-Download -Url $runtimeUrl -Destination $runtimeInstallerPath
+    } else {
+        Write-Step "WhatIf: download $runtimeUrl"
+    }
+
+    Write-Step "Installing Evergreen WebView2 Runtime..."
+    if (-not $WhatIf) {
+        $installer = Start-Process -FilePath $runtimeInstallerPath -ArgumentList "/silent", "/install" -Wait -PassThru
+        if ($installer.ExitCode -notin @(0, 2147747880)) {
+            throw "WebView2 Runtime installation failed with exit code $($installer.ExitCode)."
+        }
+    } else {
+        Write-Step "WhatIf: install Evergreen WebView2 Runtime"
+    }
+}
+
+function Ensure-BuildDependencies {
+    Ensure-VisualStudioBuildTools
+    Ensure-WebView2Runtime
+
+    $cmakePath = Resolve-CMakePath
+    if (-not $cmakePath) {
+        throw "CMake was not found after dependency installation. Please reopen PowerShell or install CMake manually."
+    }
+
+    Write-Step "CMake resolved to: $cmakePath"
+}
+
+function Invoke-PreviewHandlerBuild {
+    param(
+        [string]$SourceRoot,
+        [string]$BuildRoot
+    )
+
+    $cmakePath = Resolve-CMakePath
+    if (-not $cmakePath) {
+        throw "CMake is required to build BandianPreviewHandler.dll. Use -InstallDependencies first."
+    }
+
+    # Build from the checked-out source tree so registration can be one-shot on a clean machine.
+    Write-Step "Configuring Windows Preview Handler build..."
+    if (-not $WhatIf) {
+        & $cmakePath -S $SourceRoot -B $BuildRoot -G $Generator -A $Platform
+        if ($LASTEXITCODE -ne 0) {
+            throw "CMake configure failed with exit code $LASTEXITCODE."
+        }
+    } else {
+        Write-Step "WhatIf: `"$cmakePath`" -S `"$SourceRoot`" -B `"$BuildRoot`" -G `"$Generator`" -A $Platform"
+    }
+
+    Write-Step "Building Windows Preview Handler..."
+    if (-not $WhatIf) {
+        & $cmakePath --build $BuildRoot --config $Configuration
+        if ($LASTEXITCODE -ne 0) {
+            throw "CMake build failed with exit code $LASTEXITCODE."
+        }
+    } else {
+        Write-Step "WhatIf: `"$cmakePath`" --build `"$BuildRoot`" --config $Configuration"
+    }
 }
 
 function Set-RegistryValue {
@@ -91,11 +289,15 @@ $resolvedInstallRoot = [System.IO.Path]::GetFullPath($InstallRoot)
 $resolvedPreviewHandlerDll = [System.IO.Path]::GetFullPath($PreviewHandlerDll)
 $resolvedWebRoot = [System.IO.Path]::GetFullPath($WebRoot)
 $resolvedWebView2LoaderDll = [System.IO.Path]::GetFullPath($WebView2LoaderDll)
+$sourceRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
+$buildRoot = [System.IO.Path]::GetFullPath((Join-Path $sourceRoot "build"))
 
 Write-Step "Install root: $resolvedInstallRoot"
 Write-Step "Preview handler DLL: $resolvedPreviewHandlerDll"
 Write-Step "Renderer web root: $resolvedWebRoot"
 Write-Step "WebView2 loader DLL: $resolvedWebView2LoaderDll"
+Write-Step "Build source root: $sourceRoot"
+Write-Step "Build root: $buildRoot"
 Write-Step "Preview handler CLSID: $previewHandlerClsid"
 Write-Step "Preview handler AppID: $previewHandlerAppId"
 Write-Step "Supported extensions: $($supportedExtensions -join ', ')"
@@ -115,6 +317,14 @@ if ($Unregister) {
     Write-Step "Unregister complete."
     Write-Step "Explorer or prevhost.exe may need a restart before the Preview Pane reflects removal."
     exit 0
+}
+
+if ($InstallDependencies) {
+    Ensure-BuildDependencies
+}
+
+if ($BuildFromSource) {
+    Invoke-PreviewHandlerBuild -SourceRoot $sourceRoot -BuildRoot $buildRoot
 }
 
 if (-not (Test-Path $resolvedPreviewHandlerDll)) {

@@ -51,19 +51,37 @@ It now includes a native COM Preview Handler that hosts a bundled WebView2 rende
 
 ## Intended build flow on Windows
 
-1. Configure the native project:
+1. One-shot path if the machine is missing Visual Studio Build Tools or WebView2 Runtime:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installer\register-preview-handler.ps1 `
+  -InstallDependencies `
+  -BuildFromSource
+```
+
+Run that command from inside the `WindowsPreviewHandler` directory in an elevated PowerShell. The script will:
+
+- install Visual Studio Build Tools when missing
+- install Evergreen WebView2 Runtime when missing
+- locate CMake
+- configure and build the DLL
+- register the Preview Handler
+
+2. Manual build path if the environment is already prepared:
+
+Configure the native project:
 
 ```powershell
 cmake -S WindowsPreviewHandler -B WindowsPreviewHandler/build -G "Visual Studio 17 2022" -A x64
 ```
 
-2. Build the DLL:
+3. Build the DLL:
 
 ```powershell
 cmake --build WindowsPreviewHandler/build --config Release
 ```
 
-3. Build copies `web/` and `WebView2Loader.dll` next to the DLL automatically. Dry-run registration first:
+4. Build copies `web/` and `WebView2Loader.dll` next to the DLL automatically. Dry-run registration first:
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
@@ -72,7 +90,7 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
   -WhatIf
 ```
 
-4. Install for real from an elevated PowerShell:
+5. Install for real from an elevated PowerShell:
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
@@ -80,8 +98,8 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
   -PreviewHandlerDll "$PWD/WindowsPreviewHandler/build/Release/BandianPreviewHandler.dll"
 ```
 
-5. Open Explorer, enable the Preview Pane, then test both `.svga` and `.pag`.
-6. If Explorer shows a blank preview, install the Evergreen WebView2 Runtime and restart Explorer.
+6. Open Explorer, enable the Preview Pane, then test both `.svga` and `.pag`.
+7. If Explorer shows a blank preview, install the Evergreen WebView2 Runtime and restart Explorer.
 
 ## Uninstall flow
 
@@ -97,6 +115,8 @@ If Explorer continues to show cached state, restart Explorer or `prevhost.exe` a
 
 - creates direct Preview Handler `ShellEx` mappings for `.svga` and `.pag`
 - creates an optional shared ProgID `Bandian.PreviewHandler`
+- can install missing Visual Studio Build Tools and Evergreen WebView2 Runtime through `-InstallDependencies`
+- can configure and build the DLL through `-BuildFromSource`
 - writes the `CLSID` and `InprocServer32` registry entries
 - writes the `AppID` registry entry
 - adds the handler name to the system Preview Handlers catalog

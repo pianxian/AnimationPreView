@@ -83,6 +83,8 @@ Expected value:
 `installer/register-preview-handler.ps1` currently aims to:
 
 - require Administrator rights
+- optionally install missing Visual Studio Build Tools and Evergreen WebView2 Runtime
+- optionally build `BandianPreviewHandler.dll` from source
 - verify the DLL path exists for install mode
 - verify `web/` renderer assets exist for install mode
 - verify `WebView2Loader.dll` exists next to the DLL
@@ -92,6 +94,16 @@ Expected value:
 - remind the operator that WebView2 Runtime may still need to be installed machine-wide
 
 ## Install command
+
+One-shot install from an elevated PowerShell inside `WindowsPreviewHandler/`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installer\register-preview-handler.ps1 `
+  -InstallDependencies `
+  -BuildFromSource
+```
+
+Direct register command after a manual build:
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
