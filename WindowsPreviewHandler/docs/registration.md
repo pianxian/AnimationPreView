@@ -6,27 +6,26 @@ This document describes the registry state required for Explorer Preview Pane to
 
 - shared ProgID: `Bandian.PreviewHandler`
 - supported extensions: `.svga`, `.pag`
-- current CLSID in repo: `{00000000-0000-0000-0000-000000000001}`
-
-The CLSID above is a placeholder from the scaffold and should be replaced before any real release.
+- current CLSID in repo: `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
+- current AppID in repo: `{8698868E-123B-4763-B9DE-3C217FCBCC37}`
 
 ## Registry mapping overview
 
 Explorer Preview Handlers are discovered through four registry families:
 
-1. extension to ProgID
-2. ProgID to Preview Handler shell binding
+1. extension to Preview Handler shell binding
+2. optional ProgID to Preview Handler shell binding
 3. CLSID to in-proc COM server
 4. machine-level Preview Handlers catalog
 
 ## Required keys
 
-### 1. File extension to ProgID
+### 1. File extension Preview Handler binding
 
-Both extensions should point to the same ProgID:
+The installer writes direct ShellEx bindings without replacing the user's default app association:
 
-- `HKCR\.svga` default = `Bandian.PreviewHandler`
-- `HKCR\.pag` default = `Bandian.PreviewHandler`
+- `HKCR\.svga\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
+- `HKCR\.pag\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
 
 ### 2. ProgID to Preview Handler binding
 
@@ -54,10 +53,21 @@ Required keys:
 Expected values:
 
 - `HKCR\CLSID\{PreviewHandlerCLSID}` default = `Bandian Preview Handler`
+- `HKCR\CLSID\{PreviewHandlerCLSID}\AppID` = `{8698868E-123B-4763-B9DE-3C217FCBCC37}`
 - `HKCR\CLSID\{PreviewHandlerCLSID}\InprocServer32` default = full path to `BandianPreviewHandler.dll`
 - `HKCR\CLSID\{PreviewHandlerCLSID}\InprocServer32\ThreadingModel` = `Apartment`
 
-### 4. Preview Handlers catalog entry
+### 4. AppID registration
+
+Required key:
+
+- `HKCR\AppID\{8698868E-123B-4763-B9DE-3C217FCBCC37}`
+
+Expected value:
+
+- default = `Bandian Preview Handler`
+
+### 5. Preview Handlers catalog entry
 
 Required key:
 
@@ -77,7 +87,7 @@ Expected value:
 - write the registry keys for both `.svga` and `.pag`
 - remove those keys in uninstall mode
 - support dry-run logging through `-WhatIf`
-- keep the implementation honest by stating that the current DLL is still incomplete
+- keep the implementation honest by stating that the current DLL shows a static preview until renderers are integrated
 
 ## Install command
 
@@ -106,13 +116,13 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 -Unregister
 
 1. Confirm the registry values above exist after install.
 2. Open Explorer and enable the Preview Pane.
-3. Select a `.svga` file and observe whether Explorer attempts to host the custom handler.
-4. Select a `.pag` file and observe whether Explorer attempts to host the custom handler.
+3. Select a `.svga` file and confirm the static red diagnostic preview appears.
+4. Select a `.pag` file and confirm the static red diagnostic preview appears.
 5. If Preview Pane state looks stale, restart Explorer or `prevhost.exe`.
 6. Run uninstall and confirm both extension bindings and CLSID entries are removed.
 
 ## Known limitations
 
 - This repository has not verified the install flow on a real Windows machine yet.
-- A correct registry layout is necessary but not sufficient; Explorer still requires a valid COM Preview Handler implementation.
-- Overwriting `HKCR\.svga` or `HKCR\.pag` can replace an existing app association, so validate team expectations before broad rollout.
+- The current COM implementation is a static preview surface; animation playback still requires renderer integration.
+- The installer avoids replacing `HKCR\.svga` or `HKCR\.pag` defaults, but registry changes should still be validated before broad rollout.

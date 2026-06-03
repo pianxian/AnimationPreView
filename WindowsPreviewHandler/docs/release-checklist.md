@@ -4,8 +4,8 @@ This checklist is for the first real Windows-side validation pass and any future
 
 ## Before packaging
 
-1. Replace placeholder GUIDs in `src/Bandian.PreviewHandler/Guids.h`.
-2. Build `BandianPreviewHandler.dll` on Windows in `Release x64`.
+1. Build `BandianPreviewHandler.dll` on Windows in `Release x64`.
+2. Confirm the DLL exports `DllGetClassObject` and `DllCanUnloadNow`.
 3. Confirm all required runtime assets are collected in `dist/package/`.
 4. Confirm the installer script points at the expected DLL output path.
 
@@ -18,8 +18,8 @@ This checklist is for the first real Windows-side validation pass and any future
 
 ## Functional validation
 
-1. Test at least one valid `.svga` file in Explorer Preview Pane.
-2. Test at least one valid `.pag` file in Explorer Preview Pane.
+1. Test at least one valid `.svga` file in Explorer Preview Pane and confirm the static diagnostic preview appears.
+2. Test at least one valid `.pag` file in Explorer Preview Pane and confirm the static diagnostic preview appears.
 3. Test one malformed file for each extension and capture the failure behavior.
 4. Confirm Preview Pane failure does not hang Explorer.
 
@@ -32,5 +32,5 @@ This checklist is for the first real Windows-side validation pass and any future
 ## Known risk to carry in release notes
 
 - The current repo state was organized on macOS and was not locally verified on Windows.
-- Registry changes can affect existing `.svga` or `.pag` file associations.
+- The current DLL displays static diagnostics only; animation playback still needs renderer integration.
 - Explorer Preview Handlers run in a sensitive shell-hosted environment, so crash behavior must be validated before release.

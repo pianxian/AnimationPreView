@@ -1,12 +1,14 @@
 import Cocoa
+import OSLog
 import Quartz
 import WebKit
 
 @objc(PreviewViewController)
 final class PreviewViewController: NSViewController, QLPreviewingController {
+    private let logger = Logger(subsystem: "com.bandian.svgapreview", category: "PreviewViewController")
     private let legacyBridge = PreviewLegacyWebViewBridge()
-    private let wkBridge = PreviewWKWebViewBridge()
     private let containerView = PreviewContainerView()
+    private let nativePAGPreviewView = NativePAGPreviewView()
 
     private let webView: WebView = {
         let webView = WebView(frame: .zero, frameName: nil, groupName: nil)!
@@ -15,27 +17,24 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
         return webView
     }()
 
-    private lazy var wkWebView: WKWebView = {
-        wkBridge.makeWebView()
-    }()
-
     override func loadView() {
         view = containerView
         webView.frameLoadDelegate = legacyBridge
     }
 
     func preparePreviewOfFile(at url: URL) async throws {
-        // Build a fully self-contained preview page so Quick Look can render supported animation files reliably.
-        let htmlBuilder = SVGAQuickLookHTMLBuilder()
         let format = try PreviewFormat(fileURL: url)
-        let html = try htmlBuilder.makePreviewHTML(for: url, format: format)
-
-        guard let baseURL = Bundle.main.resourceURL else {
-            throw SVGAQuickLookError.missingJavaScript
-        }
+        logger.notice("Preparing preview for \(url.lastPathComponent, privacy: .public) as \(String(describing: format), privacy: .public)")
 
         switch format {
         case .svga:
+            // Build a fully self-contained SVGA preview page so Quick Look can render it without external files.
+            let htmlBuilder = SVGAQuickLookHTMLBuilder()
+            let html = try htmlBuilder.makePreviewHTML(for: url, format: format)
+            guard let baseURL = Bundle.main.resourceURL else {
+                throw SVGAQuickLookError.missingJavaScript
+            }
+
             legacyBridge.beginLoading()
             await MainActor.run {
                 containerView.embed(webView)
@@ -43,12 +42,10 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             }
             try await legacyBridge.waitUntilReady()
         case .pag:
-            wkBridge.beginLoading()
             await MainActor.run {
-                containerView.embed(wkWebView)
-                wkWebView.loadHTMLString(html, baseURL: baseURL)
+                containerView.embed(nativePAGPreviewView)
+                nativePAGPreviewView.configure(fileURL: url)
             }
-            try await wkBridge.waitUntilReady()
         }
     }
 }

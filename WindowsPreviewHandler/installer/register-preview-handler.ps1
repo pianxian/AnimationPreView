@@ -6,7 +6,8 @@ param(
 )
 
 $progId = "Bandian.PreviewHandler"
-$previewHandlerClsid = "{00000000-0000-0000-0000-000000000001}"
+$previewHandlerClsid = "{D5875B64-6C54-4841-A5F8-CF5A68320019}"
+$previewHandlerAppId = "{8698868E-123B-4763-B9DE-3C217FCBCC37}"
 $previewHandlerName = "Bandian Preview Handler"
 $previewHandlersCatalog = "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PreviewHandlers"
 $previewHandlerShellEx = "{8895B1C6-B41F-4C1C-A562-0D564250836F}"
@@ -90,17 +91,19 @@ $resolvedPreviewHandlerDll = [System.IO.Path]::GetFullPath($PreviewHandlerDll)
 Write-Step "Install root: $resolvedInstallRoot"
 Write-Step "Preview handler DLL: $resolvedPreviewHandlerDll"
 Write-Step "Preview handler CLSID: $previewHandlerClsid"
+Write-Step "Preview handler AppID: $previewHandlerAppId"
 Write-Step "Supported extensions: $($supportedExtensions -join ', ')"
 
 if ($Unregister) {
     Write-Step "Removing Preview Handler registration for $($supportedExtensions -join ', ')."
 
     foreach ($extension in $supportedExtensions) {
-        Remove-RegistryTreeIfExists -Path "Registry::HKEY_CLASSES_ROOT\\$extension"
+        Remove-RegistryTreeIfExists -Path "Registry::HKEY_CLASSES_ROOT\\$extension\\ShellEx\\$previewHandlerShellEx"
     }
 
     Remove-RegistryTreeIfExists -Path "Registry::HKEY_CLASSES_ROOT\\$progId"
     Remove-RegistryTreeIfExists -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid"
+    Remove-RegistryTreeIfExists -Path "Registry::HKEY_CLASSES_ROOT\\AppID\\$previewHandlerAppId"
     Remove-RegistryValueIfExists -Path $previewHandlersCatalog -Name $previewHandlerClsid
 
     Write-Step "Unregister complete."
@@ -112,23 +115,27 @@ if (-not (Test-Path $resolvedPreviewHandlerDll)) {
     throw "Preview handler DLL not found at: $resolvedPreviewHandlerDll"
 }
 
-Write-Step "Writing HKCR extension bindings."
+Write-Step "Writing extension Preview Handler shell bindings without replacing default file associations."
 foreach ($extension in $supportedExtensions) {
-    Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$extension" -Name "" -Value $progId
+    Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$extension\\ShellEx\\$previewHandlerShellEx" -Name "" -Value $previewHandlerClsid
 }
 
-Write-Step "Writing ProgID shell extension bindings."
+Write-Step "Writing optional ProgID shell extension bindings."
 Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$progId" -Name "" -Value $previewHandlerName
 Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$progId\\ShellEx\\$previewHandlerShellEx" -Name "" -Value $previewHandlerClsid
 
 Write-Step "Writing CLSID registration."
 Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid" -Name "" -Value $previewHandlerName
+Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid" -Name "AppID" -Value $previewHandlerAppId
 Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid\\InprocServer32" -Name "" -Value $resolvedPreviewHandlerDll
 Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid\\InprocServer32" -Name "ThreadingModel" -Value "Apartment"
+
+Write-Step "Writing AppID registration."
+Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\AppID\\$previewHandlerAppId" -Name "" -Value $previewHandlerName
 
 Write-Step "Writing PreviewHandlers catalog entry."
 Set-RegistryValue -Path $previewHandlersCatalog -Name $previewHandlerClsid -Value $previewHandlerName
 
 Write-Step "Registration script completed."
-Write-Step "This script only wires registry state. The current DLL scaffold still lacks the COM and rendering implementation required for Explorer to show previews."
+Write-Step "The current DLL exposes a minimal static COM preview. Animation rendering still needs WebView2 or native libpag integration."
 Write-Step "Verification on Windows: enable Explorer Preview Pane, then select a .svga file and a .pag file."

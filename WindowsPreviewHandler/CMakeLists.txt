@@ -7,6 +7,7 @@ set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 
 add_library(BandianPreviewHandler SHARED
   src/Bandian.PreviewHandler/dllmain.cpp
+  src/Bandian.PreviewHandler/ComModule.cpp
   src/Bandian.PreviewHandler/PreviewHandler.cpp
   src/Bandian.PreviewHandler/ClassFactory.cpp
 )
@@ -20,6 +21,13 @@ target_compile_definitions(BandianPreviewHandler PRIVATE
   _UNICODE
   NOMINMAX
   WIN32_LEAN_AND_MEAN
+)
+
+target_link_libraries(BandianPreviewHandler PRIVATE
+  ole32
+  uuid
+  user32
+  gdi32
 )
 
 if(MSVC)

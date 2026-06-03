@@ -17,6 +17,9 @@ final class PreviewContainerView: NSView {
     func embed(_ view: NSView) {
         embeddedView?.removeFromSuperview()
         embeddedView = view
+        // Quick Look containers mix WebView and native AppKit views, so we normalize
+        // Auto Layout here to keep every preview surface pinned edge-to-edge.
+        view.translatesAutoresizingMaskIntoConstraints = false
         addSubview(view)
 
         NSLayoutConstraint.activate([

@@ -5,28 +5,27 @@ This directory is the Windows Explorer Preview Handler handoff package for:
 - `.svga`
 - `.pag`
 
-It is organized to be deliverable to a Windows developer now, while being explicit that the implementation has **not been verified on this macOS machine** and the native handler is still scaffold-level.
+It is organized to be deliverable to a Windows developer now, while being explicit that the implementation has **not been verified on this macOS machine**. The native handler now includes a minimal COM Preview Handler that can display a static status surface; real animation rendering still needs Windows-side integration.
 
 ## Delivery status
 
-- Native DLL scaffold exists under `src/Bandian.PreviewHandler/`.
+- Native DLL COM Preview Handler scaffold exists under `src/Bandian.PreviewHandler/`.
 - Registration and uninstall script exists under `installer/`.
 - Registration, architecture, and packaging notes exist under `docs/`.
 - Placeholder release packaging structure exists under `dist/`.
-- Explorer Preview Handler wiring for `.svga` and `.pag` is documented consistently.
+- Explorer Preview Handler wiring for `.svga` and `.pag` is documented consistently and uses stable GUIDs.
 
 ## Honest current limitations
 
 - No Windows build or Explorer validation was performed from this workspace.
-- The COM DLL still uses placeholder GUIDs.
-- The native handler does not yet expose the full COM entry points and interfaces Explorer expects.
-- No WebView2-based or native renderer is checked in yet.
-- The install script configures registry state only; it does not make the current DLL functional by itself.
+- No WebView2-based SVGA renderer or native Windows libpag renderer is checked in yet.
+- The current DLL is intended to show a static red diagnostic preview, not play animations.
+- The install script configures registry state and points Explorer at the DLL, but Windows validation is still required.
 
 ## Folder layout
 
 - `src/`
-  Native Preview Handler scaffold.
+  Native COM Preview Handler source.
 - `installer/`
   PowerShell install and uninstall script for Preview Handler registry wiring.
 - `docs/`
@@ -92,24 +91,24 @@ If Explorer continues to show cached state, restart Explorer or `prevhost.exe` a
 
 ## What the installer currently does
 
-- binds `.svga` and `.pag` to the shared ProgID `Bandian.PreviewHandler`
-- creates the Preview Handler `ShellEx` mapping
+- creates direct Preview Handler `ShellEx` mappings for `.svga` and `.pag`
+- creates an optional shared ProgID `Bandian.PreviewHandler`
 - writes the `CLSID` and `InprocServer32` registry entries
+- writes the `AppID` registry entry
 - adds the handler name to the system Preview Handlers catalog
 - supports dry-run output through `-WhatIf`
 - supports uninstall through `-Unregister`
 
 ## What it does not do yet
 
-- validate that the DLL actually exports working COM entry points
-- register additional dependencies such as WebView2 assets
+- register additional renderer dependencies such as WebView2 assets
 - deploy runtime files beyond the DLL path you provide
-- prove Explorer can instantiate the handler
+- prove Explorer can instantiate the handler on this macOS machine
 
 ## Recommended Windows verification checklist
 
-1. Replace placeholder GUIDs before any shared team rollout.
-2. Build `BandianPreviewHandler.dll` for `x64`.
+1. Build `BandianPreviewHandler.dll` for `x64`.
+2. Confirm the DLL exports `DllGetClassObject` and `DllCanUnloadNow`.
 3. Run the install script as Administrator.
 4. Verify the expected registry keys from `docs/registration.md`.
 5. In Explorer Preview Pane, select one `.svga` file and one `.pag` file.

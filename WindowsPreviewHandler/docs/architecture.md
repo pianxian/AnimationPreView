@@ -7,7 +7,7 @@ Provide Explorer Preview Pane support for:
 - `.svga`
 - `.pag`
 
-The current goal of this folder is narrower than a full implementation: make the Windows workstream handoffable, with the right installer and documentation boundaries, without pretending the preview experience is already validated.
+The current goal of this folder is narrower than a full animation implementation: make the Windows workstream handoffable, with a minimal COM Preview Handler, installer, and documentation boundaries, without pretending the animated preview experience is already validated.
 
 ## Runtime layers
 
@@ -19,9 +19,10 @@ The current goal of this folder is narrower than a full implementation: make the
 
 ## Current repository state
 
-- `src/Bandian.PreviewHandler/` contains a native DLL scaffold.
-- `PreviewHandler.cpp` only performs extension-based format detection today.
-- `dllmain.cpp` is minimal and does not expose the full COM lifecycle required by Explorer.
+- `src/Bandian.PreviewHandler/` contains a native DLL COM Preview Handler scaffold.
+- `dllmain.cpp` exports `DllGetClassObject` and `DllCanUnloadNow`.
+- `ClassFactory.cpp` implements `IClassFactory`.
+- `PreviewHandler.cpp` implements a minimal `IPreviewHandler` / `IInitializeWithFile` / `IObjectWithSite` / `IOleWindow` surface and draws static red diagnostic text.
 - `web/` is still a planned host surface, not an implemented runtime dependency.
 
 ## Planned rendering strategy
@@ -44,14 +45,11 @@ The placeholder `dist/` directory now reserves that boundary so Windows packagin
 
 ## Known implementation gaps
 
-- placeholder GUIDs instead of release GUIDs
-- no `DllGetClassObject` or `DllCanUnloadNow`
-- no working `IClassFactory`
-- no `IPreviewHandler`, `IInitializeWithStream`, `IObjectWithSite`, or `IOleWindow` implementation
 - no renderer bridge for `.svga`
 - no renderer bridge for `.pag`
+- no Windows-side build verification in this macOS workspace
 - no Windows-side validation logs or screenshots checked into the repo
 
 ## Verification expectation
 
-A Windows developer should treat this folder as a structured handoff, not as a verified shipping module. The next concrete milestone is to build the DLL on Windows, validate install and uninstall, then capture Explorer Preview Pane behavior for both file types.
+A Windows developer should treat this folder as a structured handoff with a minimal static Preview Handler, not as a verified animated shipping module. The next concrete milestone is to build the DLL on Windows, validate install and uninstall, then capture Explorer Preview Pane behavior for both file types.
