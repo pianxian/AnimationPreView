@@ -1,0 +1,31 @@
+Windows 预览插件安装说明
+
+适用格式：
+- .svga
+- .pag
+
+包内容：
+- WindowsPreviewHandler-release.zip
+
+安装步骤：
+1. 先解压 `WindowsPreviewHandler-release.zip`
+2. 进入解压后的 `WindowsPreviewHandler` 文件夹
+3. 双击 `install-preview-handler.cmd`
+4. 如果弹出管理员权限确认，请点击允许
+5. 等待脚本自动安装依赖、编译并注册预览插件
+6. 安装完成后，打开资源管理器，开启“预览窗格”
+7. 单击 `.svga` 或 `.pag` 文件进行预览
+
+如果没有预览：
+1. 关闭并重新打开资源管理器
+2. 再次单击目标文件
+3. 如果仍失败，请重新运行 `install-preview-handler.cmd`
+
+卸载步骤：
+1. 进入同一目录
+2. 双击 `uninstall-preview-handler.cmd`
+
+说明：
+- 这个 Windows 包是“一键安装包”，会在 Windows 本机上自动完成依赖安装和本地编译
+- 当前包内已经包含最新的 SVGA 预览修复资源
+- 如果电脑网络或系统策略限制了依赖安装，脚本窗口会显示具体报错
