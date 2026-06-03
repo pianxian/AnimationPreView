@@ -47,6 +47,22 @@ struct SVGAQuickLookHTMLBuilder {
               opacity: 0.72;
               font-size: 13px;
             }
+            .metrics {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 10px;
+              margin-top: 14px;
+            }
+            .metric {
+              padding: 8px 12px;
+              border-radius: 999px;
+              background: rgba(255, 99, 99, 0.12);
+              border: 1px solid rgba(255, 99, 99, 0.28);
+              color: #ff6b6b;
+              font-size: 12px;
+              font-weight: 700;
+              letter-spacing: 0.01em;
+            }
             .stage-wrap {
               padding: 18px 28px;
             }
@@ -88,6 +104,11 @@ struct SVGAQuickLookHTMLBuilder {
             <div class="header">
               <h1 class="title">\(escapedName)</h1>
               <p class="subtitle">Quick Look SVGA 预览，空格即可查看动画。</p>
+              <div class="metrics">
+                <div class="metric" id="metricSize">尺寸: 解析中</div>
+                <div class="metric" id="metricFPS">帧率: 解析中</div>
+                <div class="metric" id="metricMemory">预估内存: 解析中</div>
+              </div>
             </div>
             <div class="stage-wrap">
               <div class="stage">
@@ -105,6 +126,9 @@ struct SVGAQuickLookHTMLBuilder {
             const canvas = document.getElementById('canvas');
             const meta = document.getElementById('meta');
             const progress = document.getElementById('progress');
+            const metricSize = document.getElementById('metricSize');
+            const metricFPS = document.getElementById('metricFPS');
+            const metricMemory = document.getElementById('metricMemory');
             const consoleProxy = window.console || {
               log() {},
               info() {},
@@ -121,6 +145,31 @@ struct SVGAQuickLookHTMLBuilder {
                 bytes[index] = binary.charCodeAt(index);
               }
               return bytes;
+            }
+
+            function formatBytes(bytes) {
+              const units = ['B', 'KB', 'MB', 'GB'];
+              let value = bytes;
+              let unitIndex = 0;
+              while (value >= 1024 && unitIndex < units.length - 1) {
+                value /= 1024;
+                unitIndex += 1;
+              }
+              const precision = value >= 10 || unitIndex === 0 ? 0 : 1;
+              return `${value.toFixed(precision)} ${units[unitIndex]}`;
+            }
+
+            function updateMetrics(video) {
+              const width = video && video.size ? video.size.width : 0;
+              const height = video && video.size ? video.size.height : 0;
+              const fps = video && video.fps ? video.fps : 0;
+              const frames = video && video.frames ? video.frames : 0;
+              // Estimate visible runtime memory from the front canvas and the offscreen render canvas in RGBA.
+              const estimatedRuntimeBytes = width * height * 4 * 2;
+
+              metricSize.textContent = `尺寸: ${width}×${height}`;
+              metricFPS.textContent = `帧率: ${fps} FPS / ${frames} 帧`;
+              metricMemory.textContent = `预估内存: ${formatBytes(estimatedRuntimeBytes)}`;
             }
 
             function bridgeCall(method, message = '') {
@@ -247,6 +296,7 @@ struct SVGAQuickLookHTMLBuilder {
                 sendState('state', 'parser-loaded');
                 await player.mount(video);
                 sendState('state', 'player-mounted');
+                updateMetrics(video);
                 meta.textContent = `${video.size.width}×${video.size.height} · ${video.fps} FPS · ${video.frames} 帧`;
                 player.start();
                 sendState('ready', 'mounted');
