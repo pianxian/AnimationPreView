@@ -22,10 +22,10 @@ Explorer Preview Handlers are discovered through four registry families:
 
 ### 1. File extension Preview Handler binding
 
-The installer writes direct ShellEx bindings without replacing the user's default app association:
+The installer writes direct ShellEx bindings under `HKLM\SOFTWARE\Classes`, which is the machine-level physical location behind the merged `HKCR` view:
 
-- `HKCR\.svga\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
-- `HKCR\.pag\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
+- `HKLM\SOFTWARE\Classes\.svga\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
+- `HKLM\SOFTWARE\Classes\.pag\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
 
 ### 2. ProgID to Preview Handler binding
 
@@ -35,33 +35,33 @@ The Preview Pane shell extension slot is:
 
 Required keys:
 
-- `HKCR\Bandian.PreviewHandler`
-- `HKCR\Bandian.PreviewHandler\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}`
+- `HKLM\SOFTWARE\Classes\Bandian.PreviewHandler`
+- `HKLM\SOFTWARE\Classes\Bandian.PreviewHandler\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}`
 
 Expected values:
 
-- `HKCR\Bandian.PreviewHandler` default = `Bandian Preview Handler`
-- `HKCR\Bandian.PreviewHandler\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{PreviewHandlerCLSID}`
+- `HKLM\SOFTWARE\Classes\Bandian.PreviewHandler` default = `Bandian Preview Handler`
+- `HKLM\SOFTWARE\Classes\Bandian.PreviewHandler\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{PreviewHandlerCLSID}`
 
 ### 3. CLSID to in-proc server
 
 Required keys:
 
-- `HKCR\CLSID\{PreviewHandlerCLSID}`
-- `HKCR\CLSID\{PreviewHandlerCLSID}\InprocServer32`
+- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}`
+- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\InprocServer32`
 
 Expected values:
 
-- `HKCR\CLSID\{PreviewHandlerCLSID}` default = `Bandian Preview Handler`
-- `HKCR\CLSID\{PreviewHandlerCLSID}\AppID` = `{8698868E-123B-4763-B9DE-3C217FCBCC37}`
-- `HKCR\CLSID\{PreviewHandlerCLSID}\InprocServer32` default = full path to `BandianPreviewHandler.dll`
-- `HKCR\CLSID\{PreviewHandlerCLSID}\InprocServer32\ThreadingModel` = `Apartment`
+- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}` default = `Bandian Preview Handler`
+- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\AppID` = `{8698868E-123B-4763-B9DE-3C217FCBCC37}`
+- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\InprocServer32` default = full path to `BandianPreviewHandler.dll`
+- `HKLM\SOFTWARE\Classes\CLSID\{PreviewHandlerCLSID}\InprocServer32\ThreadingModel` = `Apartment`
 
 ### 4. AppID registration
 
 Required key:
 
-- `HKCR\AppID\{8698868E-123B-4763-B9DE-3C217FCBCC37}`
+- `HKLM\SOFTWARE\Classes\AppID\{8698868E-123B-4763-B9DE-3C217FCBCC37}`
 
 Expected value:
 
