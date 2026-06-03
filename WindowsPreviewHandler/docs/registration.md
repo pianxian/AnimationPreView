@@ -84,6 +84,7 @@ Expected value:
 
 - require Administrator rights
 - optionally install missing Visual Studio Build Tools and Evergreen WebView2 Runtime
+- optionally download a local WebView2 SDK copy when `Vendor/WebView2Sdk` is absent
 - optionally build `BandianPreviewHandler.dll` from source
 - verify the DLL path exists for install mode
 - verify `web/` renderer assets exist for install mode

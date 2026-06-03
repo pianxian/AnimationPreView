@@ -111,6 +111,56 @@ function Format-VisualStudioLogHint {
     return "Latest Visual Studio setup logs:`n" + ($logLines -join "`n")
 }
 
+function Ensure-WebView2Sdk {
+    param(
+        [string]$SourceRoot
+    )
+
+    $sdkRoot = Join-Path $SourceRoot ".local\\WebView2Sdk"
+    $includePath = Join-Path $sdkRoot "include\\WebView2.h"
+    $loaderLibPath = Join-Path $sdkRoot "lib\\x64\\WebView2Loader.dll.lib"
+    $loaderDllPath = Join-Path $sdkRoot "bin\\x64\\WebView2Loader.dll"
+
+    if ((Test-Path $includePath) -and (Test-Path $loaderLibPath) -and (Test-Path $loaderDllPath)) {
+        Write-Step "WebView2 SDK already available at: $sdkRoot"
+        $env:BANDIAN_WEBVIEW2_SDK_ROOT = $sdkRoot
+        return $sdkRoot
+    }
+
+    $packageUrl = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4015-prerelease/microsoft.web.webview2.1.0.4015-prerelease.nupkg"
+    $packagePath = Join-Path $env:TEMP "microsoft.web.webview2.1.0.4015-prerelease.nupkg"
+    $extractRoot = Join-Path $sdkRoot "_package"
+
+    Write-Step "Downloading vendored WebView2 SDK package..."
+    if (-not $WhatIf) {
+        Invoke-Download -Url $packageUrl -Destination $packagePath
+
+        if (Test-Path $sdkRoot) {
+            Remove-Item -Path $sdkRoot -Recurse -Force
+        }
+
+        New-Item -ItemType Directory -Path (Join-Path $sdkRoot "include") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $sdkRoot "lib\\x64") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $sdkRoot "bin\\x64") -Force | Out-Null
+
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [System.IO.Compression.ZipFile]::ExtractToDirectory($packagePath, $extractRoot)
+
+        Copy-Item -Path (Join-Path $extractRoot "build\\native\\include\\WebView2.h") -Destination $includePath -Force
+        Copy-Item -Path (Join-Path $extractRoot "build\\native\\include\\WebView2EnvironmentOptions.h") -Destination (Join-Path $sdkRoot "include\\WebView2EnvironmentOptions.h") -Force
+        Copy-Item -Path (Join-Path $extractRoot "build\\native\\x64\\WebView2Loader.dll.lib") -Destination $loaderLibPath -Force
+        Copy-Item -Path (Join-Path $extractRoot "build\\native\\x64\\WebView2Loader.dll") -Destination $loaderDllPath -Force
+
+        Remove-Item -Path $extractRoot -Recurse -Force
+    } else {
+        Write-Step "WhatIf: download and expand WebView2 SDK into $sdkRoot"
+    }
+
+    $env:BANDIAN_WEBVIEW2_SDK_ROOT = $sdkRoot
+    Write-Step "WebView2 SDK prepared at: $sdkRoot"
+    return $sdkRoot
+}
+
 function Resolve-CMakePath {
     $cmakeCommand = Get-Command cmake.exe -ErrorAction SilentlyContinue
     if ($cmakeCommand) {
@@ -244,6 +294,8 @@ function Invoke-PreviewHandlerBuild {
         throw "CMake is required to build BandianPreviewHandler.dll. Use -InstallDependencies first."
     }
 
+    $webView2SdkRoot = Ensure-WebView2Sdk -SourceRoot $SourceRoot
+
     # Build from the checked-out source tree so registration can be one-shot on a clean machine.
     Write-Step "Configuring Windows Preview Handler build..."
     if (-not $WhatIf) {
@@ -367,6 +419,12 @@ if (-not (Test-Path (Join-Path $resolvedWebRoot "svga-preview.html"))) {
 
 if (-not (Test-Path (Join-Path $resolvedWebRoot "pag-preview.html"))) {
     throw "PAG preview page not found under: $resolvedWebRoot"
+}
+
+    if (-not (Test-Path $resolvedWebView2LoaderDll)) {
+    if ($BuildFromSource -and -not [string]::IsNullOrWhiteSpace($env:BANDIAN_WEBVIEW2_SDK_ROOT)) {
+        $resolvedWebView2LoaderDll = Join-Path $env:BANDIAN_WEBVIEW2_SDK_ROOT "bin\\x64\\WebView2Loader.dll"
+    }
 }
 
 if (-not (Test-Path $resolvedWebView2LoaderDll)) {

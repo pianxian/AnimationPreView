@@ -58,6 +58,7 @@ That launcher will:
 - request Administrator permission automatically
 - install missing Visual Studio Build Tools when needed
 - install missing Evergreen WebView2 Runtime when needed
+- download a local WebView2 SDK copy when the `Vendor/` folder is not present
 - build the DLL from source
 - register the Preview Handler
 - keep the console window open so any error stays visible
@@ -131,6 +132,7 @@ If Explorer continues to show cached state, restart Explorer or `prevhost.exe` a
 - creates direct Preview Handler `ShellEx` mappings for `.svga` and `.pag`
 - creates an optional shared ProgID `Bandian.PreviewHandler`
 - can install missing Visual Studio Build Tools and Evergreen WebView2 Runtime through `-InstallDependencies`
+- can download a local WebView2 SDK copy for standalone installs
 - can configure and build the DLL through `-BuildFromSource`
 - writes the `CLSID` and `InprocServer32` registry entries
 - writes the `AppID` registry entry
