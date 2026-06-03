@@ -1,5 +1,3 @@
-import * as pagModule from "./vendor/libpag.min.js";
-
 (async function() {
   const bridge = window.BandianPreviewBridge;
   const canvas = document.getElementById("canvas");
@@ -13,6 +11,13 @@ import * as pagModule from "./vendor/libpag.min.js";
     bridge.setTitle(bootstrap.fileName, "Windows Explorer PAG 预览，选中文件即可自动播放。");
     bridge.setMeta("正在初始化 PAG 运行时...");
     bridge.setProgress("初始化");
+
+    await import("./vendor/libpag.min.js");
+    const pagModule =
+      globalThis.libpag ||
+      globalThis.PAG ||
+      window.libpag ||
+      window.PAG;
 
     if (!pagModule || typeof pagModule.PAGInit !== "function") {
       throw new Error("PAG Web 运行时未正确加载");
