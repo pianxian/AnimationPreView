@@ -15,7 +15,7 @@ It now includes a native COM Preview Handler that hosts a bundled WebView2 rende
 - `.pag` uses the bundled `libpag` web runtime and local wasm asset.
 - Registration and uninstall script exists under `installer/`.
 - Registration, architecture, and packaging notes exist under `docs/`.
-- Release packaging script now stages the DLL, `web/` assets, and `WebView2Loader.dll`.
+- Release packaging script now stages the DLL, source files, `web/` assets, and `WebView2Loader.dll`.
 - Explorer Preview Handler wiring for `.svga` and `.pag` is documented consistently and uses stable GUIDs.
 - A vendored WebView2 SDK slice is checked in under `Vendor/WebView2Sdk/` so Windows builds do not need to rediscover headers and loader binaries.
 
@@ -145,6 +145,19 @@ If Explorer continues to show cached state, restart Explorer or `prevhost.exe` a
 - that the DLL builds cleanly on a real Windows compiler from end to end
 - that Explorer can instantiate the handler on this macOS machine
 - that the Preview Pane remains stable across malformed files and process restarts
+
+## Shareable package
+
+If you want to hand the Windows preview tool to someone else before you have a prebuilt DLL, package the whole `WindowsPreviewHandler` folder or run `installer/prepare-release.ps1` after a Windows build. The staged package now keeps:
+
+- `CMakeLists.txt`
+- `src/`
+- `installer/`
+- `web/`
+- `install-preview-handler.cmd`
+- `uninstall-preview-handler.cmd`
+
+That means the recipient can still double-click install and let the script build locally.
 
 ## Recommended Windows verification checklist
 

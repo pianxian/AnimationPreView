@@ -20,6 +20,8 @@ $resolvedSourceWebView2LoaderDll = [System.IO.Path]::GetFullPath($SourceWebView2
 $resolvedInstallerScript = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "register-preview-handler.ps1"))
 $resolvedInstallLauncher = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\install-preview-handler.cmd"))
 $resolvedUninstallLauncher = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\uninstall-preview-handler.cmd"))
+$resolvedCMakeLists = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\CMakeLists.txt"))
+$resolvedSourceRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\src"))
 $resolvedReleaseChecklist = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\docs\\release-checklist.md"))
 $resolvedRegistrationDoc = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\docs\\registration.md"))
 $resolvedReadme = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\README.md"))
@@ -55,6 +57,8 @@ if (Test-Path $resolvedSourceWebView2LoaderDll) {
     Write-Step "WebView2 loader DLL not found. Package will require a manual copy."
 }
 
+Copy-Item -Path $resolvedCMakeLists -Destination (Join-Path $resolvedOutputRoot "CMakeLists.txt") -Force
+Copy-Item -Path $resolvedSourceRoot -Destination (Join-Path $resolvedOutputRoot "src") -Recurse -Force
 Copy-Item -Path $resolvedInstallerScript -Destination (Join-Path $resolvedOutputRoot "install-or-uninstall.ps1") -Force
 Copy-Item -Path $resolvedInstallLauncher -Destination (Join-Path $resolvedOutputRoot "install-preview-handler.cmd") -Force
 Copy-Item -Path $resolvedUninstallLauncher -Destination (Join-Path $resolvedOutputRoot "uninstall-preview-handler.cmd") -Force
@@ -63,4 +67,4 @@ Copy-Item -Path $resolvedRegistrationDoc -Destination (Join-Path $resolvedOutput
 Copy-Item -Path $resolvedReadme -Destination (Join-Path $resolvedOutputRoot "README.md") -Force
 
 Write-Step "Package preparation complete."
-Write-Step "This script stages the installable payload but still requires Windows Explorer validation."
+Write-Step "This script stages the installable payload with source files included for one-click builds on a clean Windows machine."
