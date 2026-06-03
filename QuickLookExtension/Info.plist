@@ -31,6 +31,7 @@
             <key>QLSupportedContentTypes</key>
             <array>
                 <string>com.bandian.svga</string>
+                <string>com.bandian.pag</string>
             </array>
             <key>QLSupportsSearchableItems</key>
             <false/>

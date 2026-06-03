@@ -43,6 +43,25 @@
                 <string>application/octet-stream</string>
             </dict>
         </dict>
+        <dict>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeDescription</key>
+            <string>PAG Animation File</string>
+            <key>UTTypeIdentifier</key>
+            <string>com.bandian.pag</string>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>pag</string>
+                </array>
+                <key>public.mime-type</key>
+                <string>application/octet-stream</string>
+            </dict>
+        </dict>
     </array>
     <key>CFBundleDocumentTypes</key>
     <array>
@@ -54,6 +73,16 @@
             <key>LSItemContentTypes</key>
             <array>
                 <string>com.bandian.svga</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>PAG Animation File</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.bandian.pag</string>
             </array>
         </dict>
     </array>

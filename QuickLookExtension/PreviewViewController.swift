@@ -30,9 +30,10 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     }
 
     func preparePreviewOfFile(at url: URL) async throws {
-        // Build a fully self-contained preview page so Quick Look can render local `.svga` files reliably.
+        // Build a fully self-contained preview page so Quick Look can render supported animation files reliably.
         let htmlBuilder = SVGAQuickLookHTMLBuilder()
-        let html = try htmlBuilder.makePreviewHTML(for: url)
+        let format = try PreviewFormat(fileURL: url)
+        let html = try htmlBuilder.makePreviewHTML(for: url, format: format)
 
         guard let baseURL = Bundle.main.resourceURL else {
             throw SVGAQuickLookError.missingJavaScript

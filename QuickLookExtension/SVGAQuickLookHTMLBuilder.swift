@@ -1,13 +1,18 @@
 import Foundation
 
 struct SVGAQuickLookHTMLBuilder {
-    func makePreviewHTML(for fileURL: URL) throws -> String {
+    func makePreviewHTML(for fileURL: URL, format: PreviewFormat) throws -> String {
         // Embed the archive directly in HTML so the bundled Web player can parse it without extra file coordination.
         let fileData = try Data(contentsOf: fileURL)
         let encodedData = fileData.base64EncodedString()
         let escapedName = fileURL.lastPathComponent
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "'", with: "\\'")
+        let subtitle = format == .svga
+            ? "Quick Look SVGA 预览，空格即可查看动画。"
+            : "Quick Look PAG 预览，空格即可查看动画。"
+        let runtimeScriptTag = runtimeScriptTag(for: format)
+        let bootstrapScript = bootstrapScript(for: format)
 
         let html = """
         <!doctype html>
@@ -103,7 +108,7 @@ struct SVGAQuickLookHTMLBuilder {
           <div class="layout">
             <div class="header">
               <h1 class="title">\(escapedName)</h1>
-              <p class="subtitle">Quick Look SVGA 预览，空格即可查看动画。</p>
+              <p class="subtitle">\(subtitle)</p>
               <div class="metrics">
                 <div class="metric" id="metricSize">尺寸: 解析中</div>
                 <div class="metric" id="metricFPS">帧率: 解析中</div>
@@ -120,7 +125,7 @@ struct SVGAQuickLookHTMLBuilder {
               <div class="pill" id="progress">0%</div>
             </div>
           </div>
-          <script src="index.min.js"></script>
+          \(runtimeScriptTag)
           <script>
             const payload = '\(encodedData)';
             const canvas = document.getElementById('canvas');
@@ -241,71 +246,7 @@ struct SVGAQuickLookHTMLBuilder {
               showError(event.reason || 'Promise 未处理异常');
             });
 
-            async function startPreview() {
-              sendState('state', 'startPreview');
-              const svgaModule = window.SVGA || window.svga;
-              if (!svgaModule) {
-                throw new Error('SVGA Web 播放器未正确加载');
-              }
-              sendState('state', 'module-loaded');
-
-              const parser = new svgaModule.Parser({
-                isDisableWebWorker: true,
-                isDisableImageBitmapShim: true
-              });
-              const player = new svgaModule.Player({
-                container: canvas,
-                loop: 0,
-                fillMode: 'forwards'
-              });
-              sendState('state', 'player-created');
-              let hasReportedFirstFrame = false;
-
-              player.onStart = () => {
-                sendState('state', 'player-started');
-              };
-
-              player.onProcess = () => {
-                const percentage = player.totalFrames > 0 ? Math.round(((player.currentFrame + 1) / player.totalFrames) * 100) : 0;
-                progress.textContent = `${percentage}%`;
-                if (!hasReportedFirstFrame) {
-                  hasReportedFirstFrame = true;
-                  sendState('state', `first-frame-${player.currentFrame}`);
-                }
-              };
-
-              player.onEnd = () => {
-                progress.textContent = '100%';
-                sendState('state', 'player-ended');
-              };
-
-              const bytes = decodeBase64(payload);
-              sendState('state', `decoded-${bytes.length}`);
-              const canUseBlobURL = typeof Blob !== 'undefined'
-                && typeof URL !== 'undefined'
-                && typeof URL.createObjectURL === 'function';
-              const blob = canUseBlobURL ? new Blob([bytes], { type: 'application/octet-stream' }) : null;
-              const sourceURL = canUseBlobURL
-                ? URL.createObjectURL(blob)
-                : `data:application/octet-stream;base64,${payload}`;
-              sendState('state', canUseBlobURL ? 'blob-url' : 'data-url');
-
-              try {
-                sendState('state', 'parser-load');
-                const video = await parser.load(sourceURL);
-                sendState('state', 'parser-loaded');
-                await player.mount(video);
-                sendState('state', 'player-mounted');
-                updateMetrics(video);
-                meta.textContent = `${video.size.width}×${video.size.height} · ${video.fps} FPS · ${video.frames} 帧`;
-                player.start();
-                sendState('ready', 'mounted');
-              } finally {
-                if (canUseBlobURL && typeof URL.revokeObjectURL === 'function') {
-                  URL.revokeObjectURL(sourceURL);
-                }
-              }
-            }
+            \(bootstrapScript)
 
             startPreview().catch(showError);
           </script>
@@ -313,5 +254,103 @@ struct SVGAQuickLookHTMLBuilder {
         </html>
         """
         return html
+    }
+
+    private func runtimeScriptTag(for format: PreviewFormat) -> String {
+        switch format {
+        case .svga:
+            return #"<script src="index.min.js"></script>"#
+        case .pag:
+            // Placeholder hook: the PAG runtime will be added in the next implementation step.
+            return #"<script>window.libpag = window.libpag || null;</script>"#
+        }
+    }
+
+    private func bootstrapScript(for format: PreviewFormat) -> String {
+        switch format {
+        case .svga:
+            return svgaBootstrapScript()
+        case .pag:
+            return pagBootstrapScript()
+        }
+    }
+
+    private func svgaBootstrapScript() -> String {
+        """
+        async function startPreview() {
+          sendState('state', 'startPreview');
+          const svgaModule = window.SVGA || window.svga;
+          if (!svgaModule) {
+            throw new Error('SVGA Web 播放器未正确加载');
+          }
+          sendState('state', 'module-loaded');
+
+          const parser = new svgaModule.Parser({
+            isDisableWebWorker: true,
+            isDisableImageBitmapShim: true
+          });
+          const player = new svgaModule.Player({
+            container: canvas,
+            loop: 0,
+            fillMode: 'forwards'
+          });
+          sendState('state', 'player-created');
+          let hasReportedFirstFrame = false;
+
+          player.onStart = () => {
+            sendState('state', 'player-started');
+          };
+
+          player.onProcess = () => {
+            const percentage = player.totalFrames > 0 ? Math.round(((player.currentFrame + 1) / player.totalFrames) * 100) : 0;
+            progress.textContent = `${percentage}%`;
+            if (!hasReportedFirstFrame) {
+              hasReportedFirstFrame = true;
+              sendState('state', `first-frame-${player.currentFrame}`);
+            }
+          };
+
+          player.onEnd = () => {
+            progress.textContent = '100%';
+            sendState('state', 'player-ended');
+          };
+
+          const bytes = decodeBase64(payload);
+          sendState('state', `decoded-${bytes.length}`);
+          const canUseBlobURL = typeof Blob !== 'undefined'
+            && typeof URL !== 'undefined'
+            && typeof URL.createObjectURL === 'function';
+          const blob = canUseBlobURL ? new Blob([bytes], { type: 'application/octet-stream' }) : null;
+          const sourceURL = canUseBlobURL
+            ? URL.createObjectURL(blob)
+            : `data:application/octet-stream;base64,${payload}`;
+          sendState('state', canUseBlobURL ? 'blob-url' : 'data-url');
+
+          try {
+            sendState('state', 'parser-load');
+            const video = await parser.load(sourceURL);
+            sendState('state', 'parser-loaded');
+            await player.mount(video);
+            sendState('state', 'player-mounted');
+            updateMetrics(video);
+            meta.textContent = `${video.size.width}×${video.size.height} · ${video.fps} FPS · ${video.frames} 帧`;
+            player.start();
+            sendState('ready', 'mounted');
+          } finally {
+            if (canUseBlobURL && typeof URL.revokeObjectURL === 'function') {
+              URL.revokeObjectURL(sourceURL);
+            }
+          }
+        }
+        """
+    }
+
+    private func pagBootstrapScript() -> String {
+        """
+        async function startPreview() {
+          sendState('state', 'startPreview');
+          throw new Error('PAG 预览运行时尚未接入');
+        }
+        """
     }
 }
