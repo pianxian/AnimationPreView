@@ -84,10 +84,12 @@ Expected value:
 
 - require Administrator rights
 - verify the DLL path exists for install mode
+- verify `web/` renderer assets exist for install mode
+- verify `WebView2Loader.dll` exists next to the DLL
 - write the registry keys for both `.svga` and `.pag`
 - remove those keys in uninstall mode
 - support dry-run logging through `-WhatIf`
-- keep the implementation honest by stating that the current DLL shows a static preview until renderers are integrated
+- remind the operator that WebView2 Runtime may still need to be installed machine-wide
 
 ## Install command
 
@@ -116,13 +118,13 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 -Unregister
 
 1. Confirm the registry values above exist after install.
 2. Open Explorer and enable the Preview Pane.
-3. Select a `.svga` file and confirm the static red diagnostic preview appears.
-4. Select a `.pag` file and confirm the static red diagnostic preview appears.
+3. Select a `.svga` file and confirm the animation preview appears.
+4. Select a `.pag` file and confirm the animation preview appears.
 5. If Preview Pane state looks stale, restart Explorer or `prevhost.exe`.
 6. Run uninstall and confirm both extension bindings and CLSID entries are removed.
 
 ## Known limitations
 
 - This repository has not verified the install flow on a real Windows machine yet.
-- The current COM implementation is a static preview surface; animation playback still requires renderer integration.
+- The current COM implementation now depends on the bundled `web/` directory and `WebView2Loader.dll`.
 - The installer avoids replacing `HKCR\.svga` or `HKCR\.pag` defaults, but registry changes should still be validated before broad rollout.

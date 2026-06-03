@@ -5,9 +5,12 @@
 #include <oleidl.h>
 #include <windows.h>
 
+#include <memory>
 #include <string>
 
 namespace Bandian::PreviewHandler {
+
+class WebViewPreviewHost;
 
 class PreviewHandler final : public IPreviewHandler, public IInitializeWithFile, public IObjectWithSite, public IOleWindow {
 public:
@@ -40,6 +43,7 @@ private:
     ~PreviewHandler() override;
 
     HRESULT EnsurePreviewWindow();
+    void HandleHostStatus(const std::wstring& message);
     void DestroyPreviewWindow();
     std::wstring BuildPreviewText() const;
     void PaintPreview(HWND window);
@@ -49,7 +53,9 @@ private:
     HWND previewWindow_;
     RECT previewRect_;
     std::wstring filePath_;
+    std::wstring previewStatus_;
     IUnknown* site_;
+    std::unique_ptr<WebViewPreviewHost> webViewHost_;
 };
 
 } // namespace Bandian::PreviewHandler

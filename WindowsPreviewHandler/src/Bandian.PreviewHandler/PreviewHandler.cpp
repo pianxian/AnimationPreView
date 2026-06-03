@@ -1,6 +1,7 @@
 #include "PreviewHandler.h"
 
 #include "ComModule.h"
+#include "WebViewPreviewHost.h"
 
 #include <algorithm>
 #include <cwctype>
@@ -118,6 +119,11 @@ IFACEMETHODIMP PreviewHandler::SetRect(const RECT* rect) {
             previewRect_.bottom - previewRect_.top,
             SWP_NOZORDER | SWP_NOACTIVATE
         );
+        if (webViewHost_ != nullptr) {
+            RECT clientRect{};
+            GetClientRect(previewWindow_, &clientRect);
+            webViewHost_->Resize(clientRect);
+        }
     }
 
     return S_OK;
@@ -218,6 +224,13 @@ LRESULT CALLBACK PreviewHandler::PreviewWndProc(HWND window, UINT message, WPARA
         break;
     case WM_ERASEBKGND:
         return 1;
+    case WM_SIZE:
+        if (handler != nullptr && handler->webViewHost_ != nullptr) {
+            RECT clientRect{};
+            GetClientRect(window, &clientRect);
+            handler->webViewHost_->Resize(clientRect);
+        }
+        break;
     default:
         break;
     }
@@ -256,11 +269,63 @@ HRESULT PreviewHandler::EnsurePreviewWindow() {
         }
     }
 
+    if (filePath_.empty()) {
+        previewStatus_ = L"Preview file path has not been initialized.";
+        InvalidateRect(previewWindow_, nullptr, TRUE);
+        return S_OK;
+    }
+
+    if (webViewHost_ == nullptr) {
+        const auto detectedFormat = ToLower(DetectFormat(filePath_));
+        if (detectedFormat == L"unsupported") {
+            previewStatus_ = L"Unsupported file format for Preview Pane.";
+            InvalidateRect(previewWindow_, nullptr, TRUE);
+            return S_OK;
+        }
+
+        previewStatus_ = L"Preparing WebView2 preview host...";
+        webViewHost_ = std::make_unique<WebViewPreviewHost>(
+            previewWindow_,
+            [this](const std::wstring& message) {
+                HandleHostStatus(message);
+            }
+        );
+        const HRESULT hostResult = webViewHost_->Initialize(filePath_, detectedFormat);
+        if (FAILED(hostResult)) {
+            webViewHost_.reset();
+        }
+    }
+
+    if (webViewHost_ != nullptr) {
+        RECT clientRect{};
+        GetClientRect(previewWindow_, &clientRect);
+        webViewHost_->Resize(clientRect);
+    }
+
     InvalidateRect(previewWindow_, nullptr, TRUE);
     return S_OK;
 }
 
+void PreviewHandler::HandleHostStatus(const std::wstring& message) {
+    if (message.starts_with(L"state:")) {
+        previewStatus_ = message.substr(6);
+    } else if (message.starts_with(L"error:")) {
+        previewStatus_ = message.substr(6);
+    } else {
+        previewStatus_ = message;
+    }
+
+    if (previewWindow_ != nullptr) {
+        InvalidateRect(previewWindow_, nullptr, TRUE);
+    }
+}
+
 void PreviewHandler::DestroyPreviewWindow() {
+    if (webViewHost_ != nullptr) {
+        webViewHost_->Destroy();
+        webViewHost_.reset();
+    }
+
     if (previewWindow_ != nullptr) {
         DestroyWindow(previewWindow_);
         previewWindow_ = nullptr;
@@ -272,8 +337,8 @@ std::wstring PreviewHandler::BuildPreviewText() const {
     stream << L"Bandian Preview Handler\n\n";
     stream << L"Format: " << DetectFormat(filePath_) << L"\n";
     stream << L"File: " << (filePath_.empty() ? L"(not initialized)" : filePath_) << L"\n\n";
-    stream << L"Windows COM preview is loaded.\n";
-    stream << L"Animation rendering for SVGA/PAG still needs WebView2 or native libpag integration.";
+    stream << L"Windows Explorer Preview host is active.\n";
+    stream << L"Status: " << (previewStatus_.empty() ? L"Loading preview..." : previewStatus_);
     return stream.str();
 }
 

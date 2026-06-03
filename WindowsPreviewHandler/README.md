@@ -5,22 +5,25 @@ This directory is the Windows Explorer Preview Handler handoff package for:
 - `.svga`
 - `.pag`
 
-It is organized to be deliverable to a Windows developer now, while being explicit that the implementation has **not been verified on this macOS machine**. The native handler now includes a minimal COM Preview Handler that can display a static status surface; real animation rendering still needs Windows-side integration.
+It now includes a native COM Preview Handler that hosts a bundled WebView2 renderer for both formats, plus the install and package scripts needed to deploy the renderer assets with the DLL. The implementation still has one honest limitation: it has **not been verified inside Explorer on a real Windows machine from this macOS workspace**.
 
 ## Delivery status
 
-- Native DLL COM Preview Handler scaffold exists under `src/Bandian.PreviewHandler/`.
+- Native DLL COM Preview Handler exists under `src/Bandian.PreviewHandler/`.
+- The handler now creates a WebView2 child surface inside Explorer Preview Pane.
+- `.svga` uses the bundled Web SVGA player.
+- `.pag` uses the bundled `libpag` web runtime and local wasm asset.
 - Registration and uninstall script exists under `installer/`.
 - Registration, architecture, and packaging notes exist under `docs/`.
-- Placeholder release packaging structure exists under `dist/`.
+- Release packaging script now stages the DLL, `web/` assets, and `WebView2Loader.dll`.
 - Explorer Preview Handler wiring for `.svga` and `.pag` is documented consistently and uses stable GUIDs.
+- A vendored WebView2 SDK slice is checked in under `Vendor/WebView2Sdk/` so Windows builds do not need to rediscover headers and loader binaries.
 
 ## Honest current limitations
 
 - No Windows build or Explorer validation was performed from this workspace.
-- No WebView2-based SVGA renderer or native Windows libpag renderer is checked in yet.
-- The current DLL is intended to show a static red diagnostic preview, not play animations.
-- The install script configures registry state and points Explorer at the DLL, but Windows validation is still required.
+- The playback implementation now exists, but it still needs a real Windows build and Explorer smoke test before it can be called production-verified.
+- The install script validates the payload layout and points Explorer at the DLL, but Windows validation is still required.
 
 ## Folder layout
 
@@ -31,9 +34,9 @@ It is organized to be deliverable to a Windows developer now, while being explic
 - `docs/`
   Registration, architecture, and packaging notes.
 - `dist/`
-  Placeholder release layout for a future Windows zip or installer payload.
+  Release layout used by the packaging script.
 - `web/`
-  Reserved renderer surface for a future WebView2 host.
+  Actual WebView2 renderer pages, bridge code, styling, and bundled player runtimes.
 
 ## Expected Windows dependencies
 
@@ -43,7 +46,7 @@ It is organized to be deliverable to a Windows developer now, while being explic
 - Windows SDK
 - CMake 3.24+
 - PowerShell 5.1+ or PowerShell 7+
-- WebView2 Runtime for any future HTML-hosted renderer
+- WebView2 Runtime for the hosted renderer
 - Administrator rights for install and uninstall
 
 ## Intended build flow on Windows
@@ -60,7 +63,7 @@ cmake -S WindowsPreviewHandler -B WindowsPreviewHandler/build -G "Visual Studio 
 cmake --build WindowsPreviewHandler/build --config Release
 ```
 
-3. Dry-run registration first:
+3. Build copies `web/` and `WebView2Loader.dll` next to the DLL automatically. Dry-run registration first:
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
@@ -78,6 +81,7 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
 ```
 
 5. Open Explorer, enable the Preview Pane, then test both `.svga` and `.pag`.
+6. If Explorer shows a blank preview, install the Evergreen WebView2 Runtime and restart Explorer.
 
 ## Uninstall flow
 
@@ -99,11 +103,11 @@ If Explorer continues to show cached state, restart Explorer or `prevhost.exe` a
 - supports dry-run output through `-WhatIf`
 - supports uninstall through `-Unregister`
 
-## What it does not do yet
+## What it still does not prove yet
 
-- register additional renderer dependencies such as WebView2 assets
-- deploy runtime files beyond the DLL path you provide
-- prove Explorer can instantiate the handler on this macOS machine
+- that the DLL builds cleanly on a real Windows compiler from end to end
+- that Explorer can instantiate the handler on this macOS machine
+- that the Preview Pane remains stable across malformed files and process restarts
 
 ## Recommended Windows verification checklist
 
@@ -111,9 +115,10 @@ If Explorer continues to show cached state, restart Explorer or `prevhost.exe` a
 2. Confirm the DLL exports `DllGetClassObject` and `DllCanUnloadNow`.
 3. Run the install script as Administrator.
 4. Verify the expected registry keys from `docs/registration.md`.
-5. In Explorer Preview Pane, select one `.svga` file and one `.pag` file.
-6. Confirm expected behavior, or capture the Explorer / `prevhost.exe` failure mode.
-7. Run uninstall and confirm the registry entries are removed cleanly.
+5. In Explorer Preview Pane, select one `.svga` file and confirm the animation starts automatically.
+6. In Explorer Preview Pane, select one `.pag` file and confirm the animation starts automatically.
+7. Confirm expected behavior, or capture the Explorer / `prevhost.exe` failure mode.
+8. Run uninstall and confirm the registry entries are removed cleanly.
 
 ## Handoff files
 

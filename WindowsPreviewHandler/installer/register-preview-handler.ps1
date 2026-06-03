@@ -1,6 +1,8 @@
 param(
     [string]$InstallRoot = "$PSScriptRoot\\..\\build\\Release",
     [string]$PreviewHandlerDll = "$PSScriptRoot\\..\\build\\Release\\BandianPreviewHandler.dll",
+    [string]$WebRoot = "$PSScriptRoot\\..\\build\\Release\\web",
+    [string]$WebView2LoaderDll = "$PSScriptRoot\\..\\build\\Release\\WebView2Loader.dll",
     [switch]$Unregister,
     [switch]$WhatIf
 )
@@ -87,9 +89,13 @@ Assert-Admin
 
 $resolvedInstallRoot = [System.IO.Path]::GetFullPath($InstallRoot)
 $resolvedPreviewHandlerDll = [System.IO.Path]::GetFullPath($PreviewHandlerDll)
+$resolvedWebRoot = [System.IO.Path]::GetFullPath($WebRoot)
+$resolvedWebView2LoaderDll = [System.IO.Path]::GetFullPath($WebView2LoaderDll)
 
 Write-Step "Install root: $resolvedInstallRoot"
 Write-Step "Preview handler DLL: $resolvedPreviewHandlerDll"
+Write-Step "Renderer web root: $resolvedWebRoot"
+Write-Step "WebView2 loader DLL: $resolvedWebView2LoaderDll"
 Write-Step "Preview handler CLSID: $previewHandlerClsid"
 Write-Step "Preview handler AppID: $previewHandlerAppId"
 Write-Step "Supported extensions: $($supportedExtensions -join ', ')"
@@ -115,6 +121,22 @@ if (-not (Test-Path $resolvedPreviewHandlerDll)) {
     throw "Preview handler DLL not found at: $resolvedPreviewHandlerDll"
 }
 
+if (-not (Test-Path $resolvedWebRoot)) {
+    throw "Renderer web root not found at: $resolvedWebRoot"
+}
+
+if (-not (Test-Path (Join-Path $resolvedWebRoot "svga-preview.html"))) {
+    throw "SVGA preview page not found under: $resolvedWebRoot"
+}
+
+if (-not (Test-Path (Join-Path $resolvedWebRoot "pag-preview.html"))) {
+    throw "PAG preview page not found under: $resolvedWebRoot"
+}
+
+if (-not (Test-Path $resolvedWebView2LoaderDll)) {
+    throw "WebView2Loader.dll not found at: $resolvedWebView2LoaderDll"
+}
+
 Write-Step "Writing extension Preview Handler shell bindings without replacing default file associations."
 foreach ($extension in $supportedExtensions) {
     Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$extension\\ShellEx\\$previewHandlerShellEx" -Name "" -Value $previewHandlerClsid
@@ -137,5 +159,6 @@ Write-Step "Writing PreviewHandlers catalog entry."
 Set-RegistryValue -Path $previewHandlersCatalog -Name $previewHandlerClsid -Value $previewHandlerName
 
 Write-Step "Registration script completed."
-Write-Step "The current DLL exposes a minimal static COM preview. Animation rendering still needs WebView2 or native libpag integration."
+Write-Step "Runtime payload looks complete: DLL + WebView2Loader + web assets."
 Write-Step "Verification on Windows: enable Explorer Preview Pane, then select a .svga file and a .pag file."
+Write-Step "If Explorer shows a blank preview, install the Evergreen WebView2 Runtime from https://developer.microsoft.com/microsoft-edge/webview2/ and restart Explorer."
