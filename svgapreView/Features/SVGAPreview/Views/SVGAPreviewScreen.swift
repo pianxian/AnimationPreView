@@ -1,41 +1,29 @@
 import SwiftUI
 
 struct SVGAPreviewScreen: View {
-    @ObservedObject var viewModel: SVGAPreviewViewModel
-    @State private var isImporterPresented = false
+    @ObservedObject var viewModel: SVGAWebPlayerViewModel
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    SVGAPreviewHeaderView(fileName: viewModel.currentFileName)
-                    SVGAPreviewPlayerCard(player: viewModel.player)
-                    SVGAPreviewControlBarView(
-                        state: viewModel.state,
-                        onImport: { isImporterPresented = true },
-                        onPlay: viewModel.play,
-                        onPause: viewModel.pause,
-                        onReplay: viewModel.replay
-                    )
-                    SVGAPreviewProgressView(progress: viewModel.progress)
-                    if let mediaInfo = viewModel.mediaInfo {
-                        SVGAPreviewInfoView(mediaInfo: mediaInfo)
-                    }
-                    SVGAPreviewStateSection(state: viewModel.state, onDismissError: viewModel.resetError)
+        ScrollView {
+            VStack(spacing: 20) {
+                SVGAPreviewHeaderView(fileName: viewModel.currentFileName)
+                SVGAPreviewPlayerCard(viewModel: viewModel)
+                SVGAPreviewControlBarView(
+                    state: viewModel.state,
+                    onImport: viewModel.chooseFile,
+                    onPlay: viewModel.play,
+                    onPause: viewModel.pause,
+                    onReplay: viewModel.replay
+                )
+                SVGAPreviewProgressView(progress: viewModel.progress)
+                if let mediaInfo = viewModel.mediaInfo {
+                    SVGAPreviewInfoView(mediaInfo: mediaInfo)
                 }
-                .padding(20)
+                SVGAPreviewStateSection(state: viewModel.state, onDismissError: viewModel.resetError)
             }
-            .background(SVGAPreviewTheme.background.ignoresSafeArea())
-            .navigationBarHidden(true)
+            .padding(24)
         }
-        .fileImporter(
-            isPresented: $isImporterPresented,
-            allowedContentTypes: SVGADocumentType.supportedTypes,
-            allowsMultipleSelection: false
-        ) { result in
-            if case .success(let urls) = result, let url = urls.first {
-                viewModel.importFile(from: url)
-            }
-        }
+        .frame(minWidth: 860, minHeight: 720)
+        .background(SVGAPreviewTheme.background.ignoresSafeArea())
     }
 }

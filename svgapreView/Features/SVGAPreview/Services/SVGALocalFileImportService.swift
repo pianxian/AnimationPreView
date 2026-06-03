@@ -10,13 +10,6 @@ final class SVGALocalFileImportService: SVGALocalFileImportServicing {
             throw SVGAPreviewError.invalidFile
         }
 
-        let grantedAccess = url.startAccessingSecurityScopedResource()
-        defer {
-            if grantedAccess {
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-
         let fileManager = FileManager.default
         let destinationDirectory = fileManager.temporaryDirectory.appendingPathComponent("SVGAImported", isDirectory: true)
 
@@ -35,7 +28,7 @@ final class SVGALocalFileImportService: SVGALocalFileImportServicing {
         do {
             try fileManager.copyItem(at: url, to: destinationURL)
         } catch {
-            throw grantedAccess ? SVGAPreviewError.copyFailed : SVGAPreviewError.accessDenied
+            throw SVGAPreviewError.copyFailed
         }
 
         return SVGAPreviewFile(sourceURL: url, sandboxURL: destinationURL)
