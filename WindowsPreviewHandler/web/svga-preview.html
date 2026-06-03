@@ -27,6 +27,7 @@
   </div>
   <script src="./shared-bridge.js"></script>
   <script src="./vendor/svga.min.js"></script>
-  <script src="./svga-renderer.js"></script>
+  <!-- The SVGA renderer now imports the shared memory estimator, so it must load as an ES module. -->
+  <script type="module" src="./svga-renderer.js"></script>
 </body>
 </html>
