@@ -164,13 +164,30 @@ struct SVGAQuickLookHTMLBuilder {
               return `${value.toFixed(precision)} ${units[unitIndex]}`;
             }
 
+            function estimateSVGABytes({ width = 0, height = 0, frames = 0, fps = 0, payloadBytes = 0 }) {
+              const pixelCount = Math.max(width, 0) * Math.max(height, 0);
+              const surfaceBytes = pixelCount * 4;
+              const liveSurfaceBytes = surfaceBytes * 3;
+              const frameCacheWindow = Math.max(1, Math.min(12, fps > 0 ? Math.ceil(fps / 4) : 4));
+              const averageFrameCoverage = frames > 0 ? Math.min(0.42, 0.12 + Math.log2(frames + 1) / 20) : 0.18;
+              const frameCacheBytes = surfaceBytes * frameCacheWindow * averageFrameCoverage;
+              const decodedPayloadBytes = payloadBytes * 2.2;
+              const imageDecodeBytes = surfaceBytes * Math.min(1.6, 0.55 + frames / 120);
+              return Math.round(liveSurfaceBytes + frameCacheBytes + decodedPayloadBytes + imageDecodeBytes);
+            }
+
             function updateMetrics(video) {
               const width = video && video.size ? video.size.width : 0;
               const height = video && video.size ? video.size.height : 0;
               const fps = video && video.fps ? video.fps : 0;
               const frames = video && video.frames ? video.frames : 0;
-              // Estimate visible runtime memory from the front canvas and the offscreen render canvas in RGBA.
-              const estimatedRuntimeBytes = width * height * 4 * 2;
+              const estimatedRuntimeBytes = estimateSVGABytes({
+                width,
+                height,
+                fps,
+                frames,
+                payloadBytes: decodeBase64(payload).length
+              });
 
               metricSize.textContent = `尺寸: ${width}×${height}`;
               metricFPS.textContent = `帧率: ${fps} FPS / ${frames} 帧`;

@@ -69,11 +69,17 @@
     const height = video && video.size ? video.size.height : 0;
     const fps = video && video.fps ? video.fps : 0;
     const frames = video && video.frames ? video.frames : 0;
-    const estimatedRuntimeBytes = width * height * 4 * 2;
+    const estimatedRuntimeBytes =
+      video && typeof video.estimatedMemoryBytes === "number"
+        ? Math.max(0, Math.round(video.estimatedMemoryBytes))
+        : 0;
 
     refs.metricSize.textContent = `尺寸: ${width}×${height}`;
     refs.metricFPS.textContent = `帧率: ${fps} FPS / ${frames} 帧`;
-    refs.metricMemory.textContent = `预估内存: ${formatBytes(estimatedRuntimeBytes)}`;
+    refs.metricMemory.textContent =
+      estimatedRuntimeBytes > 0
+        ? `预估内存: ${formatBytes(estimatedRuntimeBytes)}`
+        : "预估内存: 解析中";
   }
 
   function setTitle(title, subtitle) {

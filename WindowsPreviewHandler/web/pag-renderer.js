@@ -1,3 +1,5 @@
+import { estimatePAGBytes } from "./memory-estimator.js";
+
 (async function() {
   const bridge = window.BandianPreviewBridge;
   const canvas = document.getElementById("canvas");
@@ -58,6 +60,7 @@
     const duration = typeof pagFile.duration === "function" ? pagFile.duration() : 0;
     const frameRate = typeof pagFile.frameRate === "function" ? pagFile.frameRate() : 0;
     const frames = frameRate > 0 && duration > 0 ? Math.round((duration / 1000000) * frameRate) : 0;
+    const hasVideo = typeof pagFile.numVideos === "function" ? pagFile.numVideos() > 0 : false;
 
     canvas.width = Math.max(width, 1);
     canvas.height = Math.max(height, 1);
@@ -74,7 +77,16 @@
     bridge.updateMetrics({
       size: { width, height },
       fps: frameRate,
-      frames
+      frames,
+      estimatedMemoryBytes: estimatePAGBytes({
+        width,
+        height,
+        graphicsMemoryBytes: typeof pagView.player?.graphicsMemory === "function"
+          ? Number(pagView.player.graphicsMemory()) || 0
+          : 0,
+        payloadBytes: bytes.length,
+        hasVideo
+      })
     });
     bridge.setMeta(`${width}×${height} · ${frameRate} FPS · ${frames} 帧`);
     bridge.setProgress("播放中");

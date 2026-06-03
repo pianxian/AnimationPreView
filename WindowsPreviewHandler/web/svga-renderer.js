@@ -1,3 +1,5 @@
+import { estimateSVGABytes } from "./memory-estimator.js";
+
 (async function() {
   const bridge = window.BandianPreviewBridge;
   const canvas = document.getElementById("canvas");
@@ -49,7 +51,16 @@
     try {
       const video = await parser.load(sourceURL);
       await player.mount(video);
-      bridge.updateMetrics(video);
+      bridge.updateMetrics({
+        ...video,
+        estimatedMemoryBytes: estimateSVGABytes({
+          width: video && video.size ? video.size.width : 0,
+          height: video && video.size ? video.size.height : 0,
+          fps: video && video.fps ? video.fps : 0,
+          frames: video && video.frames ? video.frames : 0,
+          payloadBytes: bytes.length
+        })
+      });
       bridge.setMeta(`${video.size.width}×${video.size.height} · ${video.fps} FPS · ${video.frames} 帧`);
       player.start();
     } finally {

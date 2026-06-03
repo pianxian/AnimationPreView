@@ -251,7 +251,14 @@ extension NativePAGPreviewView: PAGViewListener {
         let frames = frameRate > 0 && durationMicroseconds > 0
             ? Int((Double(durationMicroseconds) / 1_000_000.0) * frameRate)
             : 0
-        let estimatedRuntimeBytes = width * height * 4 * 2
+        let payloadBytes = (try? Data(contentsOf: fileURL).count) ?? 0
+        let estimatedRuntimeBytes = PreviewMemoryEstimator.estimatePAGBytes(
+            width: width,
+            height: height,
+            graphicsMemoryBytes: 0,
+            payloadBytes: payloadBytes,
+            hasVideo: pagFile.numVideos() > 0
+        )
 
         metricSizeLabel.stringValue = "尺寸: \(width)×\(height)"
         metricFPSLabel.stringValue = "帧率: \(Int(frameRate.rounded())) FPS / \(frames) 帧"
