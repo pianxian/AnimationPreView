@@ -333,9 +333,13 @@ function Set-RegistryValue {
             $arguments = @("add", $nativePath, "/v", $Name, "/t", "REG_SZ", "/d", $Value, "/f")
         }
 
-        & reg.exe @arguments | Out-Null
+        $regOutput = & reg.exe @arguments 2>&1
         if ($LASTEXITCODE -ne 0) {
-            throw "reg.exe failed while writing '$nativePath'."
+            $detail = ($regOutput | Out-String).Trim()
+            if ([string]::IsNullOrWhiteSpace($detail)) {
+                $detail = "No additional reg.exe output was captured."
+            }
+            throw "reg.exe failed while writing '$nativePath'.`n$detail"
         }
     }
 }
@@ -368,9 +372,10 @@ function Remove-RegistryTreeIfExists {
 
     Invoke-Action -Description "Remove registry tree '$Path'" -Action {
         $nativePath = Convert-ToNativeRegistryPath -Path $Path
-        & reg.exe delete $nativePath /f | Out-Null
+        $regOutput = & reg.exe delete $nativePath /f 2>&1
         if ($LASTEXITCODE -gt 1) {
-            throw "reg.exe failed while deleting '$nativePath'."
+            $detail = ($regOutput | Out-String).Trim()
+            throw "reg.exe failed while deleting '$nativePath'.`n$detail"
         }
     }
 }
@@ -383,9 +388,10 @@ function Remove-RegistryValueIfExists {
 
     Invoke-Action -Description "Remove registry value '$Name' from '$Path'" -Action {
         $nativePath = Convert-ToNativeRegistryPath -Path $Path
-        & reg.exe delete $nativePath /v $Name /f | Out-Null
+        $regOutput = & reg.exe delete $nativePath /v $Name /f 2>&1
         if ($LASTEXITCODE -gt 1) {
-            throw "reg.exe failed while deleting value '$Name' from '$nativePath'."
+            $detail = ($regOutput | Out-String).Trim()
+            throw "reg.exe failed while deleting value '$Name' from '$nativePath'.`n$detail"
         }
     }
 }
