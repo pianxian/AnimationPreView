@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0FCF1081F72BB7463D913AE5 /* PreviewLegacyWebViewBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C5FDD060446CACAFB1D2829 /* PreviewLegacyWebViewBridge.swift */; };
 		2A095E1A1A3C4BD71F3F26CB /* SVGAPreviewHostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F86731A6C048E91CED75476 /* SVGAPreviewHostApp.swift */; };
 		356D827F780FE36E829E081A /* SVGAPreviewHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAF1E4554EBF9383F180049 /* SVGAPreviewHostView.swift */; };
 		400353B8E4DB3A7123A4BEF5 /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FAE88F7D8CFF5452742ADA25 /* Quartz.framework */; };
@@ -48,6 +49,7 @@
 		13346A29B8AFC8470E12FEE2 /* SVGAQuickLookHTMLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAQuickLookHTMLBuilder.swift; sourceTree = "<group>"; };
 		5775A06D3342F30112A6F861 /* index.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = index.min.js; sourceTree = "<group>"; };
 		5FAF1E4554EBF9383F180049 /* SVGAPreviewHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewHostView.swift; sourceTree = "<group>"; };
+		6C5FDD060446CACAFB1D2829 /* PreviewLegacyWebViewBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewLegacyWebViewBridge.swift; sourceTree = "<group>"; };
 		6CE0660D11C908FDA8FF5950 /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
 		6F86731A6C048E91CED75476 /* SVGAPreviewHostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAPreviewHostApp.swift; sourceTree = "<group>"; };
 		94C2BE9A8A00594400BA0F06 /* FontUtility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontUtility.swift; sourceTree = "<group>"; };
@@ -123,6 +125,7 @@
 			isa = PBXGroup;
 			children = (
 				D17B7B228C2C3E57B7C89D23 /* Info.plist */,
+				6C5FDD060446CACAFB1D2829 /* PreviewLegacyWebViewBridge.swift */,
 				6CE0660D11C908FDA8FF5950 /* PreviewViewController.swift */,
 				BEF0A9F52C5E99CBE762FD5C /* SVGAQuickLookError.swift */,
 				13346A29B8AFC8470E12FEE2 /* SVGAQuickLookHTMLBuilder.swift */,
@@ -225,6 +228,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0FCF1081F72BB7463D913AE5 /* PreviewLegacyWebViewBridge.swift in Sources */,
 				68730182799E8C95EDD42A02 /* PreviewViewController.swift in Sources */,
 				7CBED733E1BCC83DA9D3033E /* SVGAQuickLookError.swift in Sources */,
 				4CAF619153A5BCC719A510B4 /* SVGAQuickLookHTMLBuilder.swift in Sources */,

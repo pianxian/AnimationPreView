@@ -4,10 +4,11 @@ import WebKit
 
 @objc(PreviewViewController)
 final class PreviewViewController: NSViewController, QLPreviewingController {
-    private let webView: WKWebView = {
-        let configuration = WKWebViewConfiguration()
-        let webView = WKWebView(frame: .zero, configuration: configuration)
-        webView.setValue(false, forKey: "drawsBackground")
+    private let bridge = PreviewLegacyWebViewBridge()
+
+    private let webView: WebView = {
+        let webView = WebView(frame: .zero, frameName: nil, groupName: nil)!
+        webView.drawsBackground = false
         webView.translatesAutoresizingMaskIntoConstraints = false
         return webView
     }()
@@ -24,6 +25,8 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             webView.topAnchor.constraint(equalTo: view.topAnchor),
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+
+        webView.frameLoadDelegate = bridge
     }
 
     func preparePreviewOfFile(at url: URL) async throws {
@@ -35,8 +38,12 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             throw SVGAQuickLookError.missingJavaScript
         }
 
+        bridge.beginLoading()
+
         await MainActor.run {
-            webView.loadHTMLString(html, baseURL: baseURL)
+            webView.mainFrame.loadHTMLString(html, baseURL: baseURL)
         }
+
+        try await bridge.waitUntilReady()
     }
 }

@@ -77,6 +77,10 @@ struct SVGAQuickLookHTMLBuilder {
               border-radius: 999px;
               background: rgba(255,255,255,0.08);
             }
+            .pill.is-error {
+              background: rgba(255, 94, 94, 0.18);
+              color: #ffd3d3;
+            }
           </style>
         </head>
         <body>
@@ -101,15 +105,14 @@ struct SVGAQuickLookHTMLBuilder {
             const canvas = document.getElementById('canvas');
             const meta = document.getElementById('meta');
             const progress = document.getElementById('progress');
-            const parser = new svga.Parser({
-              isDisableWebWorker: true,
-              isDisableImageBitmapShim: true
-            });
-            const player = new svga.Player({
-              container: canvas,
-              loop: 0,
-              fillMode: 'forwards'
-            });
+            const consoleProxy = window.console || {
+              log() {},
+              info() {},
+              warn() {},
+              error() {}
+            };
+
+            window.console = consoleProxy;
 
             function decodeBase64(base64) {
               const binary = atob(base64);
@@ -120,30 +123,141 @@ struct SVGAQuickLookHTMLBuilder {
               return bytes;
             }
 
-            player.onProcess = () => {
-              const percentage = player.totalFrames > 0 ? Math.round(((player.currentFrame + 1) / player.totalFrames) * 100) : 0;
-              progress.textContent = `${percentage}%`;
-            };
-
-            player.onEnd = () => {
-              progress.textContent = '100%';
-            };
-
-            (async () => {
+            function bridgeCall(method, message = '') {
               try {
-                const bytes = decodeBase64(payload);
-                const blob = new Blob([bytes], { type: 'application/octet-stream' });
-                const blobURL = URL.createObjectURL(blob);
-                const video = await parser.load(blobURL);
+                if (typeof previewBridge !== 'undefined') {
+                  if (typeof previewBridge[method] === 'function') {
+                    previewBridge[method](String(message));
+                    return true;
+                  }
+
+                  if (previewBridge.native && typeof previewBridge.native[method] === 'function') {
+                    previewBridge.native[method](String(message));
+                    return true;
+                  }
+                }
+
+                return false;
+              } catch (_) {
+                return false;
+              }
+            }
+
+            function sendState(type, message = '') {
+              if (type === 'ready') {
+                bridgeCall('ready', message);
+              } else if (type === 'error') {
+                bridgeCall('error', message);
+              } else {
+                bridgeCall('state', message);
+              }
+            }
+
+            ['log', 'info', 'warn', 'error'].forEach(function(level) {
+              const original = consoleProxy[level];
+              console[level] = function() {
+                try {
+                  const text = Array.prototype.slice.call(arguments).map(function(item) {
+                    if (typeof item === 'string') return item;
+                    try { return JSON.stringify(item); } catch (_) { return String(item); }
+                  }).join(' ');
+                  bridgeCall('console', '[' + level + '] ' + text);
+                } catch (_) {}
+                if (original) {
+                  original.apply(console, arguments);
+                }
+              };
+            });
+
+            function showError(error) {
+              var detail = error && error.message ? error.message : String(error);
+              if (error && error.stack) {
+                detail += ' | ' + String(error.stack);
+              }
+              meta.textContent = '预览失败';
+              progress.textContent = detail;
+              meta.classList.add('is-error');
+              progress.classList.add('is-error');
+              sendState('error', detail);
+            }
+
+            window.addEventListener('error', (event) => {
+              const line = event && event.lineno ? ' line:' + event.lineno : '';
+              const column = event && event.colno ? ' col:' + event.colno : '';
+              const message = event && event.message ? event.message + line + column : '未知脚本错误';
+              showError(event.error || message);
+            });
+
+            window.addEventListener('unhandledrejection', (event) => {
+              showError(event.reason || 'Promise 未处理异常');
+            });
+
+            async function startPreview() {
+              sendState('state', 'startPreview');
+              const svgaModule = window.SVGA || window.svga;
+              if (!svgaModule) {
+                throw new Error('SVGA Web 播放器未正确加载');
+              }
+              sendState('state', 'module-loaded');
+
+              const parser = new svgaModule.Parser({
+                isDisableWebWorker: true,
+                isDisableImageBitmapShim: true
+              });
+              const player = new svgaModule.Player({
+                container: canvas,
+                loop: 0,
+                fillMode: 'forwards'
+              });
+              sendState('state', 'player-created');
+              let hasReportedFirstFrame = false;
+
+              player.onStart = () => {
+                sendState('state', 'player-started');
+              };
+
+              player.onProcess = () => {
+                const percentage = player.totalFrames > 0 ? Math.round(((player.currentFrame + 1) / player.totalFrames) * 100) : 0;
+                progress.textContent = `${percentage}%`;
+                if (!hasReportedFirstFrame) {
+                  hasReportedFirstFrame = true;
+                  sendState('state', `first-frame-${player.currentFrame}`);
+                }
+              };
+
+              player.onEnd = () => {
+                progress.textContent = '100%';
+                sendState('state', 'player-ended');
+              };
+
+              const bytes = decodeBase64(payload);
+              sendState('state', `decoded-${bytes.length}`);
+              const canUseBlobURL = typeof Blob !== 'undefined'
+                && typeof URL !== 'undefined'
+                && typeof URL.createObjectURL === 'function';
+              const blob = canUseBlobURL ? new Blob([bytes], { type: 'application/octet-stream' }) : null;
+              const sourceURL = canUseBlobURL
+                ? URL.createObjectURL(blob)
+                : `data:application/octet-stream;base64,${payload}`;
+              sendState('state', canUseBlobURL ? 'blob-url' : 'data-url');
+
+              try {
+                sendState('state', 'parser-load');
+                const video = await parser.load(sourceURL);
+                sendState('state', 'parser-loaded');
                 await player.mount(video);
+                sendState('state', 'player-mounted');
                 meta.textContent = `${video.size.width}×${video.size.height} · ${video.fps} FPS · ${video.frames} 帧`;
                 player.start();
-                URL.revokeObjectURL(blobURL);
-              } catch (error) {
-                meta.textContent = '预览失败';
-                progress.textContent = String(error);
+                sendState('ready', 'mounted');
+              } finally {
+                if (canUseBlobURL && typeof URL.revokeObjectURL === 'function') {
+                  URL.revokeObjectURL(sourceURL);
+                }
               }
-            })();
+            }
+
+            startPreview().catch(showError);
           </script>
         </body>
         </html>
