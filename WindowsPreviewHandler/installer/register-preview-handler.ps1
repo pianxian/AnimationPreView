@@ -1,13 +1,16 @@
 param(
     [string]$InstallRoot = "$PSScriptRoot\\..\\build\\Release",
     [string]$PreviewHandlerDll = "$PSScriptRoot\\..\\build\\Release\\BandianPreviewHandler.dll",
-    [switch]$Unregister
+    [switch]$Unregister,
+    [switch]$WhatIf
 )
 
 $progId = "Bandian.PreviewHandler"
 $previewHandlerClsid = "{00000000-0000-0000-0000-000000000001}"
-$previewHandlersCatalog = "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PreviewHandlers"
+$previewHandlerName = "Bandian Preview Handler"
+$previewHandlersCatalog = "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PreviewHandlers"
 $previewHandlerShellEx = "{8895B1C6-B41F-4C1C-A562-0D564250836F}"
+$supportedExtensions = @(".svga", ".pag")
 
 function Write-Step {
     param([string]$Message)
@@ -22,6 +25,20 @@ function Assert-Admin {
     }
 }
 
+function Invoke-Action {
+    param(
+        [string]$Description,
+        [scriptblock]$Action
+    )
+
+    if ($WhatIf) {
+        Write-Step "WhatIf: $Description"
+        return
+    }
+
+    & $Action
+}
+
 function Set-RegistryValue {
     param(
         [string]$Path,
@@ -29,61 +46,89 @@ function Set-RegistryValue {
         [string]$Value
     )
 
-    if (-not (Test-Path $Path)) {
-        New-Item -Path $Path -Force | Out-Null
-    }
+    Invoke-Action -Description "Set registry value '$Path' name '$Name' to '$Value'" -Action {
+        if (-not (Test-Path $Path)) {
+            New-Item -Path $Path -Force | Out-Null
+        }
 
-    if ($Name -eq "") {
-        New-ItemProperty -Path $Path -Name "(default)" -Value $Value -Force | Out-Null
-        Set-Item -Path $Path -Value $Value
-    } else {
-        New-ItemProperty -Path $Path -Name $Name -Value $Value -Force | Out-Null
+        if ([string]::IsNullOrEmpty($Name)) {
+            Set-Item -Path $Path -Value $Value
+        } else {
+            New-ItemProperty -Path $Path -Name $Name -Value $Value -PropertyType String -Force | Out-Null
+        }
     }
 }
 
 function Remove-RegistryTreeIfExists {
     param([string]$Path)
 
-    if (Test-Path $Path) {
-        Remove-Item -Path $Path -Recurse -Force
+    Invoke-Action -Description "Remove registry tree '$Path'" -Action {
+        if (Test-Path $Path) {
+            Remove-Item -Path $Path -Recurse -Force
+        }
+    }
+}
+
+function Remove-RegistryValueIfExists {
+    param(
+        [string]$Path,
+        [string]$Name
+    )
+
+    Invoke-Action -Description "Remove registry value '$Name' from '$Path'" -Action {
+        if (Test-Path $Path) {
+            Remove-ItemProperty -Path $Path -Name $Name -ErrorAction SilentlyContinue
+        }
     }
 }
 
 Assert-Admin
 
-Write-Step "Install root: $InstallRoot"
-Write-Step "Preview handler DLL: $PreviewHandlerDll"
+$resolvedInstallRoot = [System.IO.Path]::GetFullPath($InstallRoot)
+$resolvedPreviewHandlerDll = [System.IO.Path]::GetFullPath($PreviewHandlerDll)
+
+Write-Step "Install root: $resolvedInstallRoot"
+Write-Step "Preview handler DLL: $resolvedPreviewHandlerDll"
 Write-Step "Preview handler CLSID: $previewHandlerClsid"
+Write-Step "Supported extensions: $($supportedExtensions -join ', ')"
 
 if ($Unregister) {
-    Write-Step "Removing Preview Handler registration."
-    Remove-RegistryTreeIfExists "Registry::HKEY_CLASSES_ROOT\\$progId"
-    Remove-RegistryTreeIfExists "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid"
-    Remove-ItemProperty -Path $previewHandlersCatalog -Name $previewHandlerClsid -ErrorAction SilentlyContinue
+    Write-Step "Removing Preview Handler registration for $($supportedExtensions -join ', ')."
+
+    foreach ($extension in $supportedExtensions) {
+        Remove-RegistryTreeIfExists -Path "Registry::HKEY_CLASSES_ROOT\\$extension"
+    }
+
+    Remove-RegistryTreeIfExists -Path "Registry::HKEY_CLASSES_ROOT\\$progId"
+    Remove-RegistryTreeIfExists -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid"
+    Remove-RegistryValueIfExists -Path $previewHandlersCatalog -Name $previewHandlerClsid
+
     Write-Step "Unregister complete."
+    Write-Step "Explorer or prevhost.exe may need a restart before the Preview Pane reflects removal."
     exit 0
 }
 
-if (-not (Test-Path $PreviewHandlerDll)) {
-    throw "Preview handler DLL not found at: $PreviewHandlerDll"
+if (-not (Test-Path $resolvedPreviewHandlerDll)) {
+    throw "Preview handler DLL not found at: $resolvedPreviewHandlerDll"
 }
 
 Write-Step "Writing HKCR extension bindings."
-Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\.svga" -Name "" -Value $progId
-Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\.pag" -Name "" -Value $progId
+foreach ($extension in $supportedExtensions) {
+    Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$extension" -Name "" -Value $progId
+}
 
 Write-Step "Writing ProgID shell extension bindings."
-Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$progId" -Name "" -Value "Bandian Preview Handler"
+Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$progId" -Name "" -Value $previewHandlerName
 Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\$progId\\ShellEx\\$previewHandlerShellEx" -Name "" -Value $previewHandlerClsid
 
 Write-Step "Writing CLSID registration."
-Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid" -Name "" -Value "Bandian Preview Handler"
-Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid\\InprocServer32" -Name "" -Value $PreviewHandlerDll
+Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid" -Name "" -Value $previewHandlerName
+Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid\\InprocServer32" -Name "" -Value $resolvedPreviewHandlerDll
 Set-RegistryValue -Path "Registry::HKEY_CLASSES_ROOT\\CLSID\\$previewHandlerClsid\\InprocServer32" -Name "ThreadingModel" -Value "Apartment"
 
 Write-Step "Writing PreviewHandlers catalog entry."
-Set-RegistryValue -Path $previewHandlersCatalog -Name $previewHandlerClsid -Value "Bandian Preview Handler"
+Set-RegistryValue -Path $previewHandlersCatalog -Name $previewHandlerClsid -Value $previewHandlerName
 
 Write-Step "Registration script completed."
-Write-Step "Note: the native DLL still needs real COM exports and Preview Handler interfaces before Explorer can load it successfully."
-Write-Step "Verification: open Explorer, enable Preview Pane, then select a .svga or .pag file."
+Write-Step "This script only wires registry state. The current DLL scaffold still lacks the COM and rendering implementation required for Explorer to show previews."
+Write-Step "Verification on Windows: enable Explorer Preview Pane, then select a .svga file and a .pag file."

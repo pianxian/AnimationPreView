@@ -1,44 +1,55 @@
 # Windows Preview Handler
 
-This directory contains the Windows Explorer Preview Handler workstream for:
+This directory is the Windows Explorer Preview Handler handoff package for:
 
 - `.svga`
 - `.pag`
 
-The current repository does not include a Windows-built binary, because this workspace is running on macOS. What it does include is a clearer handoff package so another developer can build and wire the handler on Windows without reverse-engineering the intended layout.
+It is organized to be deliverable to a Windows developer now, while being explicit that the implementation has **not been verified on this macOS machine** and the native handler is still scaffold-level.
 
-## Current status
+## Delivery status
 
-- Native Preview Handler DLL structure is scaffolded under `src/Bandian.PreviewHandler/`.
-- Format detection placeholders for `.svga` and `.pag` are in place.
-- Registration, installer, and browser-host pieces are documented but not yet fully implemented.
+- Native DLL scaffold exists under `src/Bandian.PreviewHandler/`.
+- Registration and uninstall script exists under `installer/`.
+- Registration, architecture, and packaging notes exist under `docs/`.
+- Placeholder release packaging structure exists under `dist/`.
+- Explorer Preview Handler wiring for `.svga` and `.pag` is documented consistently.
 
-This means the Windows side is **not production-ready yet**, but it is now organized as a concrete implementation backlog instead of a vague placeholder.
+## Honest current limitations
 
-## Planned architecture
+- No Windows build or Explorer validation was performed from this workspace.
+- The COM DLL still uses placeholder GUIDs.
+- The native handler does not yet expose the full COM entry points and interfaces Explorer expects.
+- No WebView2-based or native renderer is checked in yet.
+- The install script configures registry state only; it does not make the current DLL functional by itself.
 
-- `src/Bandian.PreviewHandler/`
-  Native in-proc COM DLL hosted by Explorer Preview Pane / `prevhost.exe`.
+## Folder layout
+
+- `src/`
+  Native Preview Handler scaffold.
 - `installer/`
-  PowerShell registration and unregistration scripts.
-- `web/`
-  Shared HTML / JavaScript preview surface for `WebView2`-based rendering.
+  PowerShell install and uninstall script for Preview Handler registry wiring.
 - `docs/`
-  Architecture notes, registration mapping, and verification checklist.
+  Registration, architecture, and packaging notes.
+- `dist/`
+  Placeholder release layout for a future Windows zip or installer payload.
+- `web/`
+  Reserved renderer surface for a future WebView2 host.
 
-## Recommended Windows build environment
+## Expected Windows dependencies
 
-- Windows 11
-- Visual Studio 2022 with:
-  - Desktop development with C++
-  - Windows 10/11 SDK
+- Windows 10 or Windows 11
+- Explorer Preview Pane enabled
+- Visual Studio 2022 with Desktop development with C++
+- Windows SDK
 - CMake 3.24+
-- PowerShell 7+ or Windows PowerShell 5.1
-- WebView2 Runtime
+- PowerShell 5.1+ or PowerShell 7+
+- WebView2 Runtime for any future HTML-hosted renderer
+- Administrator rights for install and uninstall
 
-## Intended build flow
+## Intended build flow on Windows
 
-1. Configure the native DLL:
+1. Configure the native project:
 
 ```powershell
 cmake -S WindowsPreviewHandler -B WindowsPreviewHandler/build -G "Visual Studio 17 2022" -A x64
@@ -50,7 +61,16 @@ cmake -S WindowsPreviewHandler -B WindowsPreviewHandler/build -G "Visual Studio 
 cmake --build WindowsPreviewHandler/build --config Release
 ```
 
-3. Register the Preview Handler on Windows:
+3. Dry-run registration first:
+
+```powershell
+pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
+  -InstallRoot "$PWD/WindowsPreviewHandler/build/Release" `
+  -PreviewHandlerDll "$PWD/WindowsPreviewHandler/build/Release/BandianPreviewHandler.dll" `
+  -WhatIf
+```
+
+4. Install for real from an elevated PowerShell:
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
@@ -58,30 +78,49 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
   -PreviewHandlerDll "$PWD/WindowsPreviewHandler/build/Release/BandianPreviewHandler.dll"
 ```
 
-4. Open Explorer, enable the Preview Pane, and test `.svga` / `.pag`.
+5. Open Explorer, enable the Preview Pane, then test both `.svga` and `.pag`.
 
-## What is still missing in code
+## Uninstall flow
 
-- Real COM exports such as `DllGetClassObject` and `DllCanUnloadNow`
-- `IClassFactory` implementation
-- `IPreviewHandler`, `IInitializeWithStream`, `IObjectWithSite`, `IOleWindow` implementations
-- A rendering host, likely `WebView2`
-- A real preview surface for both `.svga` and `.pag`
-- A Windows-built distributable
+Run from an elevated PowerShell:
 
-## Handoff checklist
+```powershell
+pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 -Unregister
+```
 
-Use the files below as the source of truth for the next Windows implementation step:
+If Explorer continues to show cached state, restart Explorer or `prevhost.exe` and test again.
+
+## What the installer currently does
+
+- binds `.svga` and `.pag` to the shared ProgID `Bandian.PreviewHandler`
+- creates the Preview Handler `ShellEx` mapping
+- writes the `CLSID` and `InprocServer32` registry entries
+- adds the handler name to the system Preview Handlers catalog
+- supports dry-run output through `-WhatIf`
+- supports uninstall through `-Unregister`
+
+## What it does not do yet
+
+- validate that the DLL actually exports working COM entry points
+- register additional dependencies such as WebView2 assets
+- deploy runtime files beyond the DLL path you provide
+- prove Explorer can instantiate the handler
+
+## Recommended Windows verification checklist
+
+1. Replace placeholder GUIDs before any shared team rollout.
+2. Build `BandianPreviewHandler.dll` for `x64`.
+3. Run the install script as Administrator.
+4. Verify the expected registry keys from `docs/registration.md`.
+5. In Explorer Preview Pane, select one `.svga` file and one `.pag` file.
+6. Confirm expected behavior, or capture the Explorer / `prevhost.exe` failure mode.
+7. Run uninstall and confirm the registry entries are removed cleanly.
+
+## Handoff files
 
 - `docs/architecture.md`
 - `docs/registration.md`
+- `docs/release-checklist.md`
 - `installer/register-preview-handler.ps1`
+- `dist/README.md`
 - `web/README.md`
-
-## Validation checklist on Windows
-
-- `BandianPreviewHandler.dll` builds for `x64`
-- COM registration succeeds without manual registry edits
-- `.svga` files open in Explorer Preview Pane
-- `.pag` files open in Explorer Preview Pane
-- Unregister script removes Preview Handler bindings cleanly

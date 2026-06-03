@@ -1,28 +1,28 @@
 # Windows Web Preview Surface
 
-This directory is reserved for the shared renderer that a future Windows Preview Handler can host through `WebView2`.
+This directory is reserved for a future shared renderer that the Windows Preview Handler may host through `WebView2`.
 
-## Planned files
+## Intended files
 
 - `svga-preview.html`
 - `pag-preview.html`
 - `shared-bridge.js`
 - `shared-metrics.css`
 
-## Expected responsibilities
+## Intended responsibilities
 
-- load a file payload supplied by the native Preview Handler
-- render `.svga` and `.pag`
-- display metrics:
-  - size
-  - frame rate
-  - estimated memory usage
-- surface errors back to the native host
+- receive a file payload from the native Preview Handler
+- render `.svga` content
+- render `.pag` content, if the team chooses an HTML-hosted strategy for that format
+- show useful metadata and error states
+- surface renderer errors back to the native host
 
-## Why this folder exists
+## Dependencies and limits
 
-The macOS Quick Look extension already proved that a lightweight HTML renderer is a practical fit for animation previews. On Windows, the equivalent path is to host a small HTML surface inside `WebView2` rather than writing a custom GPU player UI from scratch.
+- Any HTML-hosted implementation will depend on WebView2 Runtime being present on Windows.
+- This folder does not yet contain a production renderer.
+- `.pag` may still move to a native `libpag` integration instead of WebView2 if stability demands it.
 
 ## Current state
 
-No actual renderer files are checked in yet. This folder is here to lock the intended responsibility boundary before the Windows implementation continues.
+The folder is intentionally empty of runtime assets today. It exists to keep the delivery boundary explicit while the native Preview Handler remains unverified on Windows.
