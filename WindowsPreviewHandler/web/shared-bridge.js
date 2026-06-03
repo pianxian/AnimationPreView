@@ -2,7 +2,8 @@
   const state = {
     bootstrap: null,
     resolveBootstrap: null,
-    rejectBootstrap: null
+    rejectBootstrap: null,
+    statusHydrated: false
   };
 
   const refs = {};
@@ -79,16 +80,19 @@
     ensureDomReferences();
     refs.title.textContent = title;
     refs.subtitle.textContent = subtitle;
+    state.statusHydrated = true;
   }
 
   function setMeta(message) {
     ensureDomReferences();
     refs.meta.textContent = message;
+    state.statusHydrated = true;
   }
 
   function setProgress(message) {
     ensureDomReferences();
     refs.progress.textContent = message;
+    state.statusHydrated = true;
   }
 
   function clearErrorState() {
@@ -161,8 +165,11 @@
   document.addEventListener("DOMContentLoaded", () => {
     initDomReferences();
     clearErrorState();
-    setMeta("等待原生宿主传入文件...");
-    setProgress("0%");
+    if (!state.statusHydrated) {
+      setMeta("等待原生宿主传入文件...");
+      setProgress("0%");
+      state.statusHydrated = false;
+    }
   });
 
   if (
