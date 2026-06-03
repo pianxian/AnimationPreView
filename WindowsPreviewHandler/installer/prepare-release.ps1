@@ -18,6 +18,8 @@ $resolvedSourceDll = [System.IO.Path]::GetFullPath($SourceDll)
 $resolvedSourceWebRoot = [System.IO.Path]::GetFullPath($SourceWebRoot)
 $resolvedSourceWebView2LoaderDll = [System.IO.Path]::GetFullPath($SourceWebView2LoaderDll)
 $resolvedInstallerScript = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "register-preview-handler.ps1"))
+$resolvedInstallLauncher = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\install-preview-handler.cmd"))
+$resolvedUninstallLauncher = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\uninstall-preview-handler.cmd"))
 $resolvedReleaseChecklist = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\docs\\release-checklist.md"))
 $resolvedRegistrationDoc = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\docs\\registration.md"))
 $resolvedReadme = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\README.md"))
@@ -54,6 +56,8 @@ if (Test-Path $resolvedSourceWebView2LoaderDll) {
 }
 
 Copy-Item -Path $resolvedInstallerScript -Destination (Join-Path $resolvedOutputRoot "install-or-uninstall.ps1") -Force
+Copy-Item -Path $resolvedInstallLauncher -Destination (Join-Path $resolvedOutputRoot "install-preview-handler.cmd") -Force
+Copy-Item -Path $resolvedUninstallLauncher -Destination (Join-Path $resolvedOutputRoot "uninstall-preview-handler.cmd") -Force
 Copy-Item -Path $resolvedReleaseChecklist -Destination (Join-Path $resolvedOutputRoot "release-checklist.md") -Force
 Copy-Item -Path $resolvedRegistrationDoc -Destination (Join-Path $resolvedOutputRoot "registration.md") -Force
 Copy-Item -Path $resolvedReadme -Destination (Join-Path $resolvedOutputRoot "README.md") -Force

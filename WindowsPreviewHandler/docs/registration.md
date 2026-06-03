@@ -95,6 +95,10 @@ Expected value:
 
 ## Install command
 
+Fastest path from Explorer:
+
+- double-click `install-preview-handler.cmd`
+
 One-shot install from an elevated PowerShell inside `WindowsPreviewHandler/`:
 
 ```powershell
@@ -123,6 +127,10 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
 ```
 
 ## Uninstall command
+
+Double-click from Explorer:
+
+- `uninstall-preview-handler.cmd`
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 -Unregister

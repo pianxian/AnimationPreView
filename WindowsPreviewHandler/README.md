@@ -51,7 +51,18 @@ It now includes a native COM Preview Handler that hosts a bundled WebView2 rende
 
 ## Intended build flow on Windows
 
-1. One-shot path if the machine is missing Visual Studio Build Tools or WebView2 Runtime:
+1. Easiest path: just double-click [install-preview-handler.cmd](/Users/bandian/nawa/svgapreView/WindowsPreviewHandler/install-preview-handler.cmd)
+
+That launcher will:
+
+- request Administrator permission automatically
+- install missing Visual Studio Build Tools when needed
+- install missing Evergreen WebView2 Runtime when needed
+- build the DLL from source
+- register the Preview Handler
+- keep the console window open so any error stays visible
+
+2. PowerShell one-shot path if you prefer commands:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\installer\register-preview-handler.ps1 `
@@ -69,7 +80,7 @@ Run that command from inside the `WindowsPreviewHandler` directory in an elevate
 
 The Build Tools step now runs in `passive` mode so Windows can show the official installer progress and any blocking error instead of failing silently.
 
-2. Manual build path if the environment is already prepared:
+3. Manual build path if the environment is already prepared:
 
 Configure the native project:
 
@@ -77,13 +88,13 @@ Configure the native project:
 cmake -S WindowsPreviewHandler -B WindowsPreviewHandler/build -G "Visual Studio 17 2022" -A x64
 ```
 
-3. Build the DLL:
+4. Build the DLL:
 
 ```powershell
 cmake --build WindowsPreviewHandler/build --config Release
 ```
 
-4. Build copies `web/` and `WebView2Loader.dll` next to the DLL automatically. Dry-run registration first:
+5. Build copies `web/` and `WebView2Loader.dll` next to the DLL automatically. Dry-run registration first:
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
@@ -92,7 +103,7 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
   -WhatIf
 ```
 
-5. Install for real from an elevated PowerShell:
+6. Install for real from an elevated PowerShell:
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
@@ -100,12 +111,14 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
   -PreviewHandlerDll "$PWD/WindowsPreviewHandler/build/Release/BandianPreviewHandler.dll"
 ```
 
-6. Open Explorer, enable the Preview Pane, then test both `.svga` and `.pag`.
-7. If Explorer shows a blank preview, install the Evergreen WebView2 Runtime and restart Explorer.
+7. Open Explorer, enable the Preview Pane, then test both `.svga` and `.pag`.
+8. If Explorer shows a blank preview, install the Evergreen WebView2 Runtime and restart Explorer.
 
 ## Uninstall flow
 
-Run from an elevated PowerShell:
+Fastest path: double-click [uninstall-preview-handler.cmd](/Users/bandian/nawa/svgapreView/WindowsPreviewHandler/uninstall-preview-handler.cmd)
+
+Or run from an elevated PowerShell:
 
 ```powershell
 pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 -Unregister
