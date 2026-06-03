@@ -18,8 +18,8 @@ $progId = "Bandian.PreviewHandler"
 $previewHandlerClsid = "{D5875B64-6C54-4841-A5F8-CF5A68320019}"
 $previewHandlerAppId = "{8698868E-123B-4763-B9DE-3C217FCBCC37}"
 $previewHandlerName = "Bandian Preview Handler"
-$classesRoot = "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes"
-$previewHandlersCatalog = "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PreviewHandlers"
+$classesRoot = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes"
+$previewHandlersCatalog = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\PreviewHandlers"
 $previewHandlerShellEx = "{8895B1C6-B41F-4C1C-A562-0D564250836F}"
 $supportedExtensions = @(".svga", ".pag")
 
@@ -183,9 +183,9 @@ function Resolve-CMakePath {
 function Test-WebView2RuntimeInstalled {
     $runtimeClientId = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
     $candidateKeys = @(
-        "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\$runtimeClientId",
-        "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\$runtimeClientId",
-        "Registry::HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\$runtimeClientId"
+        "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\EdgeUpdate\Clients\$runtimeClientId",
+        "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$runtimeClientId",
+        "Registry::HKEY_CURRENT_USER\SOFTWARE\Microsoft\EdgeUpdate\Clients\$runtimeClientId"
     )
 
     foreach ($candidateKey in $candidateKeys) {
@@ -419,12 +419,12 @@ if ($Unregister) {
     Write-Step "Removing Preview Handler registration for $($supportedExtensions -join ', ')."
 
     foreach ($extension in $supportedExtensions) {
-        Remove-RegistryTreeIfExists -Path "$classesRoot\\$extension\\ShellEx\\$previewHandlerShellEx"
+        Remove-RegistryTreeIfExists -Path "$classesRoot\$extension\ShellEx\$previewHandlerShellEx"
     }
 
-    Remove-RegistryTreeIfExists -Path "$classesRoot\\$progId"
-    Remove-RegistryTreeIfExists -Path "$classesRoot\\CLSID\\$previewHandlerClsid"
-    Remove-RegistryTreeIfExists -Path "$classesRoot\\AppID\\$previewHandlerAppId"
+    Remove-RegistryTreeIfExists -Path "$classesRoot\$progId"
+    Remove-RegistryTreeIfExists -Path "$classesRoot\CLSID\$previewHandlerClsid"
+    Remove-RegistryTreeIfExists -Path "$classesRoot\AppID\$previewHandlerAppId"
     Remove-RegistryValueIfExists -Path $previewHandlersCatalog -Name $previewHandlerClsid
 
     Write-Step "Unregister complete."
@@ -468,21 +468,21 @@ if (-not (Test-Path $resolvedWebView2LoaderDll)) {
 
 Write-Step "Writing extension Preview Handler shell bindings without replacing default file associations."
 foreach ($extension in $supportedExtensions) {
-    Set-RegistryValue -Path "$classesRoot\\$extension\\ShellEx\\$previewHandlerShellEx" -Name "" -Value $previewHandlerClsid
+    Set-RegistryValue -Path "$classesRoot\$extension\ShellEx\$previewHandlerShellEx" -Name "" -Value $previewHandlerClsid
 }
 
 Write-Step "Writing optional ProgID shell extension bindings."
-Set-RegistryValue -Path "$classesRoot\\$progId" -Name "" -Value $previewHandlerName
-Set-RegistryValue -Path "$classesRoot\\$progId\\ShellEx\\$previewHandlerShellEx" -Name "" -Value $previewHandlerClsid
+Set-RegistryValue -Path "$classesRoot\$progId" -Name "" -Value $previewHandlerName
+Set-RegistryValue -Path "$classesRoot\$progId\ShellEx\$previewHandlerShellEx" -Name "" -Value $previewHandlerClsid
 
 Write-Step "Writing CLSID registration."
-Set-RegistryValue -Path "$classesRoot\\CLSID\\$previewHandlerClsid" -Name "" -Value $previewHandlerName
-Set-RegistryValue -Path "$classesRoot\\CLSID\\$previewHandlerClsid" -Name "AppID" -Value $previewHandlerAppId
-Set-RegistryValue -Path "$classesRoot\\CLSID\\$previewHandlerClsid\\InprocServer32" -Name "" -Value $resolvedPreviewHandlerDll
-Set-RegistryValue -Path "$classesRoot\\CLSID\\$previewHandlerClsid\\InprocServer32" -Name "ThreadingModel" -Value "Apartment"
+Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid" -Name "" -Value $previewHandlerName
+Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid" -Name "AppID" -Value $previewHandlerAppId
+Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid\InprocServer32" -Name "" -Value $resolvedPreviewHandlerDll
+Set-RegistryValue -Path "$classesRoot\CLSID\$previewHandlerClsid\InprocServer32" -Name "ThreadingModel" -Value "Apartment"
 
 Write-Step "Writing AppID registration."
-Set-RegistryValue -Path "$classesRoot\\AppID\\$previewHandlerAppId" -Name "" -Value $previewHandlerName
+Set-RegistryValue -Path "$classesRoot\AppID\$previewHandlerAppId" -Name "" -Value $previewHandlerName
 
 Write-Step "Writing PreviewHandlers catalog entry."
 Set-RegistryValue -Path $previewHandlersCatalog -Name $previewHandlerClsid -Value $previewHandlerName
