@@ -1,9 +1,8 @@
 import Foundation
 
 struct SVGAQuickLookHTMLBuilder {
-    let assetLoader: SVGAQuickLookAssetLoader
-
-    func makePreviewHTML(for fileURL: URL) throws -> Data {
+    func makePreviewHTML(for fileURL: URL) throws -> String {
+        // Embed the archive directly in HTML so the bundled Web player can parse it without extra file coordination.
         let fileData = try Data(contentsOf: fileURL)
         let encodedData = fileData.base64EncodedString()
         let escapedName = fileURL.lastPathComponent
@@ -149,10 +148,6 @@ struct SVGAQuickLookHTMLBuilder {
         </body>
         </html>
         """
-
-        guard let data = html.data(using: .utf8) else {
-            throw SVGAQuickLookError.htmlEncodingFailed
-        }
-        return data
+        return html
     }
 }

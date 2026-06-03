@@ -6,7 +6,10 @@ options:
 settings:
   base:
     SWIFT_VERSION: 5.0
-    GENERATE_INFOPLIST_FILE: YES
+    # Use the checked-in plists so Quick Look metadata and versions stay stable.
+    GENERATE_INFOPLIST_FILE: NO
+    MARKETING_VERSION: 1.0
+    CURRENT_PROJECT_VERSION: 1
     DEVELOPMENT_TEAM: ""
     SUPPORTS_MACCATALYST: NO
 targets:
@@ -18,7 +21,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bandian.svgapreview
-        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_FILE: HostApp/Info.plist
+        # The Quick Look host app must also be sandboxed or PlugInKit rejects the embedded appex.
+        ENABLE_APP_SANDBOX: YES
     dependencies:
       - target: SVGAPreviewExtension
         embed: true
@@ -32,23 +37,11 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bandian.svgapreview.extension
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: SVGA Preview
-        INFOPLIST_KEY_NSExtension:
-          NSExtensionPointIdentifier: com.apple.quicklook.preview
-          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewProvider
-          QLIsDataBasedPreview: YES
-          QLSupportedContentTypes:
-            - com.bandian.svga
-        INFOPLIST_KEY_UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.bandian.svga
-            UTTypeDescription: SVGA Animation File
-            UTTypeConformsTo:
-              - public.data
-            UTTypeTagSpecification:
-              public.filename-extension:
-                - svga
-              public.mime-type:
-                - application/octet-stream
+        INFOPLIST_FILE: QuickLookExtension/Info.plist
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_USER_SELECTED_FILES: readonly
+    dependencies:
+      - framework: Quartz.framework
+      - framework: WebKit.framework
     scheme:
       testTargets: []
