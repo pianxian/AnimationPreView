@@ -8,7 +8,6 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     private let logger = Logger(subsystem: "com.bandian.svgapreview", category: "PreviewViewController")
     private let legacyBridge = PreviewLegacyWebViewBridge()
     private let containerView = PreviewContainerView()
-    private let nativePAGPreviewView = NativePAGPreviewView()
 
     private let webView: WebView = {
         let webView = WebView(frame: .zero, frameName: nil, groupName: nil)!
@@ -26,26 +25,20 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
         let format = try PreviewFormat(fileURL: url)
         logger.notice("Preparing preview for \(url.lastPathComponent, privacy: .public) as \(String(describing: format), privacy: .public)")
 
-        switch format {
-        case .svga:
-            // Build a fully self-contained SVGA preview page so Quick Look can render it without external files.
-            let htmlBuilder = SVGAQuickLookHTMLBuilder()
-            let html = try htmlBuilder.makePreviewHTML(for: url, format: format)
-            guard let baseURL = Bundle.main.resourceURL else {
-                throw SVGAQuickLookError.missingJavaScript
-            }
-
-            legacyBridge.beginLoading()
-            await MainActor.run {
-                containerView.embed(webView)
-                webView.mainFrame.loadHTMLString(html, baseURL: baseURL)
-            }
-            try await legacyBridge.waitUntilReady()
-        case .pag:
-            await MainActor.run {
-                containerView.embed(nativePAGPreviewView)
-                nativePAGPreviewView.configure(fileURL: url)
-            }
+        // Keep both SVGA and PAG on the Web path inside Quick Look.
+        // The native libpag view is fine in some hosts, but Quick Look's full-screen view service
+        // can crash when its OpenGL surface is updated off the expected main-thread flow.
+        let htmlBuilder = SVGAQuickLookHTMLBuilder()
+        let html = try htmlBuilder.makePreviewHTML(for: url, format: format)
+        guard let baseURL = Bundle.main.resourceURL else {
+            throw SVGAQuickLookError.missingJavaScript
         }
+
+        legacyBridge.beginLoading()
+        await MainActor.run {
+            containerView.embed(webView)
+            webView.mainFrame.loadHTMLString(html, baseURL: baseURL)
+        }
+        try await legacyBridge.waitUntilReady()
     }
 }

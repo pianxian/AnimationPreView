@@ -142,6 +142,7 @@ struct SVGAQuickLookHTMLBuilder {
             };
 
             window.console = consoleProxy;
+            const payloadBytes = decodeBase64(payload);
 
             function decodeBase64(base64) {
               const binary = atob(base64);
@@ -176,21 +177,29 @@ struct SVGAQuickLookHTMLBuilder {
               return Math.round(liveSurfaceBytes + frameCacheBytes + decodedPayloadBytes + imageDecodeBytes);
             }
 
-            function updateMetrics(video) {
-              const width = video && video.size ? video.size.width : 0;
-              const height = video && video.size ? video.size.height : 0;
-              const fps = video && video.fps ? video.fps : 0;
-              const frames = video && video.frames ? video.frames : 0;
-              const estimatedRuntimeBytes = estimateSVGABytes({
-                width,
-                height,
-                fps,
-                frames,
-                payloadBytes: decodeBase64(payload).length
-              });
+            function estimatePAGBytes({ width = 0, height = 0, graphicsMemoryBytes = 0, payloadBytes = 0, hasVideo = false }) {
+              const pixelCount = Math.max(width, 0) * Math.max(height, 0);
+              const surfaceBytes = pixelCount * 4;
 
-              metricSize.textContent = `尺寸: ${width}×${height}`;
-              metricFPS.textContent = `帧率: ${fps} FPS / ${frames} 帧`;
+              if (graphicsMemoryBytes > 0) {
+                const residentOverheadBytes = surfaceBytes * (hasVideo ? 2.6 : 1.8);
+                const decodedPayloadBytes = payloadBytes * 1.35;
+                return Math.round(graphicsMemoryBytes + residentOverheadBytes + decodedPayloadBytes);
+              }
+
+              const fallbackSurfaceBytes = surfaceBytes * (hasVideo ? 4.6 : 3.2);
+              const decodedPayloadBytes = payloadBytes * (hasVideo ? 2.1 : 1.5);
+              return Math.round(fallbackSurfaceBytes + decodedPayloadBytes);
+            }
+
+            function updateMetrics({ width = 0, height = 0, fps = 0, frames = 0, estimatedRuntimeBytes = 0 }) {
+              const safeWidth = Number(width) || 0;
+              const safeHeight = Number(height) || 0;
+              const safeFPS = Number(fps) || 0;
+              const safeFrames = Number(frames) || 0;
+
+              metricSize.textContent = `尺寸: ${safeWidth}×${safeHeight}`;
+              metricFPS.textContent = `帧率: ${safeFPS} FPS / ${safeFrames} 帧`;
               metricMemory.textContent = `预估内存: ${formatBytes(estimatedRuntimeBytes)}`;
             }
 
@@ -383,7 +392,19 @@ struct SVGAQuickLookHTMLBuilder {
             sendState('state', 'parser-loaded');
             await player.mount(video);
             sendState('state', 'player-mounted');
-            updateMetrics(video);
+            updateMetrics({
+              width: video.size.width,
+              height: video.size.height,
+              fps: video.fps,
+              frames: video.frames,
+              estimatedRuntimeBytes: estimateSVGABytes({
+                width: video.size.width,
+                height: video.size.height,
+                fps: video.fps,
+                frames: video.frames,
+                payloadBytes: payloadBytes.length
+              })
+            });
             meta.textContent = `${video.size.width}×${video.size.height} · ${video.fps} FPS · ${video.frames} 帧`;
             player.start();
             sendState('ready', 'mounted');
@@ -431,6 +452,7 @@ struct SVGAQuickLookHTMLBuilder {
           const duration = typeof pagFile.duration === 'function' ? pagFile.duration() : 0;
           const frameRate = typeof pagFile.frameRate === 'function' ? pagFile.frameRate() : 0;
           const frames = frameRate > 0 && duration > 0 ? Math.round(duration / 1_000_000 * frameRate) : 0;
+          const hasVideo = typeof pagFile.numVideos === 'function' ? pagFile.numVideos() > 0 : false;
           sendState('state', `pag-metrics-${width}x${height}-${frameRate}-${frames}`);
 
           canvas.width = width;
@@ -440,9 +462,17 @@ struct SVGAQuickLookHTMLBuilder {
           const pagView = await PAG.PAGView.init(pagFile, canvas, { useScale: false });
           sendState('state', 'player-mounted');
           updateMetrics({
-            size: { width: width, height: height },
+            width: width,
+            height: height,
             fps: frameRate,
-            frames: frames
+            frames: frames,
+            estimatedRuntimeBytes: estimatePAGBytes({
+              width: width,
+              height: height,
+              graphicsMemoryBytes: 0,
+              payloadBytes: payloadBytes.length,
+              hasVideo: hasVideo
+            })
           });
           meta.textContent = `${width}×${height} · ${frameRate} FPS · ${frames} 帧`;
           progress.textContent = '播放中';
