@@ -326,48 +326,50 @@ function Set-RegistryValue {
     )
 
     Invoke-Action -Description "Set registry value '$Path' name '$Name' to '$Value'" -Action {
-        if (-not (Test-Path $Path)) {
-            Ensure-RegistryPath -Path $Path
+        $nativePath = Convert-ToNativeRegistryPath -Path $Path
+        $arguments = @("add", $nativePath, "/ve", "/t", "REG_SZ", "/d", $Value, "/f")
+        if (-not [string]::IsNullOrEmpty($Name)) {
+            $arguments = @("add", $nativePath, "/v", $Name, "/t", "REG_SZ", "/d", $Value, "/f")
         }
 
-        if ([string]::IsNullOrEmpty($Name)) {
-            Set-Item -Path $Path -Value $Value
-        } else {
-            New-ItemProperty -Path $Path -Name $Name -Value $Value -PropertyType String -Force | Out-Null
+        & reg.exe @arguments | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            throw "reg.exe failed while writing '$nativePath'."
         }
     }
 }
 
-function Ensure-RegistryPath {
+function Convert-ToNativeRegistryPath {
     param(
         [string]$Path
     )
 
-    if (Test-Path $Path) {
-        return
-    }
-
     $normalizedPath = $Path -replace '^Registry::', ''
-    $segments = $normalizedPath -split '\\'
-    if ($segments.Length -lt 2) {
-        throw "Registry path is invalid: $Path"
+    $nativeRootMap = @{
+        'HKEY_CLASSES_ROOT'   = 'HKCR'
+        'HKEY_CURRENT_USER'   = 'HKCU'
+        'HKEY_LOCAL_MACHINE'  = 'HKLM'
+        'HKEY_USERS'          = 'HKU'
+        'HKEY_CURRENT_CONFIG' = 'HKCC'
     }
 
-    $currentPath = "Registry::$($segments[0])"
-    for ($index = 1; $index -lt $segments.Length; $index += 1) {
-        $currentPath = "$currentPath\$($segments[$index])"
-        if (-not (Test-Path $currentPath)) {
-            New-Item -Path $currentPath -Force | Out-Null
+    foreach ($rootName in $nativeRootMap.Keys) {
+        if ($normalizedPath.StartsWith("$rootName\")) {
+            return $normalizedPath -replace "^$rootName", $nativeRootMap[$rootName]
         }
     }
+
+    throw "Registry path is invalid: $Path"
 }
 
 function Remove-RegistryTreeIfExists {
     param([string]$Path)
 
     Invoke-Action -Description "Remove registry tree '$Path'" -Action {
-        if (Test-Path $Path) {
-            Remove-Item -Path $Path -Recurse -Force
+        $nativePath = Convert-ToNativeRegistryPath -Path $Path
+        & reg.exe delete $nativePath /f | Out-Null
+        if ($LASTEXITCODE -gt 1) {
+            throw "reg.exe failed while deleting '$nativePath'."
         }
     }
 }
@@ -379,8 +381,10 @@ function Remove-RegistryValueIfExists {
     )
 
     Invoke-Action -Description "Remove registry value '$Name' from '$Path'" -Action {
-        if (Test-Path $Path) {
-            Remove-ItemProperty -Path $Path -Name $Name -ErrorAction SilentlyContinue
+        $nativePath = Convert-ToNativeRegistryPath -Path $Path
+        & reg.exe delete $nativePath /v $Name /f | Out-Null
+        if ($LASTEXITCODE -gt 1) {
+            throw "reg.exe failed while deleting value '$Name' from '$nativePath'."
         }
     }
 }
@@ -445,7 +449,7 @@ if (-not (Test-Path (Join-Path $resolvedWebRoot "pag-preview.html"))) {
     throw "PAG preview page not found under: $resolvedWebRoot"
 }
 
-    if (-not (Test-Path $resolvedWebView2LoaderDll)) {
+if (-not (Test-Path $resolvedWebView2LoaderDll)) {
     if ($BuildFromSource -and -not [string]::IsNullOrWhiteSpace($env:BANDIAN_WEBVIEW2_SDK_ROOT)) {
         $resolvedWebView2LoaderDll = Join-Path $env:BANDIAN_WEBVIEW2_SDK_ROOT "bin\\x64\\WebView2Loader.dll"
     }
