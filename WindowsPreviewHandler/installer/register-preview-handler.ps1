@@ -394,6 +394,10 @@ function Remove-RegistryTreeIfExists {
     param([string]$Path)
 
     Invoke-Action -Description "Remove registry tree '$Path'" -Action {
+        if (-not (Test-Path $Path)) {
+            return
+        }
+
         $nativePath = Convert-ToNativeRegistryPath -Path $Path
         $regOutput = & reg.exe delete $nativePath /f 2>&1
         if ($LASTEXITCODE -gt 1) {
@@ -410,6 +414,15 @@ function Remove-RegistryValueIfExists {
     )
 
     Invoke-Action -Description "Remove registry value '$Name' from '$Path'" -Action {
+        if (-not (Test-Path $Path)) {
+            return
+        }
+
+        $existingValue = Get-ItemProperty -Path $Path -Name $Name -ErrorAction SilentlyContinue
+        if ($null -eq $existingValue) {
+            return
+        }
+
         $nativePath = Convert-ToNativeRegistryPath -Path $Path
         $regOutput = & reg.exe delete $nativePath /v $Name /f 2>&1
         if ($LASTEXITCODE -gt 1) {
