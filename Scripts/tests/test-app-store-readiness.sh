@@ -1,0 +1,98 @@
+#!/bin/zsh
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$ROOT_DIR"
+
+required_files=(
+  "HostApp/svgapreView.entitlements"
+  "QuickLookExtension/SVGAPreviewExtension.entitlements"
+  "SharedPreviewResources/PrivacyInfo.xcprivacy"
+  "HostApp/Assets.xcassets/AppIcon.appiconset/Contents.json"
+  "Scripts/archive-mac-app-store.sh"
+  "Config/ExportOptions-AppStore.plist"
+  "ThirdPartyNotices.md"
+  "Licenses/libpag-LICENSE.txt"
+  "Licenses/SVGAPlayer-Web-LICENSE.txt"
+)
+
+for path in "${required_files[@]}"; do
+  [[ -f "$path" ]] || { echo "FAIL: missing $path" >&2; exit 1; }
+done
+
+for license in libpag-LICENSE.txt SVGAPlayer-Web-LICENSE.txt; do
+  if ! /usr/bin/grep -q "$license in Resources" svgapreView.xcodeproj/project.pbxproj; then
+    echo "FAIL: $license is not included in the app resources" >&2
+    exit 1
+  fi
+done
+
+/usr/bin/grep -q '\$(MARKETING_VERSION)' HostApp/Info.plist
+/usr/bin/grep -q '\$(CURRENT_PROJECT_VERSION)' HostApp/Info.plist
+/usr/bin/grep -q '\$(MARKETING_VERSION)' QuickLookExtension/Info.plist
+/usr/bin/grep -q '\$(CURRENT_PROJECT_VERSION)' QuickLookExtension/Info.plist
+
+/usr/bin/grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.bandian.animationpreview;' svgapreView.xcodeproj/project.pbxproj
+/usr/bin/grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.bandian.animationpreview.quicklook;' svgapreView.xcodeproj/project.pbxproj
+
+if /usr/bin/grep -R -q 'Logger(subsystem: "com.bandian.svgapreview"' HostApp QuickLookExtension; then
+  echo "FAIL: source logging still uses the retired bundle identifier" >&2
+  exit 1
+fi
+
+if /usr/bin/grep -q 'UTExportedTypeDeclarations' HostApp/Info.plist || \
+   ! /usr/bin/grep -q 'UTImportedTypeDeclarations' HostApp/Info.plist; then
+  echo "FAIL: third-party SVGA/PAG file types must be imported, not exported" >&2
+  exit 1
+fi
+
+if [[ "$(/usr/bin/grep -c '<key>CFBundleTypeRole</key>' HostApp/Info.plist)" -ne 2 ]] || \
+   [[ "$(/usr/bin/grep -c '<string>Viewer</string>' HostApp/Info.plist)" -ne 2 ]]; then
+  echo "FAIL: every SVGA/PAG document type must declare the Viewer role" >&2
+  exit 1
+fi
+
+if ! /usr/bin/grep -q 'ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES' svgapreView.xcodeproj/project.pbxproj; then
+  echo "FAIL: Quick Look extension must allow WKWebView subprocess communication" >&2
+  exit 1
+fi
+
+if /usr/bin/grep -q 'developerExtrasEnabled\|forKey: "drawsBackground"' QuickLookExtension/PreviewWKWebViewBridge.swift; then
+  echo "FAIL: release source still uses private WebKit KVC" >&2
+  exit 1
+fi
+
+if /usr/bin/grep -q -- '--entitlements :-' Scripts/archive-mac-app-store.sh; then
+  echo "FAIL: archive validation uses the deprecated codesign entitlement output syntax" >&2
+  exit 1
+fi
+
+if [[ -f QuickLookExtension/PreviewLegacyWebViewBridge.swift ]] || \
+   /usr/bin/grep -q 'PreviewLegacyWebViewBridge.swift' svgapreView.xcodeproj/project.pbxproj; then
+  echo "FAIL: release target still includes deprecated Legacy WebView" >&2
+  exit 1
+fi
+
+# The vendored libpag binary is arm64-only, despite its legacy XCFramework
+# folder name. Declaring the real architecture prevents broken x86_64 archives.
+if ! /usr/bin/grep -q 'ARCHS = arm64;' svgapreView.xcodeproj/project.pbxproj; then
+  echo "FAIL: project architecture does not match the arm64-only libpag binary" >&2
+  exit 1
+fi
+
+for entitlements in HostApp/svgapreView.entitlements QuickLookExtension/SVGAPreviewExtension.entitlements; do
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.app-sandbox' "$entitlements")" == "true" ]]
+done
+
+if /usr/libexec/PlistBuddy -c 'Print :com.apple.security.network.client' HostApp/svgapreView.entitlements >/dev/null 2>&1; then
+  echo "FAIL: host app includes unnecessary network access" >&2
+  exit 1
+fi
+
+# WKWebView launches sandboxed WebContent and Networking processes even when
+# every preview asset is local. Without network.client, PAG previews stay blank.
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.network.client' QuickLookExtension/SVGAPreviewExtension.entitlements)" == "true" ]]
+
+[[ "$(/usr/bin/plutil -extract NSPrivacyTracking raw -o - SharedPreviewResources/PrivacyInfo.xcprivacy)" == "false" ]]
+
+echo "PASS: App Store readiness configuration"

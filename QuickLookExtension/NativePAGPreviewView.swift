@@ -2,7 +2,7 @@ import Cocoa
 import OSLog
 
 final class NativePAGPreviewView: NSView {
-    private let logger = Logger(subsystem: "com.bandian.svgapreview", category: "NativePAGPreview")
+    private let logger = Logger(subsystem: "com.bandian.animationpreview", category: "NativePAGPreview")
 
     private let rootStackView = NSStackView()
     private let titleLabel = NSTextField(labelWithString: "")

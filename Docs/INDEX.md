@@ -2,7 +2,7 @@
 
 <!-- 维护注释：本索引只覆盖自有源码、配置和操作文档；Vendor 与压缩运行时按依赖入口索引，不展开内部符号。 -->
 
-最后扫描：2026-07-16
+最后扫描：2026-07-17
 
 知识库入口：[KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md)
 
@@ -13,12 +13,14 @@
 | 理解整体架构 | `Docs/KNOWLEDGE_BASE.md` | `README.md`、`WindowsPreviewHandler/docs/architecture.md` |
 | 修改 macOS 预览入口 | `QuickLookExtension/PreviewViewController.swift` | `PreviewFormat.swift`、`PreviewContainerView.swift` |
 | 修改 macOS 预览页面/UI | `QuickLookExtension/SVGAQuickLookHTMLBuilder.swift` | `FontUtility.swift` |
-| 调试 macOS JS 通信 | `QuickLookExtension/PreviewLegacyWebViewBridge.swift` | `PreviewWKWebViewBridge.swift` |
+| 调试 macOS JS 通信 | `QuickLookExtension/PreviewWKWebViewBridge.swift` | `SVGAQuickLookHTMLBuilder.swift` |
 | 修改 macOS PAG 原生备用实现 | `QuickLookExtension/NativePAGPreviewView.swift` | `Vendor/libpag.xcframework`、`PreviewMemoryEstimator.swift` |
+| 修改 macOS 宿主生命周期 | `HostApp/SVGAPreviewHostApp.swift` | `SVGAPreviewHostView.swift`、`HostPreviewModel.swift` |
 | 修改 macOS 文件类型注册 | `HostApp/Info.plist` | `QuickLookExtension/Info.plist` |
 | 修改 macOS targets/build settings | `project.yml` | `svgapreView.xcodeproj/project.pbxproj` |
 | 打包 macOS ZIP | `Scripts/package-macos-plugin.sh` | `README.md` |
 | 打包 macOS DMG | `Scripts/package-macos-dmg.sh` | `Dist/` |
+| 归档 Mac App Store 包 | `Scripts/archive-mac-app-store.sh` | `Config/ExportOptions-AppStore.plist`、`SharedPreviewResources/PrivacyInfo.xcprivacy` |
 | 调试 Windows COM 生命周期 | `WindowsPreviewHandler/src/Bandian.PreviewHandler/PreviewHandler.cpp` | `dllmain.cpp`、`ClassFactory.cpp`、`ComModule.cpp` |
 | 调试 Windows WebView2 | `WindowsPreviewHandler/src/Bandian.PreviewHandler/WebViewPreviewHost.cpp` | `PreviewAssetResolver.cpp`、`Diagnostics.cpp` |
 | 修改 Windows SVGA 渲染 | `WindowsPreviewHandler/web/svga-renderer.js` | `svga-preview.html`、`vendor/svga.min.js` |
@@ -41,8 +43,11 @@
 
 ### `HostApp/`
 
-- `SVGAPreviewHostApp.swift`：SwiftUI App 入口。
-- `SVGAPreviewHostView.swift`：宿主说明界面。
+- `SVGAPreviewHostApp.swift`：标准 `NSApplicationMain` 入口、主窗口控制器、菜单与 Finder 文件打开事件。
+- `SVGAPreviewHostView.swift`：宿主预览工作区、文件元数据与工具栏。
+- `HostPreviewModel.swift`：文件选择、拖放、安全作用域与宿主状态。
+- `PreviewDocument.swift`：SVGA/PAG 文件校验和元数据模型。
+- `QuickLookPreviewView.swift`：宿主 App 内嵌系统 Quick Look 视图。
 - `FontUtility.swift`：宿主字体兼容封装。
 - `Info.plist`：App metadata、SVGA/PAG document type 与 UTI 导出。
 
@@ -51,8 +56,7 @@
 - `PreviewViewController.swift`：Quick Look 唯一生产入口。
 - `PreviewFormat.swift`：扩展名到 `.svga` / `.pag` 的格式映射。
 - `SVGAQuickLookHTMLBuilder.swift`：页面、样式、载荷、bridge 与两种格式启动代码。
-- `PreviewLegacyWebViewBridge.swift`：当前使用的 WebKit Legacy bridge 与 ready/error timeout。
-- `PreviewWKWebViewBridge.swift`：PAG 使用的 WKWebView bridge。
+- `PreviewWKWebViewBridge.swift`：SVGA/PAG 共用的 WKWebView bridge 与 ready/error timeout。
 - `NativePAGPreviewView.swift`：未启用的原生 libpag 预览路径。
 - `PreviewMemoryEstimator.swift`：Swift 端经验内存估算。
 - `PreviewContainerView.swift`：替换并约束当前预览子视图。
@@ -98,7 +102,7 @@
 | `PreviewViewController.preparePreviewOfFile` | `QuickLookExtension/PreviewViewController.swift` | macOS 预览总入口 |
 | `PreviewFormat.init(fileURL:)` | `QuickLookExtension/PreviewFormat.swift` | macOS 格式判断 |
 | `SVGAQuickLookHTMLBuilder.makePreviewHTML` | `QuickLookExtension/SVGAQuickLookHTMLBuilder.swift` | 构造完整 Web 预览 |
-| `PreviewLegacyWebViewBridge.waitUntilReady` | `QuickLookExtension/PreviewLegacyWebViewBridge.swift` | 等待页面 ready 或超时 |
+| `PreviewWKWebViewBridge.waitUntilReady` | `QuickLookExtension/PreviewWKWebViewBridge.swift` | 等待页面 ready 或超时 |
 | `PreviewMemoryEstimator` | `QuickLookExtension/PreviewMemoryEstimator.swift` | Swift 内存估算 |
 | `NativePAGPreviewView.renderWithNativePAG` | `QuickLookExtension/NativePAGPreviewView.swift` | 原生 PAG 备用渲染 |
 | `PreviewHandler::EnsurePreviewWindow` | `WindowsPreviewHandler/src/Bandian.PreviewHandler/PreviewHandler.cpp` | 创建 Windows 预览窗口和 WebView host |
@@ -112,14 +116,14 @@
 
 ## 4. 消息协议索引
 
-### macOS Legacy WebView
+### macOS WKWebView
 
-JavaScript 全局对象：`nativePreview`
+JavaScript 通过 `window.webkit.messageHandlers` 调用以下四个 channel：
 
-- `ready(message)`：页面完成初始化，解除 Swift continuation。
-- `state(message)`：记录加载/播放状态。
-- `error(message)`：标记加载失败并向 Quick Look 抛错。
-- `console(message)`：转发浏览器日志。
+- `previewReady`：页面完成初始化，解除 Swift continuation。
+- `previewState`：记录加载/播放状态。
+- `previewError`：标记加载失败并向 Quick Look 抛错。
+- `previewConsole`：转发浏览器日志。
 
 ### Windows WebView2
 

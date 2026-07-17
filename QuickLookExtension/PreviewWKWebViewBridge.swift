@@ -3,7 +3,7 @@ import OSLog
 import WebKit
 
 final class PreviewWKWebViewBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
-    private let logger = Logger(subsystem: "com.bandian.svgapreview", category: "QuickLookPreviewWK")
+    private let logger = Logger(subsystem: "com.bandian.animationpreview", category: "QuickLookPreviewWK")
     private var continuation: CheckedContinuation<Void, Error>?
     private var state: LoadState = .idle
 
@@ -23,11 +23,10 @@ final class PreviewWKWebViewBridge: NSObject, WKScriptMessageHandler, WKNavigati
 
         let configuration = WKWebViewConfiguration()
         configuration.userContentController = contentController
-        configuration.preferences.setValue(true, forKey: "developerExtrasEnabled")
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.translatesAutoresizingMaskIntoConstraints = false
-        webView.setValue(false, forKey: "drawsBackground")
+        webView.underPageBackgroundColor = .clear
         webView.navigationDelegate = self
         return webView
     }

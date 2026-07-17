@@ -5,17 +5,9 @@ import WebKit
 
 @objc(PreviewViewController)
 final class PreviewViewController: NSViewController, QLPreviewingController {
-    private let logger = Logger(subsystem: "com.bandian.svgapreview", category: "PreviewViewController")
-    private let legacyBridge = PreviewLegacyWebViewBridge()
+    private let logger = Logger(subsystem: "com.bandian.animationpreview", category: "PreviewViewController")
     private let wkBridge = PreviewWKWebViewBridge()
     private let containerView = PreviewContainerView()
-
-    private let webView: WebView = {
-        let webView = WebView(frame: .zero, frameName: nil, groupName: nil)!
-        webView.drawsBackground = false
-        webView.translatesAutoresizingMaskIntoConstraints = false
-        return webView
-    }()
 
     private lazy var wkWebView: WKWebView = {
         wkBridge.makeWebView()
@@ -23,7 +15,6 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
 
     override func loadView() {
         view = containerView
-        webView.frameLoadDelegate = legacyBridge
     }
 
     func preparePreviewOfFile(at url: URL) async throws {
@@ -36,23 +27,14 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             throw SVGAQuickLookError.missingJavaScript
         }
 
-        switch format {
-        case .svga:
-            legacyBridge.beginLoading()
-            await MainActor.run {
-                containerView.embed(webView)
-                webView.mainFrame.loadHTMLString(html, baseURL: baseURL)
-            }
-            try await legacyBridge.waitUntilReady()
-        case .pag:
-            // libpag uses modern JavaScript syntax that the legacy WebView cannot execute.
-            // WKWebView keeps PAG on the stable web path without the native OpenGL crash risk.
-            wkBridge.beginLoading()
-            await MainActor.run {
-                containerView.embed(wkWebView)
-                wkWebView.loadHTMLString(html, baseURL: baseURL)
-            }
-            try await wkBridge.waitUntilReady()
+        // Both renderers use the same local WKWebView bridge. This avoids the
+        // deprecated Legacy WebView API while keeping PAG off its crash-prone
+        // native OpenGL path inside the Quick Look view service.
+        wkBridge.beginLoading()
+        await MainActor.run {
+            containerView.embed(wkWebView)
+            wkWebView.loadHTMLString(html, baseURL: baseURL)
         }
+        try await wkBridge.waitUntilReady()
     }
 }

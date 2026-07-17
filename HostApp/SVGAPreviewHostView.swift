@@ -1,21 +1,151 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SVGAPreviewHostView: View {
+    @StateObject private var model: HostPreviewModel
+
+    init(model: HostPreviewModel) {
+        _model = StateObject(wrappedValue: model)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("SVGA Quick Look")
-                .font(FontUtility.titleFont())
-            Text("这个宿主 App 负责安装 SVGA/PAG Quick Look 扩展。请先把 App 放入 /Applications，再打开一次完成注册。")
-                .font(FontUtility.bodyFont())
-                .foregroundStyle(.secondary)
-            Text("如果没有生效，请在“系统设置 > 通用 > 登录项与扩展 > 快速查看”中启用 SVGA Preview，然后重新打开 Finder。")
-                .font(FontUtility.captionFont())
-                .foregroundStyle(.secondary)
-            Text("启用后，在 Finder 里选中 .svga 或 .pag 文件并按空格即可预览。")
-                .font(FontUtility.captionFont())
-                .foregroundStyle(.secondary)
+        HStack(spacing: 0) {
+            inspector
+                .frame(width: 260)
+
+            Divider()
+
+            previewWorkspace
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(28)
-        .frame(width: 460)
+        .frame(minWidth: 760, minHeight: 520)
+        .toolbar {
+            ToolbarItemGroup {
+                Button(action: model.openDocumentPicker) {
+                    Label("打开", systemImage: "folder")
+                }
+                .help("打开动画文件")
+
+                Button(action: model.revealInFinder) {
+                    Label("在 Finder 中显示", systemImage: "arrow.forward.square")
+                }
+                .help("在 Finder 中显示")
+                .disabled(model.document == nil)
+
+                Button(action: model.closeDocument) {
+                    Label("关闭", systemImage: "xmark")
+                }
+                .help("关闭当前文件")
+                .disabled(model.document == nil)
+            }
+        }
+        .onDrop(
+            of: [UTType.fileURL.identifier],
+            isTargeted: $model.isDropTarget,
+            perform: model.acceptDrop
+        )
+        .alert("无法打开文件", isPresented: errorBinding) {
+            Button("好", role: .cancel) {
+                model.errorMessage = nil
+            }
+        } message: {
+            Text(model.errorMessage ?? "未知错误")
+        }
+    }
+
+    private var inspector: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Animation Preview", systemImage: "play.square.stack")
+                    .font(.headline)
+                Text("SVGA + PAG")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(20)
+
+            Divider()
+
+            if let document = model.document {
+                VStack(alignment: .leading, spacing: 18) {
+                    metadataRow("格式", value: document.format.displayName)
+                    metadataRow("大小", value: ByteCountFormatter.string(
+                        fromByteCount: Int64(document.fileSize),
+                        countStyle: .file
+                    ))
+                    if let modificationDate = document.modificationDate {
+                        metadataRow("修改时间", value: modificationDate.formatted(
+                            date: .abbreviated,
+                            time: .shortened
+                        ))
+                    }
+
+                    Divider()
+
+                    Text(document.displayName)
+                        .font(.callout.weight(.medium))
+                        .textSelection(.enabled)
+                        .lineLimit(3)
+                }
+                .padding(20)
+            } else {
+                Text("未打开文件")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .padding(20)
+            }
+
+            Spacer()
+        }
+        .background(.bar)
+    }
+
+    private var previewWorkspace: some View {
+        ZStack {
+            Color(nsColor: .windowBackgroundColor)
+
+            if let document = model.document {
+                QuickLookPreviewView(url: document.url)
+                    .id(document.url)
+            } else {
+                VStack(spacing: 14) {
+                    Image(systemName: "doc.badge.plus")
+                        .font(.system(size: 42, weight: .regular))
+                        .foregroundStyle(.secondary)
+                    Text("打开 SVGA 或 PAG 文件")
+                        .font(.title3.weight(.semibold))
+                    Button("选择文件", action: model.openDocumentPicker)
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+
+            if model.isDropTarget {
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(.tint, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
+                    .padding(12)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+
+    private var errorBinding: Binding<Bool> {
+        Binding(
+            get: { model.errorMessage != nil },
+            set: { isPresented in
+                if !isPresented {
+                    model.errorMessage = nil
+                }
+            }
+        )
+    }
+
+    private func metadataRow(_ label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.callout.monospacedDigit())
+        }
     }
 }

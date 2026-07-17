@@ -41,7 +41,7 @@ Finder / Explorer
        |
        +-- macOS Quick Look
        |      Host App -> App Extension -> PreviewViewController
-       |      -> HTML Builder -> Legacy WebView (SVGA) / WKWebView (PAG)
+       |      -> HTML Builder -> WKWebView (SVGA / PAG)
        |
        +-- Windows Preview Pane
               prevhost.exe -> COM DLL -> PreviewHandler child HWND
@@ -60,12 +60,14 @@ Finder / Explorer
 
 ### 4.1 Targets 与注册
 
-- `svgapreView`：SwiftUI 宿主 App，Bundle ID 为 `com.bandian.svgapreview`。
-- `SVGAPreviewExtension`：Quick Look 扩展，Bundle ID 为 `com.bandian.svgapreview.extension`。
+- `svgapreView`：AppKit 管理窗口、SwiftUI 承载内容的宿主 App，Bundle ID 为 `com.bandian.animationpreview`。
+- `SVGAPreviewExtension`：Quick Look 扩展，Bundle ID 为 `com.bandian.animationpreview.quicklook`。
 - 最低系统：macOS 14.0。
-- `HostApp/Info.plist` 导出 `com.bandian.svga` 和 `com.bandian.pag` UTI。
+- `HostApp/Info.plist` 导入 `com.bandian.svga` 和 `com.bandian.pag` UTI，并以 `Viewer` 角色注册文档类型。
 - `QuickLookExtension/Info.plist` 将两个 UTI 注册到 `com.apple.quicklook.preview`。
 - 宿主 App 和扩展均启用 App Sandbox；扩展只读访问用户所选文件。
+- 目标架构为 Apple Silicon `arm64`，与当前 vendored libpag 二进制一致。
+- 扩展包含 `network.client`，供 WKWebView 的 WebContent/Networking 沙箱子进程通信；宿主 App 不包含网络权限。
 
 `project.yml` 是 XcodeGen 风格的高层项目描述，但已检入的 `svgapreView.xcodeproj` 还包含资源、libpag framework 和 framework 规范化脚本等额外配置。修改工程时应检查二者是否需要同步。
 
@@ -75,12 +77,12 @@ Finder / Explorer
 
 1. `preparePreviewOfFile(at:)` 创建 `PreviewFormat`，只接受 `.svga` 和 `.pag`。
 2. `SVGAQuickLookHTMLBuilder` 读取文件，并生成内联载荷、样式、指标 UI 和格式启动脚本。
-3. SVGA 使用旧版 `WebView` 与 `PreviewLegacyWebViewBridge`。
-4. PAG 使用 `WKWebView` 与 `PreviewWKWebViewBridge`，通过动态 `import()` 加载 libpag ES module。
-5. `PreviewContainerView` 嵌入对应格式的 WebView，并使用扩展资源目录作为 `baseURL` 加载 HTML。
-6. 对应 bridge 等待 JavaScript 发出 ready 消息，默认超时 5 秒；解析或导航失败会向 Quick Look 抛错。
+3. SVGA 和 PAG 均使用 `WKWebView` 与 `PreviewWKWebViewBridge`。
+4. PAG 通过动态 `import()` 加载 libpag ES module。
+5. `PreviewContainerView` 嵌入 WKWebView，并使用扩展资源目录作为 `baseURL` 加载 HTML。
+6. bridge 等待 JavaScript 发出 ready 消息，默认超时 5 秒；解析或导航失败会向 Quick Look 抛错。
 
-两种格式都走 Web 路径。SVGA 保留已验证的 Legacy WebView 兼容性；PAG 必须使用 WKWebView，因为 vendored libpag 包含 `import.meta`，Legacy WebView 无法执行。`NativePAGPreviewView.swift` 仍是未启用的替代实现。
+两种格式都走现代 WebKit 路径。已移除弃用的 Legacy WebView；`NativePAGPreviewView.swift` 仍是未启用的替代实现。
 
 ### 4.3 macOS 渲染资源
 
@@ -88,9 +90,9 @@ Finder / Explorer
 - PAG：`QuickLookExtension/Resources/libpag.min.js` 与 `libpag.wasm`；builder 将两者编码进页面，runtime 以 data URL 动态导入。
 - HTML：运行时由 `SVGAQuickLookHTMLBuilder.swift` 动态生成，不是独立模板文件。
 - 文件载荷：直接内联为 Base64；PAG runtime 与 wasm 也由 builder 读取后编码进启动页面。
-- 状态桥：JavaScript 调用 `ready/state/error/console`，由 `PreviewLegacyWebViewBridge` 注入的 `nativePreview` 对象接收。
+- 状态桥：JavaScript 调用 `ready/state/error/console`，映射到 WKScriptMessage channel。
 
-`PreviewWKWebViewBridge` 使用 `previewReady`、`previewState`、`previewError` 和 `previewConsole` 四个 WKScriptMessage channel。PAG 依赖该 bridge；修改 builder 时必须同时验证 WK bridge 与 Quick Look 沙箱行为。
+`PreviewWKWebViewBridge` 使用 `previewReady`、`previewState`、`previewError` 和 `previewConsole` 四个 WKScriptMessage channel。SVGA 与 PAG 均依赖该 bridge；修改 builder 时必须同时验证 WK bridge 与 Quick Look 沙箱行为。
 
 ### 4.4 原生 PAG 备用路径
 
@@ -230,7 +232,10 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 - Quick Look 缓存：运行 `qlmanage -r` 和 `qlmanage -r cache`。
 - 扩展未注册：确认宿主 App 已至少启动一次，且扩展被嵌入 `Contents/PlugIns`。
 - JS/PAG 资源缺失：检查扩展 bundle 中的 `index.min.js`、`libpag.min.js`、`libpag.wasm`。
-- 超时：bridge 等待 ready 默认 5 秒；查看 subsystem `com.bandian.svgapreview` 的系统日志。
+- 超时：bridge 等待 ready 默认 5 秒；查看 subsystem `com.bandian.animationpreview` 的系统日志。
+- 点击“打开”后全应用无响应：先用 TextEdit 的“文件 > 打开”做对照。若 TextEdit 也在 60 秒后记录 `NSSavePanel.m:448` 和 `Advance to configuration phase semaphore timed out`，问题属于 macOS Open/Save Panel，而不是 `HostPreviewModel`。
+- 上述系统故障的已知证据包括 `com.apple.CloudDocs.iCloudDriveFileProvider` 域不存在、`NSFileProviderErrorDomain -2001/-2014`、`BRCloudDocsErrorDomain 81` 和 `com.apple.bird` 连接失效。安全恢复方式是在系统设置的 Apple Account > iCloud 中关闭并重新开启 iCloud 云盘，让系统重建 File Provider 域；不要直接删除 File Provider 数据库。
+- `NSOpenPanel()` 构造本身会同步等待系统 XPC，因此将 `runModal()` 改成 `beginSheetModal` 无法解决上述系统级故障。应用仍使用异步 Sheet，以避免正常情况下阻塞 SwiftUI 事件循环。
 - 全屏崩溃：确认入口仍使用 Web 路径，不要直接恢复原生 PAG，除非已验证 Quick Look view service 线程模型。
 
 ### Windows
@@ -245,7 +250,8 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 
 - Windows 实现尚未在当前 macOS 工作区进行真实构建和 Explorer 验证。
 - 两个平台会把整个动画文件 Base64 化，峰值内存至少包含原始 bytes、Base64 字符串和解码副本；大文件需要重点测试。
-- macOS 同时保留 Legacy WebView、WKWebView 和 Native PAG 三套路径；前两者分别服务 SVGA/PAG，原生 PAG 当前未启用。
+- macOS 生产路径统一使用 WKWebView；原生 PAG 仍是未启用的备用实现。
+- vendored libpag 的 XCFramework metadata 声明 x86_64，但实际 Mach-O 只有 arm64，因此当前版本不支持 Intel Mac。
 - 内存估算逻辑存在三份实现，容易漂移。
 - `project.yml` 不能完整表达已检入 Xcode 工程的 libpag 与脚本配置，重新生成工程可能丢配置。
 - 根目录与部分规划文档没有随代码演进更新，开发时应优先使用本知识库和实际入口代码。
