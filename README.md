@@ -1,5 +1,10 @@
 # SVGA Preview Plugin
 
+## Project documentation
+
+- [Project knowledge base](Docs/KNOWLEDGE_BASE.md)
+- [Code and task index](Docs/INDEX.md)
+
 ## macOS
 
 This project builds a macOS Quick Look preview plugin for `.svga` files.
