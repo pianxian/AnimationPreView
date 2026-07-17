@@ -10,6 +10,22 @@ DIST_DIR="$ROOT_DIR/Dist"
 PACKAGE_DIR="$DIST_DIR/svgapreView-macOS"
 ZIP_PATH="$DIST_DIR/svgapreView-macOS.zip"
 README_PATH="$PACKAGE_DIR/INSTALL.txt"
+SIGNATURE_VALIDATOR="$ROOT_DIR/Scripts/validate-macos-signature.sh"
+
+if [[ -n "${MACOS_SIGNING_IDENTITY:-}" ]]; then
+  SIGNING_IDENTITY="$MACOS_SIGNING_IDENTITY"
+else
+  # Prefer a distribution identity when present, otherwise use a local
+  # development identity so login/reboot keeps the extension eligible.
+  SIGNING_IDENTITY="$(security find-identity -v -p codesigning \
+    | awk '/"Developer ID Application:|"Apple Development:/{print $2; exit}')"
+fi
+
+if [[ -z "$SIGNING_IDENTITY" ]]; then
+  echo "No Developer ID Application or Apple Development signing identity is available." >&2
+  echo "Set MACOS_SIGNING_IDENTITY to a valid code-signing identity and retry." >&2
+  exit 1
+fi
 
 echo "Building macOS Quick Look preview app..."
 xcodebuild \
@@ -18,7 +34,13 @@ xcodebuild \
   -configuration "$BUILD_CONFIGURATION" \
   -destination "platform=macOS,arch=arm64" \
   -derivedDataPath "$DERIVED_DATA_DIR" \
+  CODE_SIGN_IDENTITY="$SIGNING_IDENTITY" \
+  CODE_SIGN_STYLE=Manual \
+  AD_HOC_CODE_SIGNING_ALLOWED=NO \
   build
+
+"$SIGNATURE_VALIDATOR" "$PRODUCT_PATH"
+"$SIGNATURE_VALIDATOR" "$PRODUCT_PATH/Contents/PlugIns/SVGAPreviewExtension.appex"
 
 rm -rf "$PACKAGE_DIR" "$ZIP_PATH"
 mkdir -p "$PACKAGE_DIR"
@@ -28,11 +50,12 @@ cat > "$README_PATH" <<'EOF'
 svgapreView macOS Installation
 
 1. Drag `svgapreView.app` into `/Applications`.
-2. Open the app once.
-3. If macOS blocks it, open System Settings > Privacy & Security and allow the app.
-4. Open System Settings > General > Login Items & Extensions > Quick Look.
-5. Enable `SVGA Preview` if it is disabled.
-6. In Finder, select any `.svga` or `.pag` file and press the Space key to preview it.
+2. Remove any older copy from `~/Applications`; keep only the `/Applications` copy.
+3. Open the app once.
+4. If macOS blocks it, open System Settings > Privacy & Security and allow the app.
+5. Open System Settings > General > Login Items & Extensions > Quick Look.
+6. Enable `SVGA Preview` if it is disabled.
+7. In Finder, select any `.svga` or `.pag` file and press the Space key to preview it.
 
 If Quick Look does not refresh immediately, run:
 qlmanage -r

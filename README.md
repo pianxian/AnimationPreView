@@ -17,6 +17,16 @@ Run:
 ./Scripts/package-macos-plugin.sh
 ```
 
+The packaging script requires a valid `Developer ID Application` or `Apple
+Development` code-signing identity. To select one explicitly:
+
+```bash
+MACOS_SIGNING_IDENTITY="certificate name or SHA-1" ./Scripts/package-macos-plugin.sh
+```
+
+The script rejects ad-hoc signatures because macOS may stop loading an ad-hoc
+Quick Look extension after login or reboot.
+
 After the build finishes, the distributable package is generated at:
 
 ```bash
@@ -27,10 +37,11 @@ After the build finishes, the distributable package is generated at:
 
 1. Unzip `svgapreView-macOS.zip`
 2. Move `svgapreView.app` to `/Applications`
-3. Open the app once to let macOS register the Quick Look extension
-4. Open System Settings > General > Login Items & Extensions > Quick Look
-5. Enable `SVGA Preview` if it is disabled
-6. In Finder, select a `.svga` or `.pag` file and press the Space key
+3. Remove any older copy from `~/Applications`; only one installed copy should remain
+4. Open the app once to let macOS register the Quick Look extension
+5. Open System Settings > General > Login Items & Extensions > Quick Look
+6. Enable `SVGA Preview` if it is disabled
+7. In Finder, select a `.svga` or `.pag` file and press the Space key
 
 If Finder still shows an old preview, run:
 
