@@ -7,7 +7,7 @@
 
 ## macOS
 
-This project builds a macOS Quick Look preview plugin for `.svga` files.
+This project builds a macOS Quick Look preview plugin for `.svga` and `.pag` files.
 
 ### Build a distributable package
 
@@ -26,9 +26,11 @@ After the build finishes, the distributable package is generated at:
 ### Install on another Mac
 
 1. Unzip `svgapreView-macOS.zip`
-2. Move `svgapreView.app` to `/Applications` or `~/Applications`
+2. Move `svgapreView.app` to `/Applications`
 3. Open the app once to let macOS register the Quick Look extension
-4. In Finder, select a `.svga` file and press the Space key
+4. Open System Settings > General > Login Items & Extensions > Quick Look
+5. Enable `SVGA Preview` if it is disabled
+6. In Finder, select a `.svga` or `.pag` file and press the Space key
 
 If Finder still shows an old preview, run:
 

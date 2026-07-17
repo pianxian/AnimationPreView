@@ -314,13 +314,14 @@ struct SVGAQuickLookHTMLBuilder {
                 throw SVGAQuickLookError.missingJavaScript
             }
 
-            let runtimeSource = try String(contentsOf: runtimeURL, encoding: .utf8)
+            let runtimeBase64 = try Data(contentsOf: runtimeURL).base64EncodedString()
             let wasmBase64 = try Data(contentsOf: wasmURL).base64EncodedString()
 
+            // libpag contains import.meta, so bootstrap must load this data URL as an ES module.
             return """
             <script>
+            window.__bandianPagRuntimeURL = 'data:text/javascript;base64,\(runtimeBase64)';
             window.__bandianPagWasmBase64 = '\(wasmBase64)';
-            \(runtimeSource)
             </script>
             """
         }
@@ -421,7 +422,8 @@ struct SVGAQuickLookHTMLBuilder {
         """
         async function startPreview() {
           sendState('state', 'startPreview');
-          const pagModule = window.libpag || window.PAG;
+          await import(window.__bandianPagRuntimeURL);
+          const pagModule = globalThis.libpag || globalThis.PAG;
           if (!pagModule || typeof pagModule.PAGInit !== 'function') {
             throw new Error('PAG Web 运行时未正确加载');
           }

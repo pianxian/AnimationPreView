@@ -2,9 +2,9 @@
 
 <!-- 维护注释：架构或打包流程变化时，请同步更新本文与 Docs/INDEX.md。第三方压缩资源不纳入人工索引。 -->
 
-最后扫描：2026-07-16
+最后扫描：2026-07-17
 
-扫描基线：`main` 分支，提交 `cebdba5` 及当前工作树
+扫描基线：`main` 分支，提交 `9b65d49` 及当前工作树
 
 适用范围：macOS Quick Look、Windows Explorer Preview Handler、共享运行时与发布脚本
 
@@ -41,7 +41,7 @@ Finder / Explorer
        |
        +-- macOS Quick Look
        |      Host App -> App Extension -> PreviewViewController
-       |      -> HTML Builder -> Legacy WebView -> SVGA/PAG Web runtime
+       |      -> HTML Builder -> Legacy WebView (SVGA) / WKWebView (PAG)
        |
        +-- Windows Preview Pane
               prevhost.exe -> COM DLL -> PreviewHandler child HWND
@@ -75,22 +75,22 @@ Finder / Explorer
 
 1. `preparePreviewOfFile(at:)` 创建 `PreviewFormat`，只接受 `.svga` 和 `.pag`。
 2. `SVGAQuickLookHTMLBuilder` 读取文件，并生成内联载荷、样式、指标 UI 和格式启动脚本。
-3. `PreviewContainerView` 嵌入旧版 `WebView`。
-4. `PreviewLegacyWebViewBridge.beginLoading()` 重置加载状态。
-5. WebView 使用扩展资源目录作为 `baseURL` 加载 HTML。
-6. bridge 等待 JavaScript 发出 ready 消息，默认超时 5 秒；解析或导航失败会向 Quick Look 抛错。
+3. SVGA 使用旧版 `WebView` 与 `PreviewLegacyWebViewBridge`。
+4. PAG 使用 `WKWebView` 与 `PreviewWKWebViewBridge`，通过动态 `import()` 加载 libpag ES module。
+5. `PreviewContainerView` 嵌入对应格式的 WebView，并使用扩展资源目录作为 `baseURL` 加载 HTML。
+6. 对应 bridge 等待 JavaScript 发出 ready 消息，默认超时 5 秒；解析或导航失败会向 Quick Look 抛错。
 
-这里特意使用旧版 `WebView`，并且 SVGA/PAG 都走 Web 路径。`PreviewWKWebViewBridge.swift` 与 `NativePAGPreviewView.swift` 保留了替代实现，但当前入口没有使用它们。
+两种格式都走 Web 路径。SVGA 保留已验证的 Legacy WebView 兼容性；PAG 必须使用 WKWebView，因为 vendored libpag 包含 `import.meta`，Legacy WebView 无法执行。`NativePAGPreviewView.swift` 仍是未启用的替代实现。
 
 ### 4.3 macOS 渲染资源
 
 - SVGA：`QuickLookExtension/Resources/index.min.js`。
-- PAG：`QuickLookExtension/Resources/libpag.min.js` 与 `libpag.wasm`。
+- PAG：`QuickLookExtension/Resources/libpag.min.js` 与 `libpag.wasm`；builder 将两者编码进页面，runtime 以 data URL 动态导入。
 - HTML：运行时由 `SVGAQuickLookHTMLBuilder.swift` 动态生成，不是独立模板文件。
-- 文件载荷：直接内联为 Base64；PAG wasm 也由 builder 读取后内联到启动脚本。
+- 文件载荷：直接内联为 Base64；PAG runtime 与 wasm 也由 builder 读取后编码进启动页面。
 - 状态桥：JavaScript 调用 `ready/state/error/console`，由 `PreviewLegacyWebViewBridge` 注入的 `nativePreview` 对象接收。
 
-`PreviewWKWebViewBridge` 使用 `previewReady`、`previewState`、`previewError` 和 `previewConsole` 四个 WKScriptMessage channel。若未来切回 WKWebView，必须同时验证 builder 的 bridge 分支与 Quick Look 沙箱行为。
+`PreviewWKWebViewBridge` 使用 `previewReady`、`previewState`、`previewError` 和 `previewConsole` 四个 WKScriptMessage channel。PAG 依赖该 bridge；修改 builder 时必须同时验证 WK bridge 与 Quick Look 沙箱行为。
 
 ### 4.4 原生 PAG 备用路径
 
@@ -245,7 +245,7 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 
 - Windows 实现尚未在当前 macOS 工作区进行真实构建和 Explorer 验证。
 - 两个平台会把整个动画文件 Base64 化，峰值内存至少包含原始 bytes、Base64 字符串和解码副本；大文件需要重点测试。
-- macOS 同时保留 Legacy WebView、WKWebView 和 Native PAG 三套路径，当前只有 Legacy WebView 是生产入口。
+- macOS 同时保留 Legacy WebView、WKWebView 和 Native PAG 三套路径；前两者分别服务 SVGA/PAG，原生 PAG 当前未启用。
 - 内存估算逻辑存在三份实现，容易漂移。
 - `project.yml` 不能完整表达已检入 Xcode 工程的 libpag 与脚本配置，重新生成工程可能丢配置。
 - 根目录与部分规划文档没有随代码演进更新，开发时应优先使用本知识库和实际入口代码。

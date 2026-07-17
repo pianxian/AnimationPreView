@@ -38,8 +38,9 @@
         </dict>
         <key>NSExtensionPointIdentifier</key>
         <string>com.apple.quicklook.preview</string>
+        <!-- @objc(PreviewViewController) exports an unqualified Objective-C runtime name. -->
         <key>NSExtensionPrincipalClass</key>
-        <string>$(PRODUCT_MODULE_NAME).PreviewViewController</string>
+        <string>PreviewViewController</string>
     </dict>
 </dict>
 </plist>

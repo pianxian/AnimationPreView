@@ -52,7 +52,7 @@
 - `PreviewFormat.swift`：扩展名到 `.svga` / `.pag` 的格式映射。
 - `SVGAQuickLookHTMLBuilder.swift`：页面、样式、载荷、bridge 与两种格式启动代码。
 - `PreviewLegacyWebViewBridge.swift`：当前使用的 WebKit Legacy bridge 与 ready/error timeout。
-- `PreviewWKWebViewBridge.swift`：未启用的 WKWebView bridge。
+- `PreviewWKWebViewBridge.swift`：PAG 使用的 WKWebView bridge。
 - `NativePAGPreviewView.swift`：未启用的原生 libpag 预览路径。
 - `PreviewMemoryEstimator.swift`：Swift 端经验内存估算。
 - `PreviewContainerView.swift`：替换并约束当前预览子视图。

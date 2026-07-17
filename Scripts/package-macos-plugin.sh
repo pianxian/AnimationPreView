@@ -27,10 +27,12 @@ cp -R "$PRODUCT_PATH" "$PACKAGE_DIR/$APP_NAME"
 cat > "$README_PATH" <<'EOF'
 svgapreView macOS Installation
 
-1. Drag `svgapreView.app` into `/Applications` or `~/Applications`.
+1. Drag `svgapreView.app` into `/Applications`.
 2. Open the app once.
 3. If macOS blocks it, open System Settings > Privacy & Security and allow the app.
-4. In Finder, select any `.svga` or `.pag` file and press the Space key to preview it.
+4. Open System Settings > General > Login Items & Extensions > Quick Look.
+5. Enable `SVGA Preview` if it is disabled.
+6. In Finder, select any `.svga` or `.pag` file and press the Space key to preview it.
 
 If Quick Look does not refresh immediately, run:
 qlmanage -r
