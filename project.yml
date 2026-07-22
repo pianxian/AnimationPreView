@@ -1,6 +1,6 @@
 name: svgapreView
 options:
-  bundleIdPrefix: com.bandian
+  bundleIdPrefix: com.svgapag
   deploymentTarget:
     macOS: "14.0"
 settings:
@@ -9,8 +9,9 @@ settings:
     # Use the checked-in plists so Quick Look metadata and versions stay stable.
     GENERATE_INFOPLIST_FILE: NO
     MARKETING_VERSION: 1.0
-    CURRENT_PROJECT_VERSION: 1
+    CURRENT_PROJECT_VERSION: 2
     DEVELOPMENT_TEAM: ""
+    ARCHS: arm64
     SUPPORTS_MACCATALYST: NO
 targets:
   svgapreView:
@@ -20,13 +21,29 @@ targets:
       - path: HostApp
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.bandian.svgapreview
+        PRODUCT_BUNDLE_IDENTIFIER: com.svgapag.preView
         INFOPLIST_FILE: HostApp/Info.plist
         # The Quick Look host app must also be sandboxed or PlugInKit rejects the embedded appex.
         ENABLE_APP_SANDBOX: YES
     dependencies:
       - target: SVGAPreviewExtension
         embed: true
+    postBuildScripts:
+      - name: Normalize Embedded Frameworks
+        script: '"${SRCROOT}/Scripts/normalize-embedded-frameworks.sh"'
+      - name: Prepare libpag dSYM
+        script: |
+          if [ "${ACTION:-}" != "install" ] || [ "${DEBUG_INFORMATION_FORMAT:-}" != "dwarf-with-dsym" ]; then
+            exit 0
+          fi
+
+          LIBPAG_BINARY="${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/PlugIns/SVGAPreviewExtension.appex/Contents/Frameworks/libpag.framework/Versions/A/libpag"
+          "${SRCROOT}/Scripts/ensure-libpag-dsym.sh" "${LIBPAG_BINARY}" "${DWARF_DSYM_FOLDER_PATH}"
+        inputFiles:
+          - "$(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/Contents/PlugIns/SVGAPreviewExtension.appex/Contents/Frameworks/libpag.framework/Versions/A/libpag"
+          - "$(SRCROOT)/Scripts/ensure-libpag-dsym.sh"
+        outputFiles:
+          - "$(DWARF_DSYM_FOLDER_PATH)/libpag.framework.dSYM"
     scheme:
       testTargets: []
   SVGAPreviewExtension:
@@ -36,11 +53,13 @@ targets:
       - path: QuickLookExtension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.bandian.svgapreview.extension
+        PRODUCT_BUNDLE_IDENTIFIER: com.svgapag.preView.exten
         INFOPLIST_FILE: QuickLookExtension/Info.plist
         ENABLE_APP_SANDBOX: YES
         ENABLE_USER_SELECTED_FILES: readonly
     dependencies:
+      - framework: Vendor/libpag.xcframework
+        embed: true
       - framework: Quartz.framework
       - framework: WebKit.framework
     scheme:

@@ -22,6 +22,9 @@ xcodebuild \
 
 APP_PATH="$ARCHIVE_PATH/Products/Applications/svgapreView.app"
 EXTENSION_PATH="$APP_PATH/Contents/PlugIns/SVGAPreviewExtension.appex"
+LIBPAG_BINARY="$EXTENSION_PATH/Contents/Frameworks/libpag.framework/Versions/A/libpag"
+
+"$ROOT_DIR/Scripts/ensure-libpag-dsym.sh" "$LIBPAG_BINARY" "$ARCHIVE_PATH/dSYMs"
 
 # App Store distribution signatures must keep the sandbox and remove the
 # development-only debugger entitlement from every executable bundle.
@@ -39,6 +42,8 @@ for bundle in "$APP_PATH" "$EXTENSION_PATH"; do
     exit 1
   fi
 done
+
+"$ROOT_DIR/Scripts/tests/test-archive-dsyms.sh" "$ARCHIVE_PATH"
 
 echo "Validated App Store archive: $ARCHIVE_PATH"
 echo "Upload with Xcode Organizer or xcodebuild -exportArchive using Config/ExportOptions-AppStore.plist."

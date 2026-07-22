@@ -1,38 +1,52 @@
 # svgapreView 项目知识库
 
-<!-- 维护注释：架构或打包流程变化时，请同步更新本文与 Docs/INDEX.md。第三方压缩资源不纳入人工索引。 -->
+<!-- 维护注释：架构、bundle id、注册脚本、打包流程或渲染运行时变化时，请同步更新本文与 Docs/INDEX.md。Vendor、Dist、build、压缩运行时和二进制产物不展开人工索引。 -->
 
-最后扫描：2026-07-17
+最后扫描：2026-07-20
 
-扫描基线：`main` 分支，提交 `9b65d49` 及当前工作树
+扫描基线：`main` 分支，`HEAD=4b91f77`，并包含当前未提交工作树。
 
-适用范围：macOS Quick Look、Windows Explorer Preview Handler、共享运行时与发布脚本
+扫描口径：
+
+- 覆盖自有源码、配置、脚本和操作文档。
+- 排除 `.git/`、`build/`、`Dist/` 发布产物、`Vendor/` 第三方 SDK、图片、`.wasm`、压缩 `.min.js`。
+- 本次可索引文件约 85 个：Swift 18、C++ 14、Markdown 14、shell 9、JavaScript 4、PowerShell 2、HTML 2，以及 plist、entitlements、Xcode 工程等配置。
+- `svgapreView/`、`PAGMacPreview/`、`WindowsPreviewHandler/samples/` 当前是空目录或保留骨架，未接入当前构建。
+
+当前工作树提示：
+
+- 已有未提交修改：`HostApp/Info.plist`、`QuickLookExtension/Info.plist`、`svgapreView.xcodeproj/project.pbxproj`。
+- `svgapreView.xcworkspace/contents.xcworkspacedata` 处于删除状态。
+- `Dist/` 下有大量未跟踪发布产物，不作为源码事实来源。
 
 ## 1. 项目定位
 
-svgapreView 为 `.svga` 和 `.pag` 动画文件提供系统级预览：
+svgapreView 为 `.svga` 和 `.pag` 动画文件提供系统级预览。
 
 - macOS：宿主 App 嵌入 Quick Look App Extension，Finder 选中文件后按空格预览。
-- Windows：原生 C++ COM Preview Handler 运行于 `prevhost.exe`，用 WebView2 渲染动画。
-- 两个平台都将文件载荷交给浏览器侧运行时，显示尺寸、帧率、帧数和预估内存。
+- Windows：原生 C++ COM Preview Handler 运行于 Explorer 的 Preview Pane，通过 WebView2 渲染动画。
+- 两个平台都将文件载荷交给浏览器侧运行时，显示尺寸、帧率、帧数和经验内存估算。
 
-当前实现不是单一跨平台二进制。macOS 与 Windows 共用产品目标和部分渲染思路，但构建、注册、打包和宿主生命周期完全独立。
+当前实现不是单一跨平台二进制。macOS 与 Windows 共用产品目标和部分渲染思路，但构建、注册、打包、沙箱和宿主生命周期完全独立。
 
 ## 2. 事实来源优先级
 
 遇到文档与代码不一致时，按以下顺序判断：
 
 1. 平台入口和实现代码。
-2. 构建配置：`svgapreView.xcodeproj/project.pbxproj`、`project.yml`、`WindowsPreviewHandler/CMakeLists.txt`。
-3. 安装和打包脚本。
+2. 已检入构建配置：`svgapreView.xcodeproj/project.pbxproj`、`WindowsPreviewHandler/CMakeLists.txt`。
+3. 安装、签名、注册和发布脚本。
 4. 本知识库及 `Docs/INDEX.md`。
-5. 其他规划文档。
+5. `project.yml` 和其他规划文档。
 
-已知过期内容：
+已知漂移或过期内容：
 
+- `project.yml` 已同步当前 target bundle id，但仍不能完整表达 libpag framework、资源、签名脚本等已检入 Xcode 工程配置。
+- 当前 `svgapreView.xcodeproj` 的 target bundle id 是 `com.svgapag.preView` 与 `com.svgapag.preView.exten`；源码日志 subsystem 仍使用 `com.bandian.animationpreview` 约定。
 - `Docs/ROADMAP.md` 仍将 Windows 和 macOS PAG 列为后续目标，实际代码均已接入。
 - `WindowsPlan/README.txt` 声称仓库只有 macOS 实现，实际已有 Windows COM/WebView2 实现。
-- `Docs/PAG-INTEGRATION.md` 建议生产环境优先使用原生 PAG；当前 macOS Quick Look 实际统一走 Web 渲染，以规避全屏 Quick Look 服务中的 OpenGL/线程崩溃。
+- `Docs/PAG-INTEGRATION.md` 建议生产环境优先使用原生 PAG；当前 macOS Quick Look 生产入口统一走 Web 渲染，以规避全屏 Quick Look 服务中的原生 OpenGL/线程风险。
+- `WindowsPreviewHandler/README.md` 中有少量旧机器绝对路径示例，不影响当前仓库路径判断。
 
 ## 3. 总体架构
 
@@ -40,65 +54,86 @@ svgapreView 为 `.svga` 和 `.pag` 动画文件提供系统级预览：
 Finder / Explorer
        |
        +-- macOS Quick Look
-       |      Host App -> App Extension -> PreviewViewController
-       |      -> HTML Builder -> WKWebView (SVGA / PAG)
+       |      Host App -> QLPreviewView / App Extension
+       |      -> PreviewViewController -> WKWebView
+       |      -> SVGAQuickLookHTMLBuilder -> SVGA / PAG Web runtime
        |
        +-- Windows Preview Pane
               prevhost.exe -> COM DLL -> PreviewHandler child HWND
               -> WebViewPreviewHost -> WebView2 -> SVGA/PAG Web runtime
 ```
 
-两条路径的共同数据流：
+共同数据流：
 
-1. 根据文件扩展名选择 SVGA 或 PAG。
+1. 根据扩展名选择 SVGA 或 PAG。
 2. 读取整个文件为二进制数据。
 3. 将文件内容编码为 Base64，并传入 Web 渲染层。
 4. Web 运行时解析并循环播放动画。
-5. 渲染层回传加载状态、错误与播放状态。
+5. 渲染层回传加载状态、错误和播放状态。
 
 ## 4. macOS 实现
 
 ### 4.1 Targets 与注册
 
-- `svgapreView`：AppKit 管理窗口、SwiftUI 承载内容的宿主 App，Bundle ID 为 `com.bandian.animationpreview`。
-- `SVGAPreviewExtension`：Quick Look 扩展，Bundle ID 为 `com.bandian.animationpreview.quicklook`。
+- `svgapreView`：AppKit 生命周期、SwiftUI 主界面、系统 Quick Look 预览承载。
+- `SVGAPreviewExtension`：Quick Look preview extension。
 - 最低系统：macOS 14.0。
-- `HostApp/Info.plist` 导入 `com.bandian.svga` 和 `com.bandian.pag` UTI，并以 `Viewer` 角色注册文档类型。
-- `QuickLookExtension/Info.plist` 将两个 UTI 注册到 `com.apple.quicklook.preview`。
-- 宿主 App 和扩展均启用 App Sandbox；扩展只读访问用户所选文件。
-- 目标架构为 Apple Silicon `arm64`，与当前 vendored libpag 二进制一致。
-- 扩展包含 `network.client`，供 WKWebView 的 WebContent/Networking 沙箱子进程通信；宿主 App 不包含网络权限。
+- 当前 Xcode 工程 target bundle id：宿主 `com.svgapag.preView`，扩展 `com.svgapag.preView.exten`。
+- `HostApp/Info.plist` 使用 `$(PRODUCT_BUNDLE_IDENTIFIER)`，导入 `com.bandian.svga` 和 `com.bandian.pag` UTI，并以 `Viewer` 角色注册两种文档类型。
+- `QuickLookExtension/Info.plist` 使用 `$(PRODUCT_BUNDLE_IDENTIFIER)`，将两个 UTI 注册到 `com.apple.quicklook.preview`。
+- 宿主 App 和扩展均启用 App Sandbox 与用户选择文件只读权限。
+- Quick Look 扩展额外启用 `network.client`，供 WKWebView 的 WebContent/Networking 沙箱子进程通信；宿主 App 不包含网络权限。
+- `svgapreView.xcodeproj` 链接并嵌入 `Vendor/libpag.xcframework`，并运行 `Scripts/normalize-embedded-frameworks.sh` 恢复 framework symlink 后重签。
+- `Vendor/libpag.xcframework` metadata 宣称 `arm64` + `x86_64`，实际 Mach-O 只有 `arm64`；工程 target 级别固定 `ARCHS=arm64`。
+- `Scripts/ensure-libpag-dsym.sh` 会为嵌入的 `libpag.framework` 准备 UUID 匹配的 dSYM，供 App Store archive/upload symbols 使用。
 
-`project.yml` 是 XcodeGen 风格的高层项目描述，但已检入的 `svgapreView.xcodeproj` 还包含资源、libpag framework 和 framework 规范化脚本等额外配置。修改工程时应检查二者是否需要同步。
+### 4.2 宿主 App 生命周期
 
-### 4.2 预览生命周期
+入口为 `HostApp/SVGAPreviewHostApp.swift`：
 
-入口为 `QuickLookExtension/PreviewViewController.swift`：
+1. `HostApplicationDelegate.main()` 手动安装 `NSApplication.delegate` 并调用 `NSApplicationMain`。
+2. `HostWindowController` 显式拥有主窗口，避免系统恢复异常窗口状态时影响启动。
+3. `applicationDidFinishLaunching`、Dock reopen 和 Finder open-file 事件都会调用 `showMainWindow()`。
+4. `SVGAPreviewHostView` 负责侧边栏元数据、工具栏、拖放和空状态。
+5. `QuickLookPreviewView` 在宿主 App 内使用 `QLPreviewView` 预览当前文件。
 
-1. `preparePreviewOfFile(at:)` 创建 `PreviewFormat`，只接受 `.svga` 和 `.pag`。
-2. `SVGAQuickLookHTMLBuilder` 读取文件，并生成内联载荷、样式、指标 UI 和格式启动脚本。
-3. SVGA 和 PAG 均使用 `WKWebView` 与 `PreviewWKWebViewBridge`。
-4. PAG 通过动态 `import()` 加载 libpag ES module。
-5. `PreviewContainerView` 嵌入 WKWebView，并使用扩展资源目录作为 `baseURL` 加载 HTML。
-6. bridge 等待 JavaScript 发出 ready 消息，默认超时 5 秒；解析或导航失败会向 Quick Look 抛错。
+文件选择和状态在 `HostApp/HostPreviewModel.swift`：
 
-两种格式都走现代 WebKit 路径。已移除弃用的 Legacy WebView；`NativePAGPreviewView.swift` 仍是未启用的替代实现。
+- `openDocumentPicker()` 使用 `beginSheetModal` / `begin`，不阻塞 SwiftUI 主事件循环。
+- 允许 `com.bandian.svga` 与 `com.bandian.pag`。
+- `select(url:)` 创建 `PreviewDocument`，管理 security-scoped resource。
+- `acceptDrop(providers:)` 支持从 Finder 拖入文件 URL。
 
-### 4.3 macOS 渲染资源
+`HostApp/PreviewDocument.swift` 只做文件 URL、扩展名、常规文件、文件大小和修改时间校验；不解析动画内容。
 
-- SVGA：`QuickLookExtension/Resources/index.min.js`。
-- PAG：`QuickLookExtension/Resources/libpag.min.js` 与 `libpag.wasm`；builder 将两者编码进页面，runtime 以 data URL 动态导入。
-- HTML：运行时由 `SVGAQuickLookHTMLBuilder.swift` 动态生成，不是独立模板文件。
-- 文件载荷：直接内联为 Base64；PAG runtime 与 wasm 也由 builder 读取后编码进启动页面。
-- 状态桥：JavaScript 调用 `ready/state/error/console`，映射到 WKScriptMessage channel。
+### 4.3 Quick Look 预览生命周期
 
-`PreviewWKWebViewBridge` 使用 `previewReady`、`previewState`、`previewError` 和 `previewConsole` 四个 WKScriptMessage channel。SVGA 与 PAG 均依赖该 bridge；修改 builder 时必须同时验证 WK bridge 与 Quick Look 沙箱行为。
+生产入口为 `QuickLookExtension/PreviewViewController.swift`：
 
-### 4.4 原生 PAG 备用路径
+1. `preparePreviewOfFile(at:)` 通过 `PreviewFormat` 只接受 `.svga` 和 `.pag`。
+2. `SVGAQuickLookHTMLBuilder` 读取预览文件，生成完整内联 HTML、样式、指标 UI、Base64 载荷和格式启动脚本。
+3. SVGA 和 PAG 均走同一个 `WKWebView` 与 `PreviewWKWebViewBridge`。
+4. `PreviewContainerView` 将 WKWebView edge-to-edge 嵌入 Quick Look 容器。
+5. WK bridge 等待 JavaScript 发出 ready 消息，默认超时 5 秒；脚本错误和导航错误会抛给 Quick Look。
 
-`NativePAGPreviewView` 在可导入 `libpag` 时可加载 `PAGFile`、创建 `PAGView`、计算指标并循环播放。当前未由 `PreviewViewController` 调用，原因记录在入口代码注释中：Quick Look 全屏 view service 可能因 OpenGL surface 的线程更新而崩溃。
+### 4.4 macOS Web runtime
 
-`Vendor/libpag.xcframework` 仍被 Xcode 工程链接和嵌入。`Scripts/normalize-embedded-frameworks.sh` 在签名前恢复 framework symlink 结构，然后重签 framework 与扩展。
+- SVGA：`QuickLookExtension/Resources/index.min.js` 以普通 script 加载。
+- PAG：builder 读取 `libpag.min.js` 与 `libpag.wasm`，编码为 data URL / Base64，再通过 ES module 动态导入。
+- HTML 不是模板文件，而是由 `SVGAQuickLookHTMLBuilder.swift` 动态生成。
+- 文件载荷直接内联为 Base64；PAG runtime 和 wasm 也由 builder 编码进启动页面。
+- JavaScript 通过 `previewReady`、`previewState`、`previewError`、`previewConsole` 四个 WKScriptMessage channel 回传状态。
+
+这条 Web 路径是当前 Quick Look 生产路径。修改 builder 时必须同时验证 WK bridge、Quick Look 沙箱、PAG wasm 定位和大文件内存峰值。
+
+### 4.5 原生 PAG 备用路径
+
+`QuickLookExtension/NativePAGPreviewView.swift` 在 `canImport(libpag)` 时可加载 `PAGFile`、创建 `PAGView`、计算指标并循环播放。当前没有被 `PreviewViewController` 调用。
+
+保留原因：
+
+- 未来可作为原生 PAG 回退或性能实验入口。
+- 当前生产入口避免在 Quick Look view service 中直接使用 crash-prone 的原生 OpenGL 路径。
 
 ## 5. Windows 实现
 
@@ -110,7 +145,7 @@ Finder / Explorer
 - 输出：`BandianPreviewHandler.dll`、`WebView2Loader.dll` 和 `web/`。
 - 运行依赖：Microsoft Edge WebView2 Evergreen Runtime。
 
-`Vendor/WebView2Sdk` 提供固定版本的头文件、import library 与 loader DLL。也可通过 `BANDIAN_WEBVIEW2_SDK_ROOT` 指向外部 SDK。
+`Vendor/WebView2Sdk` 提供固定版本的头文件、import library 与 loader DLL。安装脚本也可通过本地 `.local/WebView2Sdk` 或 `BANDIAN_WEBVIEW2_SDK_ROOT` 准备 SDK。
 
 ### 5.2 COM 与窗口生命周期
 
@@ -124,7 +159,7 @@ Explorer 调用顺序的核心路径：
 1. `Initialize` 保存文件路径。
 2. `SetWindow` 保存父窗口与预览矩形。
 3. `DoPreview` 调用 `EnsurePreviewWindow`。
-4. handler 创建子 HWND，并按扩展名检测格式。
+4. handler 创建子 HWND，并用扩展名检测格式。
 5. `WebViewPreviewHost` 初始化 WebView2；加载期间 GDI 绘制文本状态作为后备界面。
 6. `SetRect` 和 `WM_SIZE` 同步调整 WebView2 controller bounds。
 7. `Unload` 释放 WebView2 并销毁子窗口。
@@ -133,57 +168,71 @@ Explorer 调用顺序的核心路径：
 
 `PreviewAssetResolver`：
 
-- 从 DLL 目录查找 `web/svga-preview.html` 或 `web/pag-preview.html`。
-- 验证对应 HTML 与 web 根目录存在。
-- 将用户数据目录设为 `%LOCALAPPDATA%/BandianPreviewHandler/WebView2`。
+- 从 DLL 所在目录查找 `web/svga-preview.html` 或 `web/pag-preview.html`。
+- 验证 `shared-bridge.js`、`shared-metrics.css`、对应 runtime 和 PAG wasm 存在。
+- 将 WebView2 user-data 目录设为 `%LOCALAPPDATA%/BandianPreviewHandler/WebView2`。
+- 将 `web/` 映射为 `https://bandian-preview.local/`。
 
 `WebViewPreviewHost`：
 
 1. 读取整个预览文件。
-2. 构造包含格式、文件名和 Base64 载荷的 JSON。
+2. 构造包含格式、文件名、完整路径和 Base64 载荷的 JSON。
 3. 创建 WebView2 environment/controller。
-4. 将本地 `web/` 映射为虚拟 HTTPS host。
-5. 订阅导航、WebMessage 与进程失败事件。
-6. 页面 bridge ready 后，通过 `PostWebMessageAsJson` 发送载荷。
-7. 将 `state:` 和 `error:` 消息交回 `PreviewHandler` 显示并写日志。
+4. 订阅导航、WebMessage 与进程失败事件。
+5. 页面发送 `state:bridge-ready` 后，通过 `PostWebMessageAsJson` 投递载荷。
+6. 将 `state:` 和 `error:` 消息交回 `PreviewHandler` 显示并写日志。
 
-Windows Web 层按职责拆分：
+Windows Web 层：
 
-- `shared-bridge.js`：接收原生消息、Base64 解码、指标/错误 UI、10 秒载荷超时。
+- `shared-bridge.js`：接收 native 消息、Base64 解码、指标/错误 UI、10 秒载荷超时。
 - `svga-renderer.js`：SVGA Parser/Player、Blob URL、播放进度。
-- `pag-renderer.js`：动态导入 libpag、加载 wasm、创建 PAGView。
-- `memory-estimator.js`：与 Swift 端同类的经验内存估算公式。
+- `pag-renderer.js`：动态导入 libpag、fetch wasm、创建 PAGView。
+- `memory-estimator.js`：与 Swift / macOS builder 同类的经验内存估算。
 - `shared-metrics.css`：两个格式共享的预览界面样式。
 
 ### 5.4 注册模型
 
-当前 CLSID：`{D5875B64-6C54-4841-A5F8-CF5A68320019}`。注册脚本以管理员权限写入：
+当前 CLSID：`{D5875B64-6C54-4841-A5F8-CF5A68320019}`。
+
+注册脚本写入：
 
 - `.svga` / `.pag` 的 Preview Handler ShellEx binding。
 - `Bandian.PreviewHandler` ProgID。
 - CLSID、`InprocServer32`、`ThreadingModel=Apartment`。
 - 系统 `Prevhost.exe` AppID：`{6D2B5079-2F0B-48DD-AB7F-97CEC514D30B}`。
 - PreviewHandlers 全局目录项。
+- `DisableLowILProcessIsolation=1`。
 
-安装不会替换扩展名的默认文件关联。卸载模式会移除上述 handler 专属键，并清理历史自定义 AppID。
+安装不会替换扩展名默认文件关联。卸载模式会移除 handler 专属键，并清理历史自定义 AppID。
+
+### 5.5 Windows 安装与发布
+
+`WindowsPreviewHandler/installer/register-preview-handler.ps1` 支持：
+
+- 管理员检查。
+- `-InstallDependencies` 安装 Visual Studio Build Tools 与 WebView2 Runtime。
+- `-BuildFromSource` 配置并构建 CMake x64 Release。
+- 缺少 vendored SDK 时下载 WebView2 NuGet SDK 到 `.local/WebView2Sdk`。
+- `-WhatIf` dry-run。
+- `-Unregister` 卸载注册表项。
+
+`WindowsPreviewHandler/installer/prepare-release.ps1` 将 DLL、WebView2Loader、`web/`、源码、脚本和文档组装到 `WindowsPreviewHandler/dist/package/`。在 macOS 工作区中通常无法产出 Windows DLL，只能 staging 源码和 web assets。
 
 ## 6. 内存指标
 
 指标是经验估算，不是进程 RSS 或 GPU 实测值。
 
 - SVGA：RGBA surface、三份活动 surface、短帧缓存、解压模型和图片解码开销。
-- PAG：优先使用可得的 graphics memory，再加 surface 与载荷开销；无数据时按是否包含视频使用回退系数。
-- Swift 公式位于 `PreviewMemoryEstimator.swift`。
+- PAG：优先使用可得 graphics memory，再加 surface 与载荷开销；无数据时按是否包含视频使用回退系数。
+- Swift 公式位于 `QuickLookExtension/PreviewMemoryEstimator.swift`。
+- macOS Web builder 内联 JavaScript 公式。
 - Windows Web 公式位于 `WindowsPreviewHandler/web/memory-estimator.js`。
-- macOS 当前 Web builder 内还内联了一份 JavaScript 公式。
 
 修改估算算法时要同步三处，否则两个平台会显示不同结果。
 
 ## 7. 构建与发布
 
-### 7.1 macOS
-
-直接构建：
+### 7.1 macOS Debug 构建
 
 ```bash
 xcodebuild -project svgapreView.xcodeproj \
@@ -192,11 +241,15 @@ xcodebuild -project svgapreView.xcodeproj \
   -destination 'platform=macOS' build
 ```
 
+### 7.2 macOS ZIP / DMG
+
 生成 ZIP：
 
 ```bash
 ./Scripts/package-macos-plugin.sh
 ```
+
+可通过 `MACOS_SIGNING_IDENTITY` 指定 Developer ID Application 或 Apple Development 证书。脚本会拒绝 ad-hoc 签名。
 
 生成 DMG 前必须先生成 ZIP 目录：
 
@@ -204,9 +257,17 @@ xcodebuild -project svgapreView.xcodeproj \
 ./Scripts/package-macos-dmg.sh
 ```
 
-默认发布构建固定使用 `platform=macOS,arch=arm64`。面向其他 Mac 的可信分发仍需要 Developer ID 签名与公证。
+默认发布构建固定使用 `platform=macOS,arch=arm64`。面向他人电脑的可信分发仍需要 Developer ID 签名与公证。
 
-### 7.2 Windows
+### 7.3 Mac App Store 归档
+
+```bash
+DEVELOPMENT_TEAM=<team id> ./Scripts/archive-mac-app-store.sh
+```
+
+脚本会归档 Release，准备并验证 `libpag.framework.dSYM`，再验证宿主 App 与扩展签名、sandbox entitlement、`get-task-allow` 和 archive dSYM UUID 完整性。
+
+### 7.4 Windows 构建
 
 在 x64 Windows 开发环境中：
 
@@ -223,9 +284,18 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
   -BuildFromSource
 ```
 
-发布目录由 `installer/prepare-release.ps1` 组装。真实发布前必须在 Windows 上完成 Explorer Preview Pane、错误文件、卸载和注册表回滚测试。
+真实发布前必须在 Windows 上完成 Explorer Preview Pane、错误文件、卸载和注册表回滚测试。
 
-## 8. 诊断手册
+## 8. 自动化与验证
+
+- `Scripts/tests/test-host-preview-model.sh`：检查宿主生命周期、非阻塞文件选择、Finder open-file 入口，并用 `swiftc` 运行 `PreviewDocument` 单元级测试。
+- `Scripts/tests/test-app-store-readiness.sh`：检查签名、资源、隐私清单、entitlements、bundle id、架构、Legacy WebView 移除等发布约束。
+- `Scripts/tests/test-quicklook-web-preview.sh`：编译 `Tests/QuickLookWebPreviewHarness.swift`，复制 Quick Look Web runtime 到临时目录，用真实 `.svga` / `.pag` 样本等待 WK bridge ready。
+- `Scripts/tests/test-validate-macos-signature.sh`：验证签名检查脚本会拒绝 ad-hoc，并在本机存在真实开发证书时接受 Team ID。
+- 仓库没有 Xcode test target；当前自动化以 shell smoke test 和构建验证为主。
+- Windows 侧没有在当前 macOS 工作区完成真实 CMake build 或 Explorer 验证。
+
+## 9. 诊断手册
 
 ### macOS
 
@@ -244,20 +314,22 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 - 空白页：确认 Evergreen WebView2 Runtime、`WebView2Loader.dll` 和完整 `web/` 目录存在。
 - 未触发 handler：核对 `WindowsPreviewHandler/docs/registration.md` 中的注册表项。
 - 缓存状态：重启 Explorer 或结束 `prevhost.exe` 后重试。
-- 页面等待超时：检查 native host 是否收到 `bridge-ready`，以及 bootstrap JSON 是否成功投递。
+- 页面等待超时：检查 native host 是否收到 `state:bridge-ready`，以及 bootstrap JSON 是否成功投递。
 
-## 9. 风险与技术债
+## 10. 风险与技术债
 
+- 当前工作树存在未提交工程/Info.plist 修改和删除的顶层 workspace 文件；继续开发前应先确认这些改动是否预期。
+- 当前 bundle id 与日志 subsystem 分属不同命名约定；若要统一，需要同步源码日志、脚本和文档。
 - Windows 实现尚未在当前 macOS 工作区进行真实构建和 Explorer 验证。
 - 两个平台会把整个动画文件 Base64 化，峰值内存至少包含原始 bytes、Base64 字符串和解码副本；大文件需要重点测试。
 - macOS 生产路径统一使用 WKWebView；原生 PAG 仍是未启用的备用实现。
-- vendored libpag 的 XCFramework metadata 声明 x86_64，但实际 Mach-O 只有 arm64，因此当前版本不支持 Intel Mac。
+- vendored libpag 的 XCFramework metadata 声明 x86_64，但实际 Mach-O 只有 arm64。
 - 内存估算逻辑存在三份实现，容易漂移。
-- `project.yml` 不能完整表达已检入 Xcode 工程的 libpag 与脚本配置，重新生成工程可能丢配置。
-- 根目录与部分规划文档没有随代码演进更新，开发时应优先使用本知识库和实际入口代码。
-- 仓库没有自动化测试 target；当前验证主要依赖构建与两个系统宿主中的手工 smoke test。
+- `project.yml` 不能作为无损工程源，重新生成工程可能丢资源、脚本、签名和二进制依赖配置。
+- 根目录存在空骨架目录，容易误导新开发者。
+- 仓库没有 Xcode 测试 target；平台宿主行为仍依赖手工 smoke test。
 
-## 10. 修改检查清单
+## 11. 修改检查清单
 
 新增格式时：
 
@@ -265,7 +337,7 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 2. 为 macOS builder 增加 runtime 与 bootstrap。
 3. 更新 Windows `DetectFormat`、asset resolver、HTML 与 renderer。
 4. 更新 Windows 注册脚本的扩展名列表。
-5. 更新两个平台的安装说明、验证清单、本知识库和索引。
+5. 更新安装说明、验证清单、本知识库和索引。
 
 更新渲染运行时时：
 
@@ -273,3 +345,10 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 2. 验证 wasm 的定位/内联方式。
 3. 验证 Quick Look bridge ready 和 WebView2 bridge ready。
 4. 用有效、损坏、大尺寸和含视频的样本测试。
+
+修改 bundle id / 签名 / 发布配置时：
+
+1. 同步 `svgapreView.xcodeproj/project.pbxproj`、Info.plist、entitlements 和验证脚本。
+2. 明确是否继续保留 `com.bandian.animationpreview` 作为日志 subsystem。
+3. 重新运行 App Store readiness 检查。
+4. 不要仅修改 `project.yml` 后重生成工程，除非已补齐当前 Xcode 工程中的手写配置。

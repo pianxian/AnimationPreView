@@ -10,10 +10,12 @@ required_files=(
   "SharedPreviewResources/PrivacyInfo.xcprivacy"
   "HostApp/Assets.xcassets/AppIcon.appiconset/Contents.json"
   "Scripts/archive-mac-app-store.sh"
+  "Scripts/ensure-libpag-dsym.sh"
   "Config/ExportOptions-AppStore.plist"
   "ThirdPartyNotices.md"
   "Licenses/libpag-LICENSE.txt"
   "Licenses/SVGAPlayer-Web-LICENSE.txt"
+  "Scripts/tests/test-archive-dsyms.sh"
 )
 
 for path in "${required_files[@]}"; do
@@ -32,8 +34,8 @@ done
 /usr/bin/grep -q '\$(MARKETING_VERSION)' QuickLookExtension/Info.plist
 /usr/bin/grep -q '\$(CURRENT_PROJECT_VERSION)' QuickLookExtension/Info.plist
 
-/usr/bin/grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.bandian.animationpreview;' svgapreView.xcodeproj/project.pbxproj
-/usr/bin/grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.bandian.animationpreview.quicklook;' svgapreView.xcodeproj/project.pbxproj
+/usr/bin/grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.svgapag.preView;' svgapreView.xcodeproj/project.pbxproj
+/usr/bin/grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.svgapag.preView.exten;' svgapreView.xcodeproj/project.pbxproj
 
 if /usr/bin/grep -R -q 'Logger(subsystem: "com.bandian.svgapreview"' HostApp QuickLookExtension; then
   echo "FAIL: source logging still uses the retired bundle identifier" >&2
@@ -64,6 +66,18 @@ fi
 
 if /usr/bin/grep -q -- '--entitlements :-' Scripts/archive-mac-app-store.sh; then
   echo "FAIL: archive validation uses the deprecated codesign entitlement output syntax" >&2
+  exit 1
+fi
+
+if ! /usr/bin/grep -q 'ensure-libpag-dsym.sh' Scripts/archive-mac-app-store.sh || \
+   ! /usr/bin/grep -q 'test-archive-dsyms.sh' Scripts/archive-mac-app-store.sh || \
+   ! /usr/bin/grep -q 'Prepare libpag dSYM' svgapreView.xcodeproj/project.pbxproj; then
+  echo "FAIL: archive flow must prepare and verify the vendored libpag dSYM" >&2
+  exit 1
+fi
+
+if /usr/bin/grep -q 'CURRENT_PROJECT_VERSION = 1;' svgapreView.xcodeproj/project.pbxproj; then
+  echo "FAIL: host app and Quick Look extension CFBundleVersion must match for App Store archive validation" >&2
   exit 1
 fi
 
