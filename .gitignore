@@ -6,5 +6,6 @@ Pods/
 *.xcodeproj/xcuserdata/
 xcuserdata/
 .swiftpm/
+.worktrees/
 package/
 svga-*.tgz
