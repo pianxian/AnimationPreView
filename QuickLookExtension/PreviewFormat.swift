@@ -3,6 +3,7 @@ import Foundation
 enum PreviewFormat: String {
     case svga
     case pag
+    case vap
 
     init(fileURL: URL) throws {
         let ext = fileURL.pathExtension.lowercased()
@@ -11,6 +12,8 @@ enum PreviewFormat: String {
             self = .svga
         case "pag":
             self = .pag
+        case "mp4":
+            self = .vap
         default:
             throw SVGAQuickLookError.unsupportedFormat(ext)
         }
@@ -22,6 +25,8 @@ enum PreviewFormat: String {
             return "SVGA"
         case .pag:
             return "PAG"
+        case .vap:
+            return "VAP MP4"
         }
     }
 }

@@ -19,6 +19,12 @@ targets:
     platform: macOS
     sources:
       - path: HostApp
+      - path: SharedPreviewResources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: ThirdPartyNotices.md
+        buildPhase: resources
+      - path: Licenses
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.svgapag.preView

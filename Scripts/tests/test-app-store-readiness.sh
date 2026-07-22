@@ -15,6 +15,10 @@ required_files=(
   "ThirdPartyNotices.md"
   "Licenses/libpag-LICENSE.txt"
   "Licenses/SVGAPlayer-Web-LICENSE.txt"
+  "Licenses/Tencent-VAP-LICENSE.txt"
+  "QuickLookExtension/Resources/vap-config-parser.js"
+  "QuickLookExtension/Resources/vap.min.js"
+  "Tests/Fixtures/vapx-h264.mp4"
   "Scripts/tests/test-archive-dsyms.sh"
 )
 
@@ -22,7 +26,14 @@ for path in "${required_files[@]}"; do
   [[ -f "$path" ]] || { echo "FAIL: missing $path" >&2; exit 1; }
 done
 
-for license in libpag-LICENSE.txt SVGAPlayer-Web-LICENSE.txt; do
+for resource in vap-config-parser.js vap.min.js; do
+  if ! /usr/bin/grep -q "$resource in Resources" svgapreView.xcodeproj/project.pbxproj; then
+    echo "FAIL: $resource is not included in the Quick Look extension resources" >&2
+    exit 1
+  fi
+done
+
+for license in libpag-LICENSE.txt SVGAPlayer-Web-LICENSE.txt Tencent-VAP-LICENSE.txt; do
   if ! /usr/bin/grep -q "$license in Resources" svgapreView.xcodeproj/project.pbxproj; then
     echo "FAIL: $license is not included in the app resources" >&2
     exit 1
@@ -48,9 +59,9 @@ if /usr/bin/grep -q 'UTExportedTypeDeclarations' HostApp/Info.plist || \
   exit 1
 fi
 
-if [[ "$(/usr/bin/grep -c '<key>CFBundleTypeRole</key>' HostApp/Info.plist)" -ne 2 ]] || \
-   [[ "$(/usr/bin/grep -c '<string>Viewer</string>' HostApp/Info.plist)" -ne 2 ]]; then
-  echo "FAIL: every SVGA/PAG document type must declare the Viewer role" >&2
+if [[ "$(/usr/bin/grep -c '<key>CFBundleTypeRole</key>' HostApp/Info.plist)" -ne 3 ]] || \
+   [[ "$(/usr/bin/grep -c '<string>Viewer</string>' HostApp/Info.plist)" -ne 3 ]]; then
+  echo "FAIL: every SVGA/PAG/VAP document type must declare the Viewer role" >&2
   exit 1
 fi
 

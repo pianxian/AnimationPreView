@@ -18,7 +18,8 @@ final class HostPreviewModel: ObservableObject {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [
             UTType(importedAs: "com.bandian.svga"),
-            UTType(importedAs: "com.bandian.pag")
+            UTType(importedAs: "com.bandian.pag"),
+            .mpeg4Movie
         ]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false

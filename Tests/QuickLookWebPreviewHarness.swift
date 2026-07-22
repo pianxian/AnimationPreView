@@ -8,7 +8,7 @@ struct QuickLookWebPreviewHarness {
     static func main() async {
         let filePaths = Array(CommandLine.arguments.dropFirst())
         guard !filePaths.isEmpty else {
-            fputs("Usage: QuickLookWebPreviewHarness file.svga file.pag\n", stderr)
+            fputs("Usage: QuickLookWebPreviewHarness file.svga file.pag file.mp4\n", stderr)
             exit(2)
         }
 
@@ -43,6 +43,25 @@ struct QuickLookWebPreviewHarness {
                 bridge.beginLoading()
                 webView.loadHTMLString(html, baseURL: baseURL)
                 try await bridge.waitUntilReady(timeoutNanoseconds: 20_000_000_000)
+
+                if let snapshotDirectory = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] {
+                    try FileManager.default.createDirectory(
+                        at: URL(fileURLWithPath: snapshotDirectory, isDirectory: true),
+                        withIntermediateDirectories: true
+                    )
+                    try await Task.sleep(nanoseconds: 300_000_000)
+                    let image = try await webView.takeSnapshot(configuration: nil)
+                    guard
+                        let tiffData = image.tiffRepresentation,
+                        let bitmap = NSBitmapImageRep(data: tiffData),
+                        let pngData = bitmap.representation(using: .png, properties: [:])
+                    else {
+                        throw SVGAQuickLookError.javaScript("Unable to encode preview snapshot")
+                    }
+                    let snapshotURL = URL(fileURLWithPath: snapshotDirectory, isDirectory: true)
+                        .appendingPathComponent(fileURL.deletingPathExtension().lastPathComponent + ".png")
+                    try pngData.write(to: snapshotURL)
+                }
 
                 print("PASS: \(fileURL.lastPathComponent) (\(format.displayName))")
                 fflush(stdout)

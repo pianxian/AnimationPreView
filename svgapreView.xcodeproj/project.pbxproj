@@ -35,6 +35,9 @@
 		A10000000000000000000008 /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FAE88F7D8CFF5452742ADA25 /* Quartz.framework */; };
 		A10000000000000000000009 /* libpag-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000019 /* libpag-LICENSE.txt */; };
 		A1000000000000000000000A /* SVGAPlayer-Web-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001A /* SVGAPlayer-Web-LICENSE.txt */; };
+		A30000000000000000000001 /* vap.min.js in Resources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000011 /* vap.min.js */; };
+		A30000000000000000000002 /* vap-config-parser.js in Resources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000012 /* vap-config-parser.js */; };
+		A30000000000000000000003 /* Tencent-VAP-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000013 /* Tencent-VAP-LICENSE.txt */; };
 		B2544E4AA282055F885CFECA /* index.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 5775A06D3342F30112A6F861 /* index.min.js */; };
 		DCC594F6C929173836D5233B /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D03C9504F23B5ACF8B82382A /* WebKit.framework */; };
 /* End PBXBuildFile section */
@@ -101,6 +104,9 @@
 		A10000000000000000000018 /* SVGAPreviewExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SVGAPreviewExtension.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000019 /* libpag-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "libpag-LICENSE.txt"; sourceTree = "<group>"; };
 		A1000000000000000000001A /* SVGAPlayer-Web-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "SVGAPlayer-Web-LICENSE.txt"; sourceTree = "<group>"; };
+		A30000000000000000000011 /* vap.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = vap.min.js; sourceTree = "<group>"; };
+		A30000000000000000000012 /* vap-config-parser.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "vap-config-parser.js"; sourceTree = "<group>"; };
+		A30000000000000000000013 /* Tencent-VAP-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Tencent-VAP-LICENSE.txt"; sourceTree = "<group>"; };
 		ABD4BF6E43DC21CE7919EFD6 /* SVGAPreviewExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SVGAPreviewExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEF0A9F52C5E99CBE762FD5C /* SVGAQuickLookError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAQuickLookError.swift; sourceTree = "<group>"; };
 		D03C9504F23B5ACF8B82382A /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = WebKit.framework; sourceTree = "<group>"; };
@@ -192,6 +198,7 @@
 			children = (
 				A10000000000000000000019 /* libpag-LICENSE.txt */,
 				A1000000000000000000001A /* SVGAPlayer-Web-LICENSE.txt */,
+				A30000000000000000000013 /* Tencent-VAP-LICENSE.txt */,
 			);
 			path = Licenses;
 			sourceTree = "<group>";
@@ -202,6 +209,8 @@
 				5775A06D3342F30112A6F861 /* index.min.js */,
 				6E8A4D6B8C1F4E0993A50003 /* libpag.min.js */,
 				6E8A4D6B8C1F4E0993A50004 /* libpag.wasm */,
+				A30000000000000000000012 /* vap-config-parser.js */,
+				A30000000000000000000011 /* vap.min.js */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -310,6 +319,7 @@
 				A10000000000000000000007 /* ThirdPartyNotices.md in Resources */,
 				A10000000000000000000009 /* libpag-LICENSE.txt in Resources */,
 				A1000000000000000000000A /* SVGAPlayer-Web-LICENSE.txt in Resources */,
+				A30000000000000000000003 /* Tencent-VAP-LICENSE.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -320,6 +330,8 @@
 				B2544E4AA282055F885CFECA /* index.min.js in Resources */,
 				6E8A4D6B8C1F4E0993A50005 /* libpag.min.js in Resources */,
 				6E8A4D6B8C1F4E0993A50006 /* libpag.wasm in Resources */,
+				A30000000000000000000002 /* vap-config-parser.js in Resources */,
+				A30000000000000000000001 /* vap.min.js in Resources */,
 				A10000000000000000000006 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

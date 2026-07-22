@@ -25,6 +25,8 @@ $resolvedSourceRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..
 $resolvedReleaseChecklist = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\docs\\release-checklist.md"))
 $resolvedRegistrationDoc = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\docs\\registration.md"))
 $resolvedReadme = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\README.md"))
+$resolvedThirdPartyNotices = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\..\\ThirdPartyNotices.md"))
+$resolvedLicenseRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\\..\\Licenses"))
 
 Write-Step "Preparing Windows Preview Handler release package."
 Write-Step "Output root: $resolvedOutputRoot"
@@ -65,6 +67,8 @@ Copy-Item -Path $resolvedUninstallLauncher -Destination (Join-Path $resolvedOutp
 Copy-Item -Path $resolvedReleaseChecklist -Destination (Join-Path $resolvedOutputRoot "release-checklist.md") -Force
 Copy-Item -Path $resolvedRegistrationDoc -Destination (Join-Path $resolvedOutputRoot "registration.md") -Force
 Copy-Item -Path $resolvedReadme -Destination (Join-Path $resolvedOutputRoot "README.md") -Force
+Copy-Item -Path $resolvedThirdPartyNotices -Destination (Join-Path $resolvedOutputRoot "ThirdPartyNotices.md") -Force
+Copy-Item -Path (Join-Path $resolvedLicenseRoot "*.txt") -Destination $resolvedOutputRoot -Force
 
 Write-Step "Package preparation complete."
 Write-Step "This script stages the installable payload with source files included for one-click builds on a clean Windows machine."

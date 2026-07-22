@@ -2,26 +2,20 @@
 
 <!-- 维护注释：架构、bundle id、注册脚本、打包流程或渲染运行时变化时，请同步更新本文与 Docs/INDEX.md。Vendor、Dist、build、压缩运行时和二进制产物不展开人工索引。 -->
 
-最后扫描：2026-07-20
+最后扫描：2026-07-22
 
-扫描基线：`main` 分支，`HEAD=4b91f77`，并包含当前未提交工作树。
+扫描基线：`codex/mp4-vap-preview` 功能分支，基于 `main@e746bd1`。
 
 扫描口径：
 
 - 覆盖自有源码、配置、脚本和操作文档。
 - 排除 `.git/`、`build/`、`Dist/` 发布产物、`Vendor/` 第三方 SDK、图片、`.wasm`、压缩 `.min.js`。
-- 本次可索引文件约 85 个：Swift 18、C++ 14、Markdown 14、shell 9、JavaScript 4、PowerShell 2、HTML 2，以及 plist、entitlements、Xcode 工程等配置。
+- 新增的 VAP runtime 压缩文件和二进制 MP4 fixture 只按依赖入口记录，不展开内部符号。
 - `svgapreView/`、`PAGMacPreview/`、`WindowsPreviewHandler/samples/` 当前是空目录或保留骨架，未接入当前构建。
-
-当前工作树提示：
-
-- 已有未提交修改：`HostApp/Info.plist`、`QuickLookExtension/Info.plist`、`svgapreView.xcodeproj/project.pbxproj`。
-- `svgapreView.xcworkspace/contents.xcworkspacedata` 处于删除状态。
-- `Dist/` 下有大量未跟踪发布产物，不作为源码事实来源。
 
 ## 1. 项目定位
 
-svgapreView 为 `.svga` 和 `.pag` 动画文件提供系统级预览。
+svgapreView 为 `.svga`、`.pag` 和 Tencent VAP `.mp4` 动画文件提供系统级预览。
 
 - macOS：宿主 App 嵌入 Quick Look App Extension，Finder 选中文件后按空格预览。
 - Windows：原生 C++ COM Preview Handler 运行于 Explorer 的 Preview Pane，通过 WebView2 渲染动画。
@@ -56,19 +50,19 @@ Finder / Explorer
        +-- macOS Quick Look
        |      Host App -> QLPreviewView / App Extension
        |      -> PreviewViewController -> WKWebView
-       |      -> SVGAQuickLookHTMLBuilder -> SVGA / PAG Web runtime
+       |      -> SVGAQuickLookHTMLBuilder -> SVGA / PAG / VAP Web runtime
        |
        +-- Windows Preview Pane
               prevhost.exe -> COM DLL -> PreviewHandler child HWND
-              -> WebViewPreviewHost -> WebView2 -> SVGA/PAG Web runtime
+              -> WebViewPreviewHost -> WebView2 -> SVGA/PAG/VAP Web runtime
 ```
 
 共同数据流：
 
-1. 根据扩展名选择 SVGA 或 PAG。
+1. 根据扩展名选择 SVGA、PAG 或 VAP MP4。
 2. 读取整个文件为二进制数据。
 3. 将文件内容编码为 Base64，并传入 Web 渲染层。
-4. Web 运行时解析并循环播放动画。
+4. Web 运行时解析并循环播放动画；VAP 先从 MP4 box 提取 `vapc` JSON，再由 WebGL 合成 RGB/Alpha 画面。
 5. 渲染层回传加载状态、错误和播放状态。
 
 ## 4. macOS 实现
@@ -79,8 +73,8 @@ Finder / Explorer
 - `SVGAPreviewExtension`：Quick Look preview extension。
 - 最低系统：macOS 14.0。
 - 当前 Xcode 工程 target bundle id：宿主 `com.svgapag.preView`，扩展 `com.svgapag.preView.exten`。
-- `HostApp/Info.plist` 使用 `$(PRODUCT_BUNDLE_IDENTIFIER)`，导入 `com.bandian.svga` 和 `com.bandian.pag` UTI，并以 `Viewer` 角色注册两种文档类型。
-- `QuickLookExtension/Info.plist` 使用 `$(PRODUCT_BUNDLE_IDENTIFIER)`，将两个 UTI 注册到 `com.apple.quicklook.preview`。
+- `HostApp/Info.plist` 导入 `com.bandian.svga`、`com.bandian.pag`，并为三种文档类型注册 `Viewer` 角色；MP4 使用系统 `public.mpeg-4`。
+- `QuickLookExtension/Info.plist` 将上述三种 UTI 注册到 `com.apple.quicklook.preview`。
 - 宿主 App 和扩展均启用 App Sandbox 与用户选择文件只读权限。
 - Quick Look 扩展额外启用 `network.client`，供 WKWebView 的 WebContent/Networking 沙箱子进程通信；宿主 App 不包含网络权限。
 - `svgapreView.xcodeproj` 链接并嵌入 `Vendor/libpag.xcframework`，并运行 `Scripts/normalize-embedded-frameworks.sh` 恢复 framework symlink 后重签。
@@ -100,7 +94,7 @@ Finder / Explorer
 文件选择和状态在 `HostApp/HostPreviewModel.swift`：
 
 - `openDocumentPicker()` 使用 `beginSheetModal` / `begin`，不阻塞 SwiftUI 主事件循环。
-- 允许 `com.bandian.svga` 与 `com.bandian.pag`。
+- 允许 `com.bandian.svga`、`com.bandian.pag` 与 MPEG-4 movie。
 - `select(url:)` 创建 `PreviewDocument`，管理 security-scoped resource。
 - `acceptDrop(providers:)` 支持从 Finder 拖入文件 URL。
 
@@ -110,9 +104,9 @@ Finder / Explorer
 
 生产入口为 `QuickLookExtension/PreviewViewController.swift`：
 
-1. `preparePreviewOfFile(at:)` 通过 `PreviewFormat` 只接受 `.svga` 和 `.pag`。
+1. `preparePreviewOfFile(at:)` 通过 `PreviewFormat` 接受 `.svga`、`.pag` 和 `.mp4`。
 2. `SVGAQuickLookHTMLBuilder` 读取预览文件，生成完整内联 HTML、样式、指标 UI、Base64 载荷和格式启动脚本。
-3. SVGA 和 PAG 均走同一个 `WKWebView` 与 `PreviewWKWebViewBridge`。
+3. 三种格式均走同一个 `WKWebView` 与 `PreviewWKWebViewBridge`。
 4. `PreviewContainerView` 将 WKWebView edge-to-edge 嵌入 Quick Look 容器。
 5. WK bridge 等待 JavaScript 发出 ready 消息，默认超时 5 秒；脚本错误和导航错误会抛给 Quick Look。
 
@@ -120,6 +114,8 @@ Finder / Explorer
 
 - SVGA：`QuickLookExtension/Resources/index.min.js` 以普通 script 加载。
 - PAG：builder 读取 `libpag.min.js` 与 `libpag.wasm`，编码为 data URL / Base64，再通过 ES module 动态导入。
+- VAP：`vap-config-parser.js` 安全遍历 32 位、64 位和 size=0 MP4 box，解析 `vapc`；`vap.min.js` 使用 Blob URL、WebGL、静音循环和精确视频帧回调播放。
+- 普通 MP4：未找到 `vapc` 时使用标准 `<video>` 播放，避免注册 `public.mpeg-4` 后损坏系统视频预览。
 - HTML 不是模板文件，而是由 `SVGAQuickLookHTMLBuilder.swift` 动态生成。
 - 文件载荷直接内联为 Base64；PAG runtime 和 wasm 也由 builder 编码进启动页面。
 - JavaScript 通过 `previewReady`、`previewState`、`previewError`、`previewConsole` 四个 WKScriptMessage channel 回传状态。
@@ -168,8 +164,8 @@ Explorer 调用顺序的核心路径：
 
 `PreviewAssetResolver`：
 
-- 从 DLL 所在目录查找 `web/svga-preview.html` 或 `web/pag-preview.html`。
-- 验证 `shared-bridge.js`、`shared-metrics.css`、对应 runtime 和 PAG wasm 存在。
+- 从 DLL 所在目录查找三个格式页面之一。
+- 验证共享资源、对应 runtime、PAG wasm，以及 VAP parser 存在。
 - 将 WebView2 user-data 目录设为 `%LOCALAPPDATA%/BandianPreviewHandler/WebView2`。
 - 将 `web/` 映射为 `https://bandian-preview.local/`。
 
@@ -187,6 +183,7 @@ Windows Web 层：
 - `shared-bridge.js`：接收 native 消息、Base64 解码、指标/错误 UI、10 秒载荷超时。
 - `svga-renderer.js`：SVGA Parser/Player、Blob URL、播放进度。
 - `pag-renderer.js`：动态导入 libpag、fetch wasm、创建 PAGView。
+- `vap-renderer.js`：提取 `vapc`，调用 Tencent VAP WebGL 播放器，并为普通 MP4 提供 `<video>` 回退。
 - `memory-estimator.js`：与 Swift / macOS builder 同类的经验内存估算。
 - `shared-metrics.css`：两个格式共享的预览界面样式。
 
@@ -196,7 +193,7 @@ Windows Web 层：
 
 注册脚本写入：
 
-- `.svga` / `.pag` 的 Preview Handler ShellEx binding。
+- `.svga` / `.pag` / `.mp4` 的 Preview Handler ShellEx binding。
 - `Bandian.PreviewHandler` ProgID。
 - CLSID、`InprocServer32`、`ThreadingModel=Apartment`。
 - 系统 `Prevhost.exe` AppID：`{6D2B5079-2F0B-48DD-AB7F-97CEC514D30B}`。
@@ -216,7 +213,7 @@ Windows Web 层：
 - `-WhatIf` dry-run。
 - `-Unregister` 卸载注册表项。
 
-`WindowsPreviewHandler/installer/prepare-release.ps1` 将 DLL、WebView2Loader、`web/`、源码、脚本和文档组装到 `WindowsPreviewHandler/dist/package/`。在 macOS 工作区中通常无法产出 Windows DLL，只能 staging 源码和 web assets。
+`WindowsPreviewHandler/installer/prepare-release.ps1` 将 DLL、WebView2Loader、`web/`、源码、脚本、文档、第三方声明和 VAP 许可证组装到 `WindowsPreviewHandler/dist/package/`。在 macOS 工作区中通常无法产出 Windows DLL，只能 staging 源码和 web assets。
 
 ## 6. 内存指标
 
@@ -224,6 +221,7 @@ Windows Web 层：
 
 - SVGA：RGBA surface、三份活动 surface、短帧缓存、解压模型和图片解码开销。
 - PAG：优先使用可得 graphics memory，再加 surface 与载荷开销；无数据时按是否包含视频使用回退系数。
+- VAP：输出合成 surface、解码视频 surface、动态资源与载荷开销。
 - Swift 公式位于 `QuickLookExtension/PreviewMemoryEstimator.swift`。
 - macOS Web builder 内联 JavaScript 公式。
 - Windows Web 公式位于 `WindowsPreviewHandler/web/memory-estimator.js`。
@@ -290,7 +288,9 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 
 - `Scripts/tests/test-host-preview-model.sh`：检查宿主生命周期、非阻塞文件选择、Finder open-file 入口，并用 `swiftc` 运行 `PreviewDocument` 单元级测试。
 - `Scripts/tests/test-app-store-readiness.sh`：检查签名、资源、隐私清单、entitlements、bundle id、架构、Legacy WebView 移除等发布约束。
-- `Scripts/tests/test-quicklook-web-preview.sh`：编译 `Tests/QuickLookWebPreviewHarness.swift`，复制 Quick Look Web runtime 到临时目录，用真实 `.svga` / `.pag` 样本等待 WK bridge ready。
+- `Scripts/tests/test-quicklook-web-preview.sh`：编译 WKWebView harness，用真实 `.svga` / `.pag` / VAP `.mp4` 样本等待首帧 ready。
+- `Scripts/tests/test-vap-mp4-parser.mjs`：覆盖普通/64 位/size=0/嵌套/损坏 MP4 box，并验证真实 VAP fixture。
+- `Scripts/tests/test-windows-vap-preview.sh`：验证 Windows `.mp4` 格式检测、资源、安装注册与 VAP 播放参数。
 - `Scripts/tests/test-validate-macos-signature.sh`：验证签名检查脚本会拒绝 ad-hoc，并在本机存在真实开发证书时接受 Team ID。
 - 仓库没有 Xcode test target；当前自动化以 shell smoke test 和构建验证为主。
 - Windows 侧没有在当前 macOS 工作区完成真实 CMake build 或 Explorer 验证。
@@ -301,8 +301,8 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 
 - Quick Look 缓存：运行 `qlmanage -r` 和 `qlmanage -r cache`。
 - 扩展未注册：确认宿主 App 已至少启动一次，且扩展被嵌入 `Contents/PlugIns`。
-- JS/PAG 资源缺失：检查扩展 bundle 中的 `index.min.js`、`libpag.min.js`、`libpag.wasm`。
-- 超时：bridge 等待 ready 默认 5 秒；查看 subsystem `com.bandian.animationpreview` 的系统日志。
+- JS 资源缺失：检查扩展 bundle 中的 SVGA/PAG/VAP runtime、PAG wasm 和 VAP parser。
+- 超时：SVGA/PAG ready 默认 5 秒，VAP 默认 15 秒；查看 subsystem `com.bandian.animationpreview` 的系统日志。
 - 点击“打开”后全应用无响应：先用 TextEdit 的“文件 > 打开”做对照。若 TextEdit 也在 60 秒后记录 `NSSavePanel.m:448` 和 `Advance to configuration phase semaphore timed out`，问题属于 macOS Open/Save Panel，而不是 `HostPreviewModel`。
 - 上述系统故障的已知证据包括 `com.apple.CloudDocs.iCloudDriveFileProvider` 域不存在、`NSFileProviderErrorDomain -2001/-2014`、`BRCloudDocsErrorDomain 81` 和 `com.apple.bird` 连接失效。安全恢复方式是在系统设置的 Apple Account > iCloud 中关闭并重新开启 iCloud 云盘，让系统重建 File Provider 域；不要直接删除 File Provider 数据库。
 - `NSOpenPanel()` 构造本身会同步等待系统 XPC，因此将 `runModal()` 改成 `beginSheetModal` 无法解决上述系统级故障。应用仍使用异步 Sheet，以避免正常情况下阻塞 SwiftUI 事件循环。
@@ -318,9 +318,9 @@ powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\regis
 
 ## 10. 风险与技术债
 
-- 当前工作树存在未提交工程/Info.plist 修改和删除的顶层 workspace 文件；继续开发前应先确认这些改动是否预期。
 - 当前 bundle id 与日志 subsystem 分属不同命名约定；若要统一，需要同步源码日志、脚本和文档。
 - Windows 实现尚未在当前 macOS 工作区进行真实构建和 Explorer 验证。
+- `.mp4` Preview Handler 注册会取代现有 MP4 preview provider；普通视频回退仍必须在目标 Windows 机器验证。
 - 两个平台会把整个动画文件 Base64 化，峰值内存至少包含原始 bytes、Base64 字符串和解码副本；大文件需要重点测试。
 - macOS 生产路径统一使用 WKWebView；原生 PAG 仍是未启用的备用实现。
 - vendored libpag 的 XCFramework metadata 声明 x86_64，但实际 Mach-O 只有 arm64。

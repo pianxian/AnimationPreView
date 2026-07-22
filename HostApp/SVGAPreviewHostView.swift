@@ -58,7 +58,7 @@ struct SVGAPreviewHostView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Label("Animation Preview", systemImage: "play.square.stack")
                     .font(.headline)
-                Text("SVGA + PAG")
+                Text("SVGA + PAG + VAP MP4")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -112,7 +112,7 @@ struct SVGAPreviewHostView: View {
                     Image(systemName: "doc.badge.plus")
                         .font(.system(size: 42, weight: .regular))
                         .foregroundStyle(.secondary)
-                    Text("打开 SVGA 或 PAG 文件")
+                    Text("打开 SVGA、PAG 或 VAP MP4 文件")
                         .font(.title3.weight(.semibold))
                     Button("选择文件", action: model.openDocumentPicker)
                         .buttonStyle(.borderedProminent)

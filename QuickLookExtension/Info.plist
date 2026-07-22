@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>SVGA Preview</string>
+	<string>Animation Preview</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -32,6 +32,7 @@
 			<array>
 				<string>com.bandian.svga</string>
 				<string>com.bandian.pag</string>
+				<string>public.mpeg-4</string>
 			</array>
 			<key>QLSupportsSearchableItems</key>
 			<false/>

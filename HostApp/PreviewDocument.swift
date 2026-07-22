@@ -3,9 +3,10 @@ import Foundation
 enum PreviewFileFormat: String, Equatable {
     case svga
     case pag
+    case mp4
 
     var displayName: String {
-        rawValue.uppercased()
+        self == .mp4 ? "VAP MP4" : rawValue.uppercased()
     }
 }
 

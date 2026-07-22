@@ -35,12 +35,22 @@ const samples = {
     colorA: "#8B5CF6",
     colorB: "#06B6D4",
   },
+  vap: {
+    name: "celebration_vap.mp4",
+    format: "VAP MP4",
+    size: "1.8 MB",
+    fps: "30 FPS",
+    frames: "90 frames",
+    updated: "Today, 11:36 AM",
+    colorA: "#F43F5E",
+    colorB: "#22C55E",
+  },
 };
 
 const screenshotSpecs = [
   {
-    file: "01-instant-svga-pag-preview.png",
-    title: "Preview SVGA & PAG animations instantly",
+    file: "01-animation-format-preview.png",
+    title: "Preview SVGA, PAG & VAP animations",
     subtitle: "Open animation assets on macOS without importing them into a project.",
     mode: "app",
     primary: samples.pag,
@@ -49,7 +59,7 @@ const screenshotSpecs = [
   {
     file: "02-finder-quick-look.png",
     title: "Use Quick Look directly from Finder",
-    subtitle: "Select a .svga or .pag file and review the animation in place.",
+    subtitle: "Select a .svga, .pag, or VAP .mp4 file and review it in place.",
     mode: "finder",
     primary: samples.svga,
     accent: "#10B981",
@@ -63,9 +73,9 @@ const screenshotSpecs = [
     accent: "#F59E0B",
   },
   {
-    file: "04-two-format-workflow.png",
+    file: "04-mixed-format-workflow.png",
     title: "Built for mixed animation libraries",
-    subtitle: "Review SVGA and PAG assets in one lightweight macOS workflow.",
+    subtitle: "Review SVGA, PAG, and VAP assets in one lightweight macOS workflow.",
     mode: "library",
     primary: samples.pag,
     accent: "#EC4899",
@@ -136,7 +146,7 @@ function appWindow(sample, options = {}) {
             <img src="data:image/png;base64,${iconData}" alt="">
             <div>
               <h3>Animation Preview</h3>
-              <p>SVGA + PAG</p>
+              <p>SVGA + PAG + VAP MP4</p>
             </div>
           </div>
           ${metric("Format", sample.format)}
@@ -161,6 +171,7 @@ function finderWindow(sample) {
     ["charm_top1_anim.pag", "PAG"],
     ["loot_box_banner.pag", "PAG"],
     ["room_music_card.pag", "PAG"],
+    ["celebration_vap.mp4", "VAP"],
     ["live.svga", "SVGA"],
   ];
 
@@ -208,6 +219,7 @@ function assetLibrary() {
     ["achievement_trophy.svga", "SVGA", "3.2 MB", "#28C76F"],
     ["charm_top1_anim.pag", "PAG", "392 KB", "#8B5CF6"],
     ["loot_box_banner.pag", "PAG", "80 KB", "#06B6D4"],
+    ["celebration_vap.mp4", "VAP MP4", "1.8 MB", "#F43F5E"],
     ["lucky_bag_open.svga", "SVGA", "328 KB", "#F59E0B"],
   ];
 
@@ -829,7 +841,7 @@ function scene(spec) {
             <img src="data:image/png;base64,${iconData}" alt="">
             <div>
               <strong>Animation Preview</strong>
-              <span>macOS · SVGA + PAG</span>
+              <span>macOS · SVGA + PAG + VAP MP4</span>
             </div>
           </div>
         </div>

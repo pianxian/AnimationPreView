@@ -54,8 +54,8 @@ svgapreView macOS Installation
 3. Open the app once.
 4. If macOS blocks it, open System Settings > Privacy & Security and allow the app.
 5. Open System Settings > General > Login Items & Extensions > Quick Look.
-6. Enable `SVGA Preview` if it is disabled.
-7. In Finder, select any `.svga` or `.pag` file and press the Space key to preview it.
+6. Enable `Animation Preview` if it is disabled.
+7. In Finder, select any `.svga`, `.pag`, or Tencent VAP `.mp4` file and press the Space key to preview it.
 
 If Quick Look does not refresh immediately, run:
 qlmanage -r

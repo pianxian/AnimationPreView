@@ -1,4 +1,4 @@
-# SVGA Preview Plugin
+# Animation Preview
 
 ## Project documentation
 
@@ -7,7 +7,7 @@
 
 ## macOS
 
-This project builds a macOS Quick Look preview plugin for `.svga` and `.pag` files.
+This project builds a macOS Quick Look preview plugin for `.svga`, `.pag`, and Tencent VAP `.mp4` files.
 
 ### Build a distributable package
 
@@ -40,8 +40,8 @@ After the build finishes, the distributable package is generated at:
 3. Remove any older copy from `~/Applications`; only one installed copy should remain
 4. Open the app once to let macOS register the Quick Look extension
 5. Open System Settings > General > Login Items & Extensions > Quick Look
-6. Enable `SVGA Preview` if it is disabled
-7. In Finder, select a `.svga` or `.pag` file and press the Space key
+6. Enable `Animation Preview` if it is disabled
+7. In Finder, select a `.svga`, `.pag`, or Tencent VAP `.mp4` file and press the Space key
 
 If Finder still shows an old preview, run:
 
@@ -62,14 +62,14 @@ The current package is suitable for local/manual installation and internal testi
 
 ## Windows
 
-Windows cannot use the macOS Quick Look extension from this repository.
+The repository also contains a native C++ Explorer Preview Handler under `WindowsPreviewHandler/`. It hosts local SVGA, PAG, and Tencent VAP Web renderers in WebView2 and registers `.svga`, `.pag`, and `.mp4` Preview Pane bindings.
 
-To support `.svga` preview on Windows, we need a separate implementation based on a Windows Explorer Preview Handler. That is a different codebase and toolchain from Xcode.
+Build and install from an elevated PowerShell on x64 Windows:
 
-Recommended Windows delivery path:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\WindowsPreviewHandler\installer\register-preview-handler.ps1 `
+  -InstallDependencies `
+  -BuildFromSource
+```
 
-1. Build a Preview Handler in C# or C++
-2. Register `.svga` with the handler
-3. Ship an installer, usually `MSIX` or `Inno Setup`
-
-If you want, I can continue next and create the Windows version project structure for you.
+Tencent VAP MP4 files are WebGL-composited from their embedded `vapc` metadata. Ordinary MP4 files without VAP metadata fall back to standard video playback. See `WindowsPreviewHandler/README.md` for build, registration, and validation details.

@@ -12,6 +12,7 @@ internal static class PreviewHandlerHost
         {
             ".svga" => "svga",
             ".pag" => "pag",
+            ".mp4" => "vap",
             _ => "unsupported"
         };
     }

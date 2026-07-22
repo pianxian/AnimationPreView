@@ -35,6 +35,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             containerView.embed(wkWebView)
             wkWebView.loadHTMLString(html, baseURL: baseURL)
         }
-        try await wkBridge.waitUntilReady()
+        let timeout: UInt64 = format == .vap ? 15_000_000_000 : 5_000_000_000
+        try await wkBridge.waitUntilReady(timeoutNanoseconds: timeout)
     }
 }

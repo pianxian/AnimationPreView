@@ -8,9 +8,15 @@ struct SVGAQuickLookHTMLBuilder {
         let escapedName = fileURL.lastPathComponent
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "'", with: "\\'")
-        let subtitle = format == .svga
-            ? "Quick Look SVGA 预览，空格即可查看动画。"
-            : "Quick Look PAG 预览，空格即可查看动画。"
+        let subtitle: String
+        switch format {
+        case .svga:
+            subtitle = "Quick Look SVGA 预览，空格即可查看动画。"
+        case .pag:
+            subtitle = "Quick Look PAG 预览，空格即可查看动画。"
+        case .vap:
+            subtitle = "Quick Look Tencent VAP MP4 预览。"
+        }
         let runtimeScriptTag = try runtimeScriptTag(for: format)
         let bootstrapScript = bootstrapScript(for: format)
 
@@ -86,6 +92,18 @@ struct SVGAQuickLookHTMLBuilder {
               width: 100%;
               height: 100%;
             }
+            .stage.is-vap canvas {
+              width: auto;
+              height: auto;
+              max-width: 100%;
+              max-height: 100%;
+            }
+            .stage.is-vap video {
+              width: auto;
+              height: auto;
+              max-width: 100%;
+              max-height: 100%;
+            }
             .footer {
               display: flex;
               justify-content: space-between;
@@ -116,7 +134,7 @@ struct SVGAQuickLookHTMLBuilder {
               </div>
             </div>
             <div class="stage-wrap">
-              <div class="stage">
+              <div class="stage" id="stage">
                 <canvas id="canvas"></canvas>
               </div>
             </div>
@@ -128,6 +146,7 @@ struct SVGAQuickLookHTMLBuilder {
           \(runtimeScriptTag)
           <script>
             const payload = '\(encodedData)';
+            const stage = document.getElementById('stage');
             const canvas = document.getElementById('canvas');
             const meta = document.getElementById('meta');
             const progress = document.getElementById('progress');
@@ -190,6 +209,15 @@ struct SVGAQuickLookHTMLBuilder {
               const fallbackSurfaceBytes = surfaceBytes * (hasVideo ? 4.6 : 3.2);
               const decodedPayloadBytes = payloadBytes * (hasVideo ? 2.1 : 1.5);
               return Math.round(fallbackSurfaceBytes + decodedPayloadBytes);
+            }
+
+            function estimateVAPBytes({ width = 0, height = 0, videoWidth = 0, videoHeight = 0, payloadBytes = 0, resources = 0 }) {
+              const outputSurfaceBytes = Math.max(width, 0) * Math.max(height, 0) * 4;
+              const videoSurfaceBytes = Math.max(videoWidth, 0) * Math.max(videoHeight, 0) * 4;
+              const compositorBytes = outputSurfaceBytes * 3;
+              const decodedVideoBytes = videoSurfaceBytes * 3;
+              const resourceBytes = outputSurfaceBytes * Math.min(Math.max(resources, 0), 4) * 0.35;
+              return Math.round(compositorBytes + decodedVideoBytes + resourceBytes + payloadBytes * 1.25);
             }
 
             function updateMetrics({ width = 0, height = 0, fps = 0, frames = 0, estimatedRuntimeBytes = 0 }) {
@@ -324,6 +352,11 @@ struct SVGAQuickLookHTMLBuilder {
             window.__bandianPagWasmBase64 = '\(wasmBase64)';
             </script>
             """
+        case .vap:
+            return """
+            <script src="vap-config-parser.js"></script>
+            <script src="vap.min.js"></script>
+            """
         }
     }
 
@@ -333,6 +366,8 @@ struct SVGAQuickLookHTMLBuilder {
             return svgaBootstrapScript()
         case .pag:
             return pagBootstrapScript()
+        case .vap:
+            return vapBootstrapScript()
         }
     }
 
@@ -484,6 +519,144 @@ struct SVGAQuickLookHTMLBuilder {
           sendState('state', 'player-started');
           sendState('state', 'first-frame-0');
           sendState('ready', 'mounted');
+        }
+        """
+    }
+
+    private func vapBootstrapScript() -> String {
+        """
+        async function startPreview() {
+          sendState('state', 'startPreview');
+          const vapConstructor = window.Vap && window.Vap.default;
+          const configParser = window.BandianVAPConfig;
+          if (typeof vapConstructor !== 'function' || !configParser) {
+            throw new Error('Tencent VAP Web 运行时未正确加载');
+          }
+          sendState('state', 'module-loaded');
+
+          const bytes = payloadBytes;
+          async function playStandardMP4() {
+            canvas.remove();
+            stage.classList.add('is-vap');
+            document.querySelector('.subtitle').textContent = '标准 MP4 视频预览（未检测到 Tencent VAP 配置）。';
+            const standardURL = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+            const video = document.createElement('video');
+            video.autoplay = true;
+            video.controls = true;
+            video.loop = true;
+            video.muted = true;
+            video.playsInline = true;
+            const loaded = new Promise((resolve, reject) => {
+              video.addEventListener('loadeddata', resolve, { once: true });
+              video.addEventListener('error', () => reject(new Error('MP4 视频解码失败')), { once: true });
+            });
+            video.src = standardURL;
+            stage.appendChild(video);
+            window.addEventListener('beforeunload', () => URL.revokeObjectURL(standardURL), { once: true });
+            await loaded;
+
+            const width = Number(video.videoWidth) || 0;
+            const height = Number(video.videoHeight) || 0;
+            updateMetrics({
+              width: width,
+              height: height,
+              fps: 0,
+              frames: 0,
+              estimatedRuntimeBytes: estimateVAPBytes({
+                width: width,
+                height: height,
+                videoWidth: width,
+                videoHeight: height,
+                payloadBytes: bytes.length
+              })
+            });
+            meta.textContent = `${width}×${height} · 标准 MP4`;
+            progress.textContent = '播放中';
+            await video.play();
+            sendState('state', 'standard-mp4-first-frame');
+            sendState('ready', 'mounted');
+          }
+
+          let config;
+          try {
+            config = configParser.extractConfiguration(bytes);
+          } catch (error) {
+            if (error && error.code === 'VAP_CONFIG_NOT_FOUND') {
+              await playStandardMP4();
+              return;
+            }
+            throw error;
+          }
+          const info = config.info;
+          sendState('state', `vapc-${info.w}x${info.h}-${info.fps}`);
+
+          canvas.remove();
+          stage.classList.add('is-vap');
+          const sourceURL = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+          const resourceOptions = configParser.makeResourceOptions(config);
+          let player = null;
+          let reportedFirstFrame = false;
+
+          function dispose() {
+            if (player && typeof player.destroy === 'function') {
+              player.destroy();
+            }
+            player = null;
+            URL.revokeObjectURL(sourceURL);
+          }
+          window.addEventListener('beforeunload', dispose, { once: true });
+
+          player = new vapConstructor();
+          player.play({
+            ...resourceOptions,
+            container: stage,
+            src: sourceURL,
+            config: config,
+            width: Number(info.w),
+            height: Number(info.h),
+            fps: Number(info.fps),
+            loop: true,
+            mute: true,
+            accurate: true,
+            type: 1,
+            onLoadError(error) {
+              showError(error || new Error('VAP MP4 视频解码失败'));
+            }
+          });
+
+          player.on('playing', () => {
+            sendState('state', 'player-started');
+          });
+          player.on('frame', (frameIndex) => {
+            const frame = Math.max(0, Number(frameIndex) || 0);
+            const totalFrames = Math.max(1, Number(info.f) || 1);
+            progress.textContent = `${Math.min(100, Math.round((frame / totalFrames) * 100))}%`;
+            if (!reportedFirstFrame) {
+              reportedFirstFrame = true;
+              sendState('state', 'first-frame');
+              sendState('ready', 'mounted');
+            }
+          });
+          player.on('ended', () => {
+            progress.textContent = '100%';
+          });
+
+          updateMetrics({
+            width: info.w,
+            height: info.h,
+            fps: info.fps,
+            frames: info.f,
+            estimatedRuntimeBytes: estimateVAPBytes({
+              width: info.w,
+              height: info.h,
+              videoWidth: info.videoW,
+              videoHeight: info.videoH,
+              payloadBytes: bytes.length,
+              resources: config.src.length
+            })
+          });
+          meta.textContent = `${info.w}×${info.h} · ${info.fps} FPS · ${info.f} 帧`;
+          progress.textContent = '播放中';
         }
         """
     }
