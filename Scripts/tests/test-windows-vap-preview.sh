@@ -45,6 +45,9 @@ done
 /usr/bin/grep -q 'vendor/vap.min.js' "$WEB_ROOT/vap-preview.html"
 /usr/bin/grep -q 'loop: true' "$WEB_ROOT/vap-renderer.js"
 /usr/bin/grep -q 'accurate: true' "$WEB_ROOT/vap-renderer.js"
+/usr/bin/grep -q 'showPlaybackWarning' "$WEB_ROOT/vap-renderer.js"
+/usr/bin/grep -q 'role="alert"' "$WEB_ROOT/vap-preview.html"
+/usr/bin/grep -q '.playback-warning' "$WEB_ROOT/shared-metrics.css"
 
 node --input-type=module --check < "$WEB_ROOT/vap-renderer.js"
 node "$ROOT_DIR/Scripts/tests/test-vap-mp4-parser.mjs" \

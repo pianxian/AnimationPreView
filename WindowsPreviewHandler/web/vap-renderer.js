@@ -102,7 +102,8 @@ import { estimateVAPBytes } from "./memory-estimator.js";
       accurate: true,
       type: 1,
       onLoadError(error) {
-        bridge.showError(error || new Error("VAP MP4 视频解码失败"));
+        dispose();
+        bridge.showPlaybackWarning(error || new Error("VAP MP4 视频解码失败"));
       }
     });
 
@@ -139,6 +140,6 @@ import { estimateVAPBytes } from "./memory-estimator.js";
     bridge.setProgress("播放中");
   } catch (error) {
     dispose();
-    bridge.showError(error);
+    bridge.showPlaybackWarning(error);
   }
 })();

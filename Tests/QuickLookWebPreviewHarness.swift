@@ -16,6 +16,7 @@ struct QuickLookWebPreviewHarness {
         var retainedWindows: [NSWindow] = []
         var retainedWebViews: [WKWebView] = []
         var retainedBridges: [PreviewWKWebViewBridge] = []
+        let expectsMP4Warning = ProcessInfo.processInfo.environment["EXPECT_MP4_WARNING"] == "1"
 
         for filePath in filePaths {
             let fileURL = URL(fileURLWithPath: filePath)
@@ -42,7 +43,30 @@ struct QuickLookWebPreviewHarness {
 
                 bridge.beginLoading()
                 webView.loadHTMLString(html, baseURL: baseURL)
-                try await bridge.waitUntilReady(timeoutNanoseconds: 20_000_000_000)
+                if expectsMP4Warning {
+                    var receivedFailure = false
+                    do {
+                        try await bridge.waitUntilReady(timeoutNanoseconds: 20_000_000_000)
+                    } catch {
+                        receivedFailure = true
+                    }
+                    guard receivedFailure else {
+                        throw SVGAQuickLookError.javaScript("Expected invalid MP4 playback to fail")
+                    }
+
+                    try await Task.sleep(nanoseconds: 100_000_000)
+                    let warningState = try await webView.evaluateJavaScript(
+                        "[String(document.getElementById('playbackWarning').hidden), document.getElementById('playbackWarningTitle').textContent, String(document.getElementById('playbackWarningMessage').textContent.length > 0), document.getElementById('meta').textContent, document.getElementById('progress').textContent].join('|')"
+                    ) as? String
+                    guard warningState == "false|MP4 无法播放|true|MP4 播放警告|无法播放" else {
+                        throw SVGAQuickLookError.javaScript("MP4 warning UI was not visible: \(warningState ?? "nil")")
+                    }
+
+                    print("PASS: \(fileURL.lastPathComponent) shows MP4 playback warning")
+                    fflush(stdout)
+                } else {
+                    try await bridge.waitUntilReady(timeoutNanoseconds: 20_000_000_000)
+                }
 
                 if let snapshotDirectory = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] {
                     try FileManager.default.createDirectory(
@@ -63,8 +87,10 @@ struct QuickLookWebPreviewHarness {
                     try pngData.write(to: snapshotURL)
                 }
 
-                print("PASS: \(fileURL.lastPathComponent) (\(format.displayName))")
-                fflush(stdout)
+                if !expectsMP4Warning {
+                    print("PASS: \(fileURL.lastPathComponent) (\(format.displayName))")
+                    fflush(stdout)
+                }
             } catch {
                 print("FAIL: \(fileURL.lastPathComponent): \(error.localizedDescription)")
                 fflush(stdout)

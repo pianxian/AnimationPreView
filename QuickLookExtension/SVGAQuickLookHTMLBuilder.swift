@@ -19,6 +19,7 @@ struct SVGAQuickLookHTMLBuilder {
         }
         let runtimeScriptTag = try runtimeScriptTag(for: format)
         let bootstrapScript = bootstrapScript(for: format)
+        let previewFailureHandler = format == .vap ? "showMP4Warning" : "showError"
 
         let html = """
         <!doctype html>
@@ -104,6 +105,50 @@ struct SVGAQuickLookHTMLBuilder {
               max-width: 100%;
               max-height: 100%;
             }
+            .stage.has-playback-warning canvas,
+            .stage.has-playback-warning video {
+              display: none !important;
+            }
+            .playback-warning[hidden] {
+              display: none;
+            }
+            .playback-warning {
+              display: grid;
+              grid-template-columns: 36px minmax(0, 1fr);
+              gap: 14px;
+              width: min(520px, calc(100% - 48px));
+              padding: 18px;
+              border: 1px solid rgba(251, 191, 36, 0.58);
+              border-radius: 8px;
+              background: rgba(69, 48, 8, 0.94);
+              color: #fef3c7;
+              box-sizing: border-box;
+            }
+            .playback-warning-icon {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 34px;
+              height: 34px;
+              border: 2px solid #fbbf24;
+              border-radius: 50%;
+              color: #fbbf24;
+              font-size: 22px;
+              font-weight: 800;
+            }
+            .playback-warning-title {
+              margin: 0;
+              color: #fffbeb;
+              font-size: 16px;
+              font-weight: 700;
+            }
+            .playback-warning-message {
+              margin: 6px 0 0;
+              color: #fde68a;
+              font-size: 13px;
+              line-height: 1.5;
+              overflow-wrap: anywhere;
+            }
             .footer {
               display: flex;
               justify-content: space-between;
@@ -119,6 +164,10 @@ struct SVGAQuickLookHTMLBuilder {
             .pill.is-error {
               background: rgba(255, 94, 94, 0.18);
               color: #ffd3d3;
+            }
+            .pill.is-warning {
+              background: rgba(251, 191, 36, 0.18);
+              color: #fef3c7;
             }
           </style>
         </head>
@@ -136,6 +185,13 @@ struct SVGAQuickLookHTMLBuilder {
             <div class="stage-wrap">
               <div class="stage" id="stage">
                 <canvas id="canvas"></canvas>
+                <div class="playback-warning" id="playbackWarning" role="alert" aria-live="assertive" hidden>
+                  <div class="playback-warning-icon" aria-hidden="true">!</div>
+                  <div>
+                    <p class="playback-warning-title" id="playbackWarningTitle">MP4 无法播放</p>
+                    <p class="playback-warning-message" id="playbackWarningMessage"></p>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="footer">
@@ -153,6 +209,8 @@ struct SVGAQuickLookHTMLBuilder {
             const metricSize = document.getElementById('metricSize');
             const metricFPS = document.getElementById('metricFPS');
             const metricMemory = document.getElementById('metricMemory');
+            const playbackWarning = document.getElementById('playbackWarning');
+            const playbackWarningMessage = document.getElementById('playbackWarningMessage');
             const consoleProxy = window.console || {
               log() {},
               info() {},
@@ -306,20 +364,37 @@ struct SVGAQuickLookHTMLBuilder {
               sendState('error', detail);
             }
 
+            function showMP4Warning(error) {
+              if (stage.classList.contains('has-playback-warning')) {
+                return;
+              }
+              const detail = error && error.message ? error.message : String(error || '未知错误');
+              stage.classList.add('has-playback-warning');
+              playbackWarningMessage.textContent = `文件可能已损坏、编码不受支持，或 VAP 元数据无效。错误详情：${detail}`;
+              playbackWarning.hidden = false;
+              meta.textContent = 'MP4 播放警告';
+              progress.textContent = '无法播放';
+              meta.classList.add('is-warning');
+              progress.classList.add('is-warning');
+              sendState('error', `MP4 playback failed: ${detail}`);
+            }
+
+            const reportPreviewFailure = \(previewFailureHandler);
+
             window.addEventListener('error', (event) => {
               const line = event && event.lineno ? ' line:' + event.lineno : '';
               const column = event && event.colno ? ' col:' + event.colno : '';
               const message = event && event.message ? event.message + line + column : '未知脚本错误';
-              showError(event.error || message);
+              reportPreviewFailure(event.error || message);
             });
 
             window.addEventListener('unhandledrejection', (event) => {
-              showError(event.reason || 'Promise 未处理异常');
+              reportPreviewFailure(event.reason || 'Promise 未处理异常');
             });
 
             \(bootstrapScript)
 
-            startPreview().catch(showError);
+            startPreview().catch(reportPreviewFailure);
           </script>
         </body>
         </html>
@@ -620,7 +695,8 @@ struct SVGAQuickLookHTMLBuilder {
             accurate: true,
             type: 1,
             onLoadError(error) {
-              showError(error || new Error('VAP MP4 视频解码失败'));
+              dispose();
+              reportPreviewFailure(error || new Error('VAP MP4 视频解码失败'));
             }
           });
 

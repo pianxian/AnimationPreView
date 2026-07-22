@@ -79,6 +79,56 @@ canvas {
   max-height: 100%;
 }
 
+.stage.has-playback-warning canvas,
+.stage.has-playback-warning video {
+  display: none !important;
+}
+
+.playback-warning[hidden] {
+  display: none;
+}
+
+.playback-warning {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  width: min(520px, calc(100% - 48px));
+  padding: 18px;
+  border: 1px solid rgba(251, 191, 36, 0.58);
+  border-radius: 8px;
+  background: rgba(69, 48, 8, 0.94);
+  color: #fef3c7;
+  box-sizing: border-box;
+}
+
+.playback-warning-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #fbbf24;
+  border-radius: 50%;
+  color: #fbbf24;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.playback-warning-title {
+  margin: 0;
+  color: #fffbeb;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.playback-warning-message {
+  margin: 6px 0 0;
+  color: #fde68a;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .footer {
   display: flex;
   justify-content: space-between;
@@ -101,4 +151,9 @@ canvas {
 .pill.is-error {
   background: rgba(255, 94, 94, 0.18);
   color: #ffd3d3;
+}
+
+.pill.is-warning {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fef3c7;
 }

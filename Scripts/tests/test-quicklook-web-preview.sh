@@ -14,6 +14,7 @@ SVGA_SAMPLE="${1:-$(find "$ASSET_ROOT" -type f -iname '*.svga' | sort | head -1)
 PAG_SAMPLE="${2:-$(find "$ASSET_ROOT" -type f -iname '*.pag' | sort | head -1)}"
 VAP_SAMPLE="${3:-$ROOT_DIR/Tests/Fixtures/vapx-h264.mp4}"
 STANDARD_MP4_SAMPLE="$BUILD_DIR/standard-mp4-fallback.mp4"
+INVALID_MP4_SAMPLE="$BUILD_DIR/invalid-standard-mp4.mp4"
 
 if [[ -z "$SVGA_SAMPLE" || ! -f "$SVGA_SAMPLE" ]]; then
   echo "FAIL: no .svga sample found under $ASSET_ROOT" >&2
@@ -45,6 +46,11 @@ VAP_SOURCE="$VAP_SAMPLE" STANDARD_DEST="$STANDARD_MP4_SAMPLE" node -e '
   fs.writeFileSync(process.env.STANDARD_DEST, bytes);
 '
 
+INVALID_DEST="$INVALID_MP4_SAMPLE" node -e '
+  const fs = require("node:fs");
+  fs.writeFileSync(process.env.INVALID_DEST, Buffer.from([0, 0, 0, 8, 0x66, 0x72, 0x65, 0x65]));
+'
+
 swiftc \
   "$ROOT_DIR/QuickLookExtension/PreviewFormat.swift" \
   "$ROOT_DIR/QuickLookExtension/SVGAQuickLookError.swift" \
@@ -58,3 +64,5 @@ swiftc \
   "$PAG_SAMPLE" \
   "$VAP_SAMPLE" \
   "$STANDARD_MP4_SAMPLE"
+
+EXPECT_MP4_WARNING=1 "$BUILD_DIR/QuickLookWebPreviewHarness" "$INVALID_MP4_SAMPLE"

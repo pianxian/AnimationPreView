@@ -17,7 +17,15 @@
     </div>
   </div>
   <div class="stage-wrap">
-    <div class="stage vap-stage" id="stage"></div>
+    <div class="stage vap-stage" id="stage">
+      <div class="playback-warning" id="playbackWarning" role="alert" aria-live="assertive" hidden>
+        <div class="playback-warning-icon" aria-hidden="true">!</div>
+        <div>
+          <p class="playback-warning-title" id="playbackWarningTitle">MP4 无法播放</p>
+          <p class="playback-warning-message" id="playbackWarningMessage"></p>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="footer">
     <div class="pill" id="meta">等待文件...</div>
