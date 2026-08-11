@@ -123,7 +123,7 @@ function appWindow(sample, options = {}) {
     <section class="mac-window app-window ${drop ? "is-drop" : ""}">
       <div class="titlebar">
         <div class="traffic"><span></span><span></span><span></span></div>
-        <div class="titlebar-title">Animation Preview</div>
+        <div class="titlebar-title">SVGA &amp; PAG PreView</div>
         <div class="toolbar-icons">
           <div class="tool-icon folder"></div>
           <div class="tool-icon reveal"></div>
@@ -135,7 +135,7 @@ function appWindow(sample, options = {}) {
           <div class="brand-row">
             <img src="data:image/png;base64,${iconData}" alt="">
             <div>
-              <h3>Animation Preview</h3>
+              <h3>SVGA &amp; PAG PreView</h3>
               <p>SVGA + PAG</p>
             </div>
           </div>
@@ -828,7 +828,7 @@ function scene(spec) {
           <div class="app-badge">
             <img src="data:image/png;base64,${iconData}" alt="">
             <div>
-              <strong>Animation Preview</strong>
+              <strong>SVGA &amp; PAG PreView</strong>
               <span>macOS · SVGA + PAG</span>
             </div>
           </div>

@@ -7,7 +7,7 @@ final class HostWindowController: NSWindowController {
     init(model: HostPreviewModel) {
         let hostingController = NSHostingController(rootView: SVGAPreviewHostView(model: model))
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "Animation Preview"
+        window.title = HostStrings.appName
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 980, height: 680))
         window.minSize = NSSize(width: 760, height: 520)
@@ -91,20 +91,36 @@ final class HostApplicationDelegate: NSObject, NSApplicationDelegate {
     private func installMainMenu(on application: NSApplication) {
         let mainMenu = NSMenu()
 
-        let applicationMenuItem = NSMenuItem()
+        let applicationMenuItem = NSMenuItem(title: HostStrings.appName, action: nil, keyEquivalent: "")
         mainMenu.addItem(applicationMenuItem)
-        let applicationMenu = NSMenu(title: "Animation Preview")
-        applicationMenu.addItem(withTitle: "关于 Animation Preview", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let applicationMenu = NSMenu(title: HostStrings.appName)
+        applicationMenu.addItem(
+            withTitle: HostStrings.about,
+            action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+            keyEquivalent: ""
+        )
         applicationMenu.addItem(.separator())
-        applicationMenu.addItem(withTitle: "退出 Animation Preview", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        applicationMenu.addItem(
+            withTitle: HostStrings.quit,
+            action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q"
+        )
         applicationMenuItem.submenu = applicationMenu
 
-        let fileMenuItem = NSMenuItem()
+        let fileMenuItem = NSMenuItem(title: HostStrings.fileMenu, action: nil, keyEquivalent: "")
         mainMenu.addItem(fileMenuItem)
-        let fileMenu = NSMenu(title: "文件")
-        let openItem = fileMenu.addItem(withTitle: "打开...", action: #selector(openDocument(_:)), keyEquivalent: "o")
+        let fileMenu = NSMenu(title: HostStrings.fileMenu)
+        let openItem = fileMenu.addItem(
+            withTitle: HostStrings.openMenu,
+            action: #selector(openDocument(_:)),
+            keyEquivalent: "o"
+        )
         openItem.target = self
-        fileMenu.addItem(withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        fileMenu.addItem(
+            withTitle: HostStrings.closeWindow,
+            action: #selector(NSWindow.performClose(_:)),
+            keyEquivalent: "w"
+        )
         fileMenuItem.submenu = fileMenu
 
         application.mainMenu = mainMenu

@@ -24,9 +24,9 @@ for dsym in "${dsyms[@]}"; do
 done
 
 expected_binaries=(
-  "$ARCHIVE_PATH/Products/Applications/svgapreView.app/Contents/MacOS/svgapreView"
-  "$ARCHIVE_PATH/Products/Applications/svgapreView.app/Contents/PlugIns/SVGAPreviewExtension.appex/Contents/MacOS/SVGAPreviewExtension"
-  "$ARCHIVE_PATH/Products/Applications/svgapreView.app/Contents/PlugIns/SVGAPreviewExtension.appex/Contents/Frameworks/libpag.framework/Versions/A/libpag"
+  "$ARCHIVE_PATH/Products/Applications/SVGA & PAG PreView.app/Contents/MacOS/SVGA & PAG PreView"
+  "$ARCHIVE_PATH/Products/Applications/SVGA & PAG PreView.app/Contents/PlugIns/SVGAPreviewExtension.appex/Contents/MacOS/SVGAPreviewExtension"
+  "$ARCHIVE_PATH/Products/Applications/SVGA & PAG PreView.app/Contents/PlugIns/SVGAPreviewExtension.appex/Contents/Frameworks/libpag.framework/Versions/A/libpag"
 )
 
 for binary in "${expected_binaries[@]}"; do

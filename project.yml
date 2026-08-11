@@ -9,7 +9,7 @@ settings:
     # Use the checked-in plists so Quick Look metadata and versions stay stable.
     GENERATE_INFOPLIST_FILE: NO
     MARKETING_VERSION: 1.0
-    CURRENT_PROJECT_VERSION: 2
+    CURRENT_PROJECT_VERSION: 3
     DEVELOPMENT_TEAM: ""
     ARCHS: arm64
     SUPPORTS_MACCATALYST: NO
@@ -21,6 +21,7 @@ targets:
       - path: HostApp
     settings:
       base:
+        PRODUCT_NAME: "SVGA & PAG PreView"
         PRODUCT_BUNDLE_IDENTIFIER: com.svgapag.preView
         INFOPLIST_FILE: HostApp/Info.plist
         # The Quick Look host app must also be sandboxed or PlugInKit rejects the embedded appex.

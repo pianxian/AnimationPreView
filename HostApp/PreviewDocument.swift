@@ -16,9 +16,9 @@ enum PreviewDocumentError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedFormat(let fileExtension):
-            return "不支持 .\(fileExtension.isEmpty ? "未知" : fileExtension) 文件"
+            return HostStrings.unsupportedFormat(fileExtension)
         case .unreadableFile:
-            return "无法读取这个文件"
+            return HostStrings.unreadableFile
         }
     }
 }

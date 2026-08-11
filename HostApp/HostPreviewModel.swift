@@ -22,7 +22,7 @@ final class HostPreviewModel: ObservableObject {
         ]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.prompt = "打开"
+        panel.prompt = HostStrings.panelOpen
 
         let completionHandler: (NSApplication.ModalResponse) -> Void = { [weak self, weak panel] response in
             guard response == .OK, let url = panel?.url else {

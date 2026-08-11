@@ -38,6 +38,7 @@ fi
 /usr/bin/grep -q 'init(model: HostPreviewModel)' "$ROOT_DIR/HostApp/SVGAPreviewHostView.swift"
 
 swiftc \
+  "$ROOT_DIR/HostApp/HostStrings.swift" \
   "$ROOT_DIR/HostApp/PreviewDocument.swift" \
   "$ROOT_DIR/Tests/HostPreviewModelTests.swift" \
   -o "$BUILD_DIR/HostPreviewModelTests"

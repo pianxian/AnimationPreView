@@ -6,11 +6,17 @@ final class NativePAGPreviewView: NSView {
 
     private let rootStackView = NSStackView()
     private let titleLabel = NSTextField(labelWithString: "")
-    private let subtitleLabel = NSTextField(labelWithString: "Quick Look PAG 预览，空格即可查看动画。")
-    private let metricSizeLabel = NativePAGPreviewView.makeMetricLabel(text: "尺寸: 解析中")
-    private let metricFPSLabel = NativePAGPreviewView.makeMetricLabel(text: "帧率: 解析中")
-    private let metricMemoryLabel = NativePAGPreviewView.makeMetricLabel(text: "预估内存: 解析中")
-    private let metaLabel = NativePAGPreviewView.makeFooterLabel(text: "正在解析…")
+    private let subtitleLabel = NSTextField(labelWithString: QuickLookStrings.pagSubtitle)
+    private let metricSizeLabel = NativePAGPreviewView.makeMetricLabel(
+        text: "\(QuickLookStrings.size): \(QuickLookStrings.parsing)"
+    )
+    private let metricFPSLabel = NativePAGPreviewView.makeMetricLabel(
+        text: "\(QuickLookStrings.frameRate): \(QuickLookStrings.parsing)"
+    )
+    private let metricMemoryLabel = NativePAGPreviewView.makeMetricLabel(
+        text: "\(QuickLookStrings.estimatedMemory): \(QuickLookStrings.parsing)"
+    )
+    private let metaLabel = NativePAGPreviewView.makeFooterLabel(text: QuickLookStrings.parsing)
     private let progressLabel = NativePAGPreviewView.makeFooterLabel(text: "0%")
     private let metricsRow = NSStackView()
     private let footerRow = NSStackView()
@@ -43,15 +49,15 @@ final class NativePAGPreviewView: NSView {
 
     func configure(fileURL: URL) {
         titleLabel.stringValue = fileURL.lastPathComponent
-        progressLabel.stringValue = "解析中"
-        metaLabel.stringValue = "正在解析…"
+        progressLabel.stringValue = QuickLookStrings.parsing
+        metaLabel.stringValue = QuickLookStrings.parsing
         resetMetrics()
         logger.notice("Configuring native PAG preview for \(fileURL.lastPathComponent, privacy: .public)")
 
         #if canImport(libpag)
         renderWithNativePAG(fileURL: fileURL)
         #else
-        showError("当前构建未接入原生 libpag framework。")
+        showError(QuickLookStrings.nativePAGUnavailable)
         #endif
     }
 
@@ -155,7 +161,7 @@ final class NativePAGPreviewView: NSView {
     }
 
     private func showError(_ message: String) {
-        metaLabel.stringValue = "预览失败"
+        metaLabel.stringValue = QuickLookStrings.previewFailed
         progressLabel.stringValue = message
         logger.error("Native PAG error: \(message, privacy: .public)")
         pagViewContainer?.removeFromSuperview()
@@ -178,9 +184,9 @@ final class NativePAGPreviewView: NSView {
     }
 
     private func resetMetrics() {
-        metricSizeLabel.stringValue = "尺寸: 解析中"
-        metricFPSLabel.stringValue = "帧率: 解析中"
-        metricMemoryLabel.stringValue = "预估内存: 解析中"
+        metricSizeLabel.stringValue = "\(QuickLookStrings.size): \(QuickLookStrings.parsing)"
+        metricFPSLabel.stringValue = "\(QuickLookStrings.frameRate): \(QuickLookStrings.parsing)"
+        metricMemoryLabel.stringValue = "\(QuickLookStrings.estimatedMemory): \(QuickLookStrings.parsing)"
     }
 
     private func updateLayoutForCurrentBounds() {
@@ -222,7 +228,7 @@ extension NativePAGPreviewView: PAGViewListener {
         layoutSubtreeIfNeeded()
 
         guard let pagFile = PAGFile.load(fileURL.path) else {
-            showError("PAG 文件解析失败。")
+            showError(QuickLookStrings.pagParseFailed)
             return
         }
 
@@ -260,11 +266,11 @@ extension NativePAGPreviewView: PAGViewListener {
             hasVideo: pagFile.numVideos() > 0
         )
 
-        metricSizeLabel.stringValue = "尺寸: \(width)×\(height)"
-        metricFPSLabel.stringValue = "帧率: \(Int(frameRate.rounded())) FPS / \(frames) 帧"
-        metricMemoryLabel.stringValue = "预估内存: \(formatBytes(estimatedRuntimeBytes))"
-        metaLabel.stringValue = "\(width)×\(height) · \(Int(frameRate.rounded())) FPS · \(frames) 帧"
-        progressLabel.stringValue = "播放中"
+        metricSizeLabel.stringValue = "\(QuickLookStrings.size): \(width)×\(height)"
+        metricFPSLabel.stringValue = "\(QuickLookStrings.frameRate): \(Int(frameRate.rounded())) FPS / \(frames) \(QuickLookStrings.frames)"
+        metricMemoryLabel.stringValue = "\(QuickLookStrings.estimatedMemory): \(formatBytes(estimatedRuntimeBytes))"
+        metaLabel.stringValue = "\(width)×\(height) · \(Int(frameRate.rounded())) FPS · \(frames) \(QuickLookStrings.frames)"
+        progressLabel.stringValue = QuickLookStrings.playing
 
         logger.notice("Native PAG loaded: \(width, privacy: .public)x\(height, privacy: .public) @ \(Int(frameRate.rounded()), privacy: .public)fps")
         stageView.layoutSubtreeIfNeeded()
@@ -277,7 +283,7 @@ extension NativePAGPreviewView: PAGViewListener {
     }
 
     func onAnimationUpdate(_ pagView: PAGView!) {
-        progressLabel.stringValue = "播放中"
+        progressLabel.stringValue = QuickLookStrings.playing
     }
 
     func onAnimationEnd(_ pagView: PAGView!) {

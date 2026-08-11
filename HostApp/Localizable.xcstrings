@@ -1,0 +1,156 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "alert.openFailed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unable to Open File" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法打开文件" } }
+      }
+    },
+    "app.name" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SVGA & PAG PreView" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "SVGA & PAG PreView" } }
+      }
+    },
+    "common.ok" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "好" } }
+      }
+    },
+    "empty.chooseFile" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose File" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "选择文件" } }
+      }
+    },
+    "empty.noFile" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No File Open" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未打开文件" } }
+      }
+    },
+    "empty.openPrompt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open an SVGA or PAG file" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 SVGA 或 PAG 文件" } }
+      }
+    },
+    "error.unknown" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unknown error" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未知错误" } }
+      }
+    },
+    "error.unknownExtension" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "unknown" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未知" } }
+      }
+    },
+    "error.unreadableFile" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This file cannot be read." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取这个文件。" } }
+      }
+    },
+    "error.unsupportedFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The .%@ file format is not supported." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不支持 .%@ 文件。" } }
+      }
+    },
+    "inspector.supportedFormats" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SVGA + PAG" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "SVGA + PAG" } }
+      }
+    },
+    "menu.about" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "About %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关于 %@" } }
+      }
+    },
+    "menu.closeWindow" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close Window" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭窗口" } }
+      }
+    },
+    "menu.file" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "File" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件" } }
+      }
+    },
+    "menu.open" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open..." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开..." } }
+      }
+    },
+    "menu.quit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quit %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出 %@" } }
+      }
+    },
+    "metadata.format" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Format" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "格式" } }
+      }
+    },
+    "metadata.modified" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Modified" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "修改时间" } }
+      }
+    },
+    "metadata.size" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Size" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大小" } }
+      }
+    },
+    "panel.open" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开" } }
+      }
+    },
+    "toolbar.close" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭" } }
+      }
+    },
+    "toolbar.close.help" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close the current file" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭当前文件" } }
+      }
+    },
+    "toolbar.open" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开" } }
+      }
+    },
+    "toolbar.open.help" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open an animation file" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开动画文件" } }
+      }
+    },
+    "toolbar.reveal" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show in Finder" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在 Finder 中显示" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

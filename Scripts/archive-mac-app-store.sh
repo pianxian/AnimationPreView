@@ -20,7 +20,7 @@ xcodebuild \
   CODE_SIGN_STYLE=Automatic \
   archive
 
-APP_PATH="$ARCHIVE_PATH/Products/Applications/svgapreView.app"
+APP_PATH="$ARCHIVE_PATH/Products/Applications/SVGA & PAG PreView.app"
 EXTENSION_PATH="$APP_PATH/Contents/PlugIns/SVGAPreviewExtension.appex"
 LIBPAG_BINARY="$EXTENSION_PATH/Contents/Frameworks/libpag.framework/Versions/A/libpag"
 

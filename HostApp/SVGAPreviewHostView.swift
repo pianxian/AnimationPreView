@@ -22,20 +22,20 @@ struct SVGAPreviewHostView: View {
         .toolbar {
             ToolbarItemGroup {
                 Button(action: model.openDocumentPicker) {
-                    Label("打开", systemImage: "folder")
+                    Label(HostStrings.open, systemImage: "folder")
                 }
-                .help("打开动画文件")
+                .help(Text(verbatim: HostStrings.openHelp))
 
                 Button(action: model.revealInFinder) {
-                    Label("在 Finder 中显示", systemImage: "arrow.forward.square")
+                    Label(HostStrings.reveal, systemImage: "arrow.forward.square")
                 }
-                .help("在 Finder 中显示")
+                .help(Text(verbatim: HostStrings.reveal))
                 .disabled(model.document == nil)
 
                 Button(action: model.closeDocument) {
-                    Label("关闭", systemImage: "xmark")
+                    Label(HostStrings.close, systemImage: "xmark")
                 }
-                .help("关闭当前文件")
+                .help(Text(verbatim: HostStrings.closeHelp))
                 .disabled(model.document == nil)
             }
         }
@@ -44,21 +44,21 @@ struct SVGAPreviewHostView: View {
             isTargeted: $model.isDropTarget,
             perform: model.acceptDrop
         )
-        .alert("无法打开文件", isPresented: errorBinding) {
-            Button("好", role: .cancel) {
+        .alert(HostStrings.openFailed, isPresented: errorBinding) {
+            Button(HostStrings.ok, role: .cancel) {
                 model.errorMessage = nil
             }
         } message: {
-            Text(model.errorMessage ?? "未知错误")
+            Text(verbatim: model.errorMessage ?? HostStrings.unknownError)
         }
     }
 
     private var inspector: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
-                Label("Animation Preview", systemImage: "play.square.stack")
+                Label(HostStrings.appName, systemImage: "play.square.stack")
                     .font(.headline)
-                Text("SVGA + PAG")
+                Text(verbatim: HostStrings.supportedFormats)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -68,13 +68,13 @@ struct SVGAPreviewHostView: View {
 
             if let document = model.document {
                 VStack(alignment: .leading, spacing: 18) {
-                    metadataRow("格式", value: document.format.displayName)
-                    metadataRow("大小", value: ByteCountFormatter.string(
+                    metadataRow(HostStrings.format, value: document.format.displayName)
+                    metadataRow(HostStrings.size, value: ByteCountFormatter.string(
                         fromByteCount: Int64(document.fileSize),
                         countStyle: .file
                     ))
                     if let modificationDate = document.modificationDate {
-                        metadataRow("修改时间", value: modificationDate.formatted(
+                        metadataRow(HostStrings.modified, value: modificationDate.formatted(
                             date: .abbreviated,
                             time: .shortened
                         ))
@@ -89,7 +89,7 @@ struct SVGAPreviewHostView: View {
                 }
                 .padding(20)
             } else {
-                Text("未打开文件")
+                Text(verbatim: HostStrings.noFile)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(20)
@@ -112,9 +112,11 @@ struct SVGAPreviewHostView: View {
                     Image(systemName: "doc.badge.plus")
                         .font(.system(size: 42, weight: .regular))
                         .foregroundStyle(.secondary)
-                    Text("打开 SVGA 或 PAG 文件")
+                    Text(verbatim: HostStrings.openPrompt)
                         .font(.title3.weight(.semibold))
-                    Button("选择文件", action: model.openDocumentPicker)
+                    Button(action: model.openDocumentPicker) {
+                        Text(verbatim: HostStrings.chooseFile)
+                    }
                         .buttonStyle(.borderedProminent)
                 }
             }
@@ -141,7 +143,7 @@ struct SVGAPreviewHostView: View {
 
     private func metadataRow(_ label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label)
+            Text(verbatim: label)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(value)

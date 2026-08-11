@@ -35,6 +35,9 @@
 		A10000000000000000000008 /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FAE88F7D8CFF5452742ADA25 /* Quartz.framework */; };
 		A10000000000000000000009 /* libpag-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000019 /* libpag-LICENSE.txt */; };
 		A1000000000000000000000A /* SVGAPlayer-Web-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001A /* SVGAPlayer-Web-LICENSE.txt */; };
+		A30000000000000000000002 /* HostStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000001 /* HostStrings.swift */; };
+		A30000000000000000000004 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000003 /* Localizable.xcstrings */; };
+		A30000000000000000000006 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000005 /* Localizable.xcstrings */; };
 		B2544E4AA282055F885CFECA /* index.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 5775A06D3342F30112A6F861 /* index.min.js */; };
 		DCC594F6C929173836D5233B /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D03C9504F23B5ACF8B82382A /* WebKit.framework */; };
 /* End PBXBuildFile section */
@@ -75,7 +78,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		123388614FECFAC9269BEB5D /* svgapreView.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = svgapreView.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		123388614FECFAC9269BEB5D /* SVGA & PAG PreView.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SVGA & PAG PreView.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		13346A29B8AFC8470E12FEE2 /* SVGAQuickLookHTMLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAQuickLookHTMLBuilder.swift; sourceTree = "<group>"; };
 		17C7E3F82C1E4A4F9A3F0021 /* PreviewWKWebViewBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewWKWebViewBridge.swift; sourceTree = "<group>"; };
 		17C7E3FA2C1E4A659A3F0021 /* PreviewContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewContainerView.swift; sourceTree = "<group>"; };
@@ -101,6 +104,9 @@
 		A10000000000000000000018 /* SVGAPreviewExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SVGAPreviewExtension.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000019 /* libpag-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "libpag-LICENSE.txt"; sourceTree = "<group>"; };
 		A1000000000000000000001A /* SVGAPlayer-Web-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "SVGAPlayer-Web-LICENSE.txt"; sourceTree = "<group>"; };
+		A30000000000000000000001 /* HostStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostStrings.swift; sourceTree = "<group>"; };
+		A30000000000000000000003 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		A30000000000000000000005 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		ABD4BF6E43DC21CE7919EFD6 /* SVGAPreviewExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SVGAPreviewExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEF0A9F52C5E99CBE762FD5C /* SVGAQuickLookError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGAQuickLookError.swift; sourceTree = "<group>"; };
 		D03C9504F23B5ACF8B82382A /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = WebKit.framework; sourceTree = "<group>"; };
@@ -150,7 +156,9 @@
 				A10000000000000000000014 /* Assets.xcassets */,
 				94C2BE9A8A00594400BA0F06 /* FontUtility.swift */,
 				D364976406720FE39F92BF3D /* Info.plist */,
+				A30000000000000000000003 /* Localizable.xcstrings */,
 				A10000000000000000000017 /* svgapreView.entitlements */,
+				A30000000000000000000001 /* HostStrings.swift */,
 				6F86731A6C048E91CED75476 /* SVGAPreviewHostApp.swift */,
 				5FAF1E4554EBF9383F180049 /* SVGAPreviewHostView.swift */,
 				A10000000000000000000012 /* HostPreviewModel.swift */,
@@ -163,7 +171,7 @@
 		8161F18E8D81DD209D5409C1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				123388614FECFAC9269BEB5D /* svgapreView.app */,
+				123388614FECFAC9269BEB5D /* SVGA & PAG PreView.app */,
 				ABD4BF6E43DC21CE7919EFD6 /* SVGAPreviewExtension.appex */,
 			);
 			name = Products;
@@ -210,6 +218,7 @@
 			isa = PBXGroup;
 			children = (
 				D17B7B228C2C3E57B7C89D23 /* Info.plist */,
+				A30000000000000000000005 /* Localizable.xcstrings */,
 				A10000000000000000000018 /* SVGAPreviewExtension.entitlements */,
 				1B4F8E7C9A0D422E90010000 /* FontUtility.swift */,
 				6B1D9A9C2EAB4B3400A1C000 /* NativePAGPreviewView.swift */,
@@ -267,8 +276,8 @@
 			name = svgapreView;
 			packageProductDependencies = (
 			);
-			productName = svgapreView;
-			productReference = 123388614FECFAC9269BEB5D /* svgapreView.app */;
+			productName = "SVGA & PAG PreView";
+			productReference = 123388614FECFAC9269BEB5D /* SVGA & PAG PreView.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -286,6 +295,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = 0B074A326B1F8364FEAF7F22;
 			minimizedProjectReferenceProxies = 1;
@@ -306,6 +316,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000004 /* Assets.xcassets in Resources */,
+				A30000000000000000000004 /* Localizable.xcstrings in Resources */,
 				A10000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */,
 				A10000000000000000000007 /* ThirdPartyNotices.md in Resources */,
 				A10000000000000000000009 /* libpag-LICENSE.txt in Resources */,
@@ -318,6 +329,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B2544E4AA282055F885CFECA /* index.min.js in Resources */,
+				A30000000000000000000006 /* Localizable.xcstrings in Resources */,
 				6E8A4D6B8C1F4E0993A50005 /* libpag.min.js in Resources */,
 				6E8A4D6B8C1F4E0993A50006 /* libpag.wasm in Resources */,
 				A10000000000000000000006 /* PrivacyInfo.xcprivacy in Resources */,
@@ -390,6 +402,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A30000000000000000000002 /* HostStrings.swift in Sources */,
 				52EC0EEC4775AF1719F5048D /* FontUtility.swift in Sources */,
 				2A095E1A1A3C4BD71F3F26CB /* SVGAPreviewHostApp.swift in Sources */,
 				356D827F780FE36E829E081A /* SVGAPreviewHostView.swift in Sources */,
@@ -448,7 +461,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = Q9PQBDZ44D;
 				ENABLE_APP_SANDBOX = YES;
 				INFOPLIST_FILE = HostApp/Info.plist;
@@ -457,6 +470,7 @@
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.svgapag.preView;
+				PRODUCT_NAME = "SVGA & PAG PreView";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 			};
@@ -497,7 +511,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -540,7 +554,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = Q9PQBDZ44D;
 				ENABLE_APP_SANDBOX = YES;
 				INFOPLIST_FILE = HostApp/Info.plist;
@@ -549,6 +563,7 @@
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.svgapag.preView;
+				PRODUCT_NAME = "SVGA & PAG PreView";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 			};
@@ -618,7 +633,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;

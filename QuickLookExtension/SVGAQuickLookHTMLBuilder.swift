@@ -5,18 +5,33 @@ struct SVGAQuickLookHTMLBuilder {
         // Embed the archive directly in HTML so the bundled Web player can parse it without extra file coordination.
         let fileData = try Data(contentsOf: fileURL)
         let encodedData = fileData.base64EncodedString()
-        let escapedName = fileURL.lastPathComponent
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "'", with: "\\'")
+        let escapedName = htmlEscaped(fileURL.lastPathComponent)
         let subtitle = format == .svga
-            ? "Quick Look SVGA 预览，空格即可查看动画。"
-            : "Quick Look PAG 预览，空格即可查看动画。"
+            ? QuickLookStrings.svgaSubtitle
+            : QuickLookStrings.pagSubtitle
+        let localizedValues = [
+            "estimatedMemory": QuickLookStrings.estimatedMemory,
+            "frameRate": QuickLookStrings.frameRate,
+            "frames": QuickLookStrings.frames,
+            "pagParseFailed": QuickLookStrings.pagParseFailed,
+            "pagRuntimeUnavailable": QuickLookStrings.pagRuntimeUnavailable,
+            "parsing": QuickLookStrings.parsing,
+            "playing": QuickLookStrings.playing,
+            "previewFailed": QuickLookStrings.previewFailed,
+            "size": QuickLookStrings.size,
+            "svgaRuntimeUnavailable": QuickLookStrings.svgaRuntimeUnavailable,
+            "unhandledPromise": QuickLookStrings.unhandledPromise,
+            "unknownScriptError": QuickLookStrings.unknownScriptError
+        ]
+        let localizedData = try JSONSerialization.data(withJSONObject: localizedValues, options: [.sortedKeys])
+        let localizedJSON = String(decoding: localizedData, as: UTF8.self)
+        let languageCode = Bundle.main.preferredLocalizations.first ?? "en"
         let runtimeScriptTag = try runtimeScriptTag(for: format)
         let bootstrapScript = bootstrapScript(for: format)
 
         let html = """
         <!doctype html>
-        <html lang="zh-CN">
+        <html lang="\(htmlEscaped(languageCode))">
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -108,11 +123,11 @@ struct SVGAQuickLookHTMLBuilder {
           <div class="layout">
             <div class="header">
               <h1 class="title">\(escapedName)</h1>
-              <p class="subtitle">\(subtitle)</p>
+              <p class="subtitle">\(htmlEscaped(subtitle))</p>
               <div class="metrics">
-                <div class="metric" id="metricSize">尺寸: 解析中</div>
-                <div class="metric" id="metricFPS">帧率: 解析中</div>
-                <div class="metric" id="metricMemory">预估内存: 解析中</div>
+                <div class="metric" id="metricSize">\(htmlEscaped("\(QuickLookStrings.size): \(QuickLookStrings.parsing)"))</div>
+                <div class="metric" id="metricFPS">\(htmlEscaped("\(QuickLookStrings.frameRate): \(QuickLookStrings.parsing)"))</div>
+                <div class="metric" id="metricMemory">\(htmlEscaped("\(QuickLookStrings.estimatedMemory): \(QuickLookStrings.parsing)"))</div>
               </div>
             </div>
             <div class="stage-wrap">
@@ -121,12 +136,13 @@ struct SVGAQuickLookHTMLBuilder {
               </div>
             </div>
             <div class="footer">
-              <div class="pill" id="meta">正在解析…</div>
+              <div class="pill" id="meta">\(htmlEscaped(QuickLookStrings.parsing))</div>
               <div class="pill" id="progress">0%</div>
             </div>
           </div>
           \(runtimeScriptTag)
           <script>
+            const strings = \(localizedJSON);
             const payload = '\(encodedData)';
             const canvas = document.getElementById('canvas');
             const meta = document.getElementById('meta');
@@ -198,9 +214,9 @@ struct SVGAQuickLookHTMLBuilder {
               const safeFPS = Number(fps) || 0;
               const safeFrames = Number(frames) || 0;
 
-              metricSize.textContent = `尺寸: ${safeWidth}×${safeHeight}`;
-              metricFPS.textContent = `帧率: ${safeFPS} FPS / ${safeFrames} 帧`;
-              metricMemory.textContent = `预估内存: ${formatBytes(estimatedRuntimeBytes)}`;
+              metricSize.textContent = `${strings.size}: ${safeWidth}×${safeHeight}`;
+              metricFPS.textContent = `${strings.frameRate}: ${safeFPS} FPS / ${safeFrames} ${strings.frames}`;
+              metricMemory.textContent = `${strings.estimatedMemory}: ${formatBytes(estimatedRuntimeBytes)}`;
             }
 
             function bridgeCall(method, message = '') {
@@ -271,7 +287,7 @@ struct SVGAQuickLookHTMLBuilder {
               if (error && error.stack) {
                 detail += ' | ' + String(error.stack);
               }
-              meta.textContent = '预览失败';
+              meta.textContent = strings.previewFailed;
               progress.textContent = detail;
               meta.classList.add('is-error');
               progress.classList.add('is-error');
@@ -281,12 +297,12 @@ struct SVGAQuickLookHTMLBuilder {
             window.addEventListener('error', (event) => {
               const line = event && event.lineno ? ' line:' + event.lineno : '';
               const column = event && event.colno ? ' col:' + event.colno : '';
-              const message = event && event.message ? event.message + line + column : '未知脚本错误';
+              const message = event && event.message ? event.message + line + column : strings.unknownScriptError;
               showError(event.error || message);
             });
 
             window.addEventListener('unhandledrejection', (event) => {
-              showError(event.reason || 'Promise 未处理异常');
+              showError(event.reason || strings.unhandledPromise);
             });
 
             \(bootstrapScript)
@@ -297,6 +313,15 @@ struct SVGAQuickLookHTMLBuilder {
         </html>
         """
         return html
+    }
+
+    private func htmlEscaped(_ value: String) -> String {
+        value
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+            .replacingOccurrences(of: "'", with: "&#39;")
     }
 
     private func runtimeScriptTag(for format: PreviewFormat) throws -> String {
@@ -342,7 +367,7 @@ struct SVGAQuickLookHTMLBuilder {
           sendState('state', 'startPreview');
           const svgaModule = window.SVGA || window.svga;
           if (!svgaModule) {
-            throw new Error('SVGA Web 播放器未正确加载');
+            throw new Error(strings.svgaRuntimeUnavailable);
           }
           sendState('state', 'module-loaded');
 
@@ -406,7 +431,7 @@ struct SVGAQuickLookHTMLBuilder {
                 payloadBytes: payloadBytes.length
               })
             });
-            meta.textContent = `${video.size.width}×${video.size.height} · ${video.fps} FPS · ${video.frames} 帧`;
+            meta.textContent = `${video.size.width}×${video.size.height} · ${video.fps} FPS · ${video.frames} ${strings.frames}`;
             player.start();
             sendState('ready', 'mounted');
           } finally {
@@ -425,7 +450,7 @@ struct SVGAQuickLookHTMLBuilder {
           await import(window.__bandianPagRuntimeURL);
           const pagModule = globalThis.libpag || globalThis.PAG;
           if (!pagModule || typeof pagModule.PAGInit !== 'function') {
-            throw new Error('PAG Web 运行时未正确加载');
+            throw new Error(strings.pagRuntimeUnavailable);
           }
           sendState('state', 'module-loaded');
 
@@ -445,7 +470,7 @@ struct SVGAQuickLookHTMLBuilder {
           sendState('state', 'pag-load-start');
           const pagFile = await PAG.PAGFile.load(buffer);
           if (!pagFile) {
-            throw new Error('PAG 文件解析失败');
+            throw new Error(strings.pagParseFailed);
           }
           sendState('state', 'pag-loaded');
 
@@ -476,8 +501,8 @@ struct SVGAQuickLookHTMLBuilder {
               hasVideo: hasVideo
             })
           });
-          meta.textContent = `${width}×${height} · ${frameRate} FPS · ${frames} 帧`;
-          progress.textContent = '播放中';
+          meta.textContent = `${width}×${height} · ${frameRate} FPS · ${frames} ${strings.frames}`;
+          progress.textContent = strings.playing;
 
           sendState('state', 'pag-play-start');
           await pagView.play();

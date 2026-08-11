@@ -36,7 +36,7 @@ After the build finishes, the distributable package is generated at:
 ### Install on another Mac
 
 1. Unzip `svgapreView-macOS.zip`
-2. Move `svgapreView.app` to `/Applications`
+2. Move `SVGA & PAG PreView.app` to `/Applications`
 3. Remove any older copy from `~/Applications`; only one installed copy should remain
 4. Open the app once to let macOS register the Quick Look extension
 5. Open System Settings > General > Login Items & Extensions > Quick Look

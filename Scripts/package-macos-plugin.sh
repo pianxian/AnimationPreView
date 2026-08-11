@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DERIVED_DATA_DIR="${DERIVED_DATA_DIR:-/tmp/svgapreview-release-derived}"
 BUILD_CONFIGURATION="${BUILD_CONFIGURATION:-Release}"
-APP_NAME="svgapreView.app"
+APP_NAME="SVGA & PAG PreView.app"
 PRODUCT_PATH="$DERIVED_DATA_DIR/Build/Products/$BUILD_CONFIGURATION/$APP_NAME"
 DIST_DIR="$ROOT_DIR/Dist"
 PACKAGE_DIR="$DIST_DIR/svgapreView-macOS"
@@ -47,9 +47,9 @@ mkdir -p "$PACKAGE_DIR"
 cp -R "$PRODUCT_PATH" "$PACKAGE_DIR/$APP_NAME"
 
 cat > "$README_PATH" <<'EOF'
-svgapreView macOS Installation
+SVGA & PAG PreView macOS Installation
 
-1. Drag `svgapreView.app` into `/Applications`.
+1. Drag `SVGA & PAG PreView.app` into `/Applications`.
 2. Remove any older copy from `~/Applications`; keep only the `/Applications` copy.
 3. Open the app once.
 4. If macOS blocks it, open System Settings > Privacy & Security and allow the app.

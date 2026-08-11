@@ -9,6 +9,8 @@ required_files=(
   "QuickLookExtension/SVGAPreviewExtension.entitlements"
   "SharedPreviewResources/PrivacyInfo.xcprivacy"
   "HostApp/Assets.xcassets/AppIcon.appiconset/Contents.json"
+  "HostApp/Localizable.xcstrings"
+  "QuickLookExtension/Localizable.xcstrings"
   "Scripts/archive-mac-app-store.sh"
   "Scripts/ensure-libpag-dsym.sh"
   "Config/ExportOptions-AppStore.plist"
@@ -21,6 +23,39 @@ required_files=(
 for path in "${required_files[@]}"; do
   [[ -f "$path" ]] || { echo "FAIL: missing $path" >&2; exit 1; }
 done
+
+for catalog in HostApp/Localizable.xcstrings QuickLookExtension/Localizable.xcstrings; do
+  /usr/bin/jq -e '
+    .sourceLanguage == "en" and
+    .version == "1.0" and
+    ([.strings[].localizations | has("en") and has("zh-Hans")] | all)
+  ' "$catalog" >/dev/null || {
+    echo "FAIL: $catalog must contain complete English and Simplified Chinese localizations" >&2
+    exit 1
+  }
+done
+
+if [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' HostApp/Info.plist)" != "SVGA & PAG PreView" ]]; then
+  echo "FAIL: installed app name must exactly match App Store Connect" >&2
+  exit 1
+fi
+
+if [[ "$(/usr/bin/grep -c 'PRODUCT_NAME = "SVGA & PAG PreView";' svgapreView.xcodeproj/project.pbxproj)" -ne 2 ]]; then
+  echo "FAIL: host target product name must be canonical in Debug and Release" >&2
+  exit 1
+fi
+
+/usr/bin/grep -q '"zh-Hans",' svgapreView.xcodeproj/project.pbxproj
+
+if [[ "$(/usr/bin/grep -c 'Localizable.xcstrings in Resources \*/,$' svgapreView.xcodeproj/project.pbxproj)" -ne 2 ]]; then
+  echo "FAIL: both localization catalogs must be included in target resources" >&2
+  exit 1
+fi
+
+if /usr/bin/grep -R -q 'Animation Preview' HostApp QuickLookExtension Scripts/generate-app-store-screenshots.mjs; then
+  echo "FAIL: stale user-visible app name remains in source or marketing screenshots" >&2
+  exit 1
+fi
 
 for license in libpag-LICENSE.txt SVGAPlayer-Web-LICENSE.txt; do
   if ! /usr/bin/grep -q "$license in Resources" svgapreView.xcodeproj/project.pbxproj; then
@@ -76,8 +111,8 @@ if ! /usr/bin/grep -q 'ensure-libpag-dsym.sh' Scripts/archive-mac-app-store.sh |
   exit 1
 fi
 
-if /usr/bin/grep -q 'CURRENT_PROJECT_VERSION = 1;' svgapreView.xcodeproj/project.pbxproj; then
-  echo "FAIL: host app and Quick Look extension CFBundleVersion must match for App Store archive validation" >&2
+if [[ "$(/usr/bin/grep -o 'CURRENT_PROJECT_VERSION = [0-9]*;' svgapreView.xcodeproj/project.pbxproj | /usr/bin/sort -u | /usr/bin/wc -l | /usr/bin/tr -d ' ')" -ne 1 ]]; then
+  echo "FAIL: host app and Quick Look extension CFBundleVersion values must match" >&2
   exit 1
 fi
 
