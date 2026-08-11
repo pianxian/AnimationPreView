@@ -1,0 +1,33 @@
+# Windows Web Preview Surface
+
+This directory contains the actual WebView2 renderer surface hosted by the Windows Preview Handler.
+
+## Included files
+
+- `svga-preview.html`
+- `pag-preview.html`
+- `shared-bridge.js`
+- `shared-metrics.css`
+- `svga-renderer.js`
+- `pag-renderer.js`
+- `vendor/svga.min.js`
+- `vendor/libpag.min.js`
+- `vendor/libpag.wasm`
+
+## Intended responsibilities
+
+- receive a file payload from the native Preview Handler
+- render `.svga` content
+- render `.pag` content
+- show useful metadata and error states
+- surface renderer state and renderer errors back to the native host
+
+## Dependencies and limits
+
+- The renderer depends on WebView2 Runtime being present on Windows.
+- The Preview Handler maps this folder into a virtual host name and loads the entry page from there.
+- `.pag` may still move to a native `libpag` integration in the future if stability demands it.
+
+## Current state
+
+The folder now ships with its runtime assets so the Preview Handler can be packaged and installed without any extra download step beyond the Windows-side build itself.

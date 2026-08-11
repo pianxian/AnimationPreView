@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SVGA Preview</title>
+  <link rel="stylesheet" href="./shared-metrics.css">
+</head>
+<body>
+  <div class="header">
+    <h1 class="title" id="title">SVGA Preview</h1>
+    <p class="subtitle" id="subtitle">等待 Explorer 载入文件...</p>
+    <div class="metrics">
+      <div class="metric" id="metricSize">尺寸: 解析中</div>
+      <div class="metric" id="metricFPS">帧率: 解析中</div>
+      <div class="metric" id="metricMemory">预估内存: 解析中</div>
+    </div>
+  </div>
+  <div class="stage-wrap">
+    <div class="stage">
+      <canvas id="canvas"></canvas>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="pill" id="meta">等待文件...</div>
+    <div class="pill" id="progress">0%</div>
+  </div>
+  <script src="./shared-bridge.js"></script>
+  <script src="./vendor/svga.min.js"></script>
+  <!-- The SVGA renderer now imports the shared memory estimator, so it must load as an ES module. -->
+  <script type="module" src="./svga-renderer.js"></script>
+</body>
+</html>

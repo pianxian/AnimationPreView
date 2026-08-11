@@ -1,96 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "error.mp4DecodeFailed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The MP4 video could not be decoded."
-          }
-        }
-      }
-    },
-    "error.vapMP4DecodeFailed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The VAP MP4 video could not be decoded."
-          }
-        }
-      }
-    },
-    "error.vapRuntimeUnavailable": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Tencent VAP Web runtime could not be loaded."
-          }
-        }
-      }
-    },
-    "format.standardMP4": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standard MP4"
-          }
-        }
-      }
-    },
-    "preview.subtitle.standardMP4": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standard MP4 video preview. No Tencent VAP configuration was detected."
-          }
-        }
-      }
-    },
-    "preview.subtitle.vap": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick Look Tencent VAP MP4 preview."
-          }
-        }
-      }
-    },
-    "state.unableToPlay": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unable to Play"
-          }
-        }
-      }
-    },
-    "warning.mp4.detail": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The file may be damaged, use an unsupported codec, or contain invalid VAP metadata. Error: "
-          }
-        }
-      }
-    },
-    "warning.mp4.title": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MP4 Playback Warning"
-          }
-        }
-      }
-    },
     "error.javaScript": {
       "extractionState": "stale",
       "localizations": {
@@ -109,6 +19,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "A JavaScript resource required for Quick Look preview is missing."
+          }
+        }
+      }
+    },
+    "error.mp4DecodeFailed": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The MP4 video could not be decoded."
           }
         }
       }
@@ -201,6 +122,39 @@
         }
       }
     },
+    "error.vapMP4DecodeFailed": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The VAP MP4 video could not be decoded."
+          }
+        }
+      }
+    },
+    "error.vapRuntimeUnavailable": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Tencent VAP Web runtime could not be loaded."
+          }
+        }
+      }
+    },
+    "format.standardMP4": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard MP4"
+          }
+        }
+      }
+    },
     "metric.estimatedMemory": {
       "extractionState": "stale",
       "localizations": {
@@ -245,6 +199,17 @@
         }
       }
     },
+    "preview.subtitle.standardMP4": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard MP4 video preview. No Tencent VAP configuration was detected."
+          }
+        }
+      }
+    },
     "preview.subtitle.svga": {
       "extractionState": "stale",
       "localizations": {
@@ -252,6 +217,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quick Look SVGA preview. Press Space to view the animation."
+          }
+        }
+      }
+    },
+    "preview.subtitle.vap": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Look Tencent VAP MP4 preview."
           }
         }
       }
@@ -289,6 +265,17 @@
         }
       }
     },
+    "state.unableToPlay": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to Play"
+          }
+        }
+      }
+    },
     "unit.frames": {
       "extractionState": "stale",
       "localizations": {
@@ -296,6 +283,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "frames"
+          }
+        }
+      }
+    },
+    "warning.mp4.detail": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file may be damaged, use an unsupported codec, or contain invalid VAP metadata. Error: "
+          }
+        }
+      }
+    },
+    "warning.mp4.title": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MP4 Playback Warning"
           }
         }
       }

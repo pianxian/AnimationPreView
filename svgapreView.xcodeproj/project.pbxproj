@@ -472,10 +472,12 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = Q9PQBDZ44D;
 				ENABLE_APP_SANDBOX = YES;
 				INFOPLIST_FILE = HostApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "SVGA & PAG PreView";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -565,10 +567,12 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = Q9PQBDZ44D;
 				ENABLE_APP_SANDBOX = YES;
 				INFOPLIST_FILE = HostApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "SVGA & PAG PreView";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
