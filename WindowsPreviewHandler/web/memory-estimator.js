@@ -37,3 +37,19 @@ export function estimatePAGBytes({
   const decodedPayloadBytes = payloadBytes * (hasVideo ? 2.1 : 1.5);
   return Math.round(fallbackSurfaceBytes + decodedPayloadBytes);
 }
+
+export function estimateVAPBytes({
+  width = 0,
+  height = 0,
+  videoWidth = 0,
+  videoHeight = 0,
+  payloadBytes = 0,
+  resources = 0
+}) {
+  const outputSurfaceBytes = Math.max(width, 0) * Math.max(height, 0) * 4;
+  const videoSurfaceBytes = Math.max(videoWidth, 0) * Math.max(videoHeight, 0) * 4;
+  const compositorBytes = outputSurfaceBytes * 3;
+  const decodedVideoBytes = videoSurfaceBytes * 3;
+  const resourceBytes = outputSurfaceBytes * Math.min(Math.max(resources, 0), 4) * 0.35;
+  return Math.round(compositorBytes + decodedVideoBytes + resourceBytes + payloadBytes * 1.25);
+}

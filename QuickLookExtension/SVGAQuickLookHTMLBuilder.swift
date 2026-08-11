@@ -6,28 +6,43 @@ struct SVGAQuickLookHTMLBuilder {
         let fileData = try Data(contentsOf: fileURL)
         let encodedData = fileData.base64EncodedString()
         let escapedName = htmlEscaped(fileURL.lastPathComponent)
-        let subtitle = format == .svga
-            ? QuickLookStrings.svgaSubtitle
-            : QuickLookStrings.pagSubtitle
+        let subtitle: String
+        switch format {
+        case .svga:
+            subtitle = QuickLookStrings.svgaSubtitle
+        case .pag:
+            subtitle = QuickLookStrings.pagSubtitle
+        case .vap:
+            subtitle = QuickLookStrings.vapSubtitle
+        }
         let localizedValues = [
             "estimatedMemory": QuickLookStrings.estimatedMemory,
             "frameRate": QuickLookStrings.frameRate,
             "frames": QuickLookStrings.frames,
+            "mp4DecodeFailed": QuickLookStrings.mp4DecodeFailed,
+            "mp4WarningDetail": QuickLookStrings.mp4WarningDetail,
+            "mp4WarningTitle": QuickLookStrings.mp4WarningTitle,
             "pagParseFailed": QuickLookStrings.pagParseFailed,
             "pagRuntimeUnavailable": QuickLookStrings.pagRuntimeUnavailable,
             "parsing": QuickLookStrings.parsing,
             "playing": QuickLookStrings.playing,
             "previewFailed": QuickLookStrings.previewFailed,
             "size": QuickLookStrings.size,
+            "standardMP4": QuickLookStrings.standardMP4,
+            "standardMP4Subtitle": QuickLookStrings.standardMP4Subtitle,
             "svgaRuntimeUnavailable": QuickLookStrings.svgaRuntimeUnavailable,
+            "unableToPlay": QuickLookStrings.unableToPlay,
             "unhandledPromise": QuickLookStrings.unhandledPromise,
-            "unknownScriptError": QuickLookStrings.unknownScriptError
+            "unknownScriptError": QuickLookStrings.unknownScriptError,
+            "vapMP4DecodeFailed": QuickLookStrings.vapMP4DecodeFailed,
+            "vapRuntimeUnavailable": QuickLookStrings.vapRuntimeUnavailable
         ]
         let localizedData = try JSONSerialization.data(withJSONObject: localizedValues, options: [.sortedKeys])
         let localizedJSON = String(decoding: localizedData, as: UTF8.self)
         let languageCode = Bundle.main.preferredLocalizations.first ?? "en"
         let runtimeScriptTag = try runtimeScriptTag(for: format)
         let bootstrapScript = bootstrapScript(for: format)
+        let previewFailureHandler = format == .vap ? "showMP4Warning" : "showError"
 
         let html = """
         <!doctype html>
@@ -101,6 +116,62 @@ struct SVGAQuickLookHTMLBuilder {
               width: 100%;
               height: 100%;
             }
+            .stage.is-vap canvas {
+              width: auto;
+              height: auto;
+              max-width: 100%;
+              max-height: 100%;
+            }
+            .stage.is-vap video {
+              width: auto;
+              height: auto;
+              max-width: 100%;
+              max-height: 100%;
+            }
+            .stage.has-playback-warning canvas,
+            .stage.has-playback-warning video {
+              display: none !important;
+            }
+            .playback-warning[hidden] {
+              display: none;
+            }
+            .playback-warning {
+              display: grid;
+              grid-template-columns: 36px minmax(0, 1fr);
+              gap: 14px;
+              width: min(520px, calc(100% - 48px));
+              padding: 18px;
+              border: 1px solid rgba(251, 191, 36, 0.58);
+              border-radius: 8px;
+              background: rgba(69, 48, 8, 0.94);
+              color: #fef3c7;
+              box-sizing: border-box;
+            }
+            .playback-warning-icon {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 34px;
+              height: 34px;
+              border: 2px solid #fbbf24;
+              border-radius: 50%;
+              color: #fbbf24;
+              font-size: 22px;
+              font-weight: 800;
+            }
+            .playback-warning-title {
+              margin: 0;
+              color: #fffbeb;
+              font-size: 16px;
+              font-weight: 700;
+            }
+            .playback-warning-message {
+              margin: 6px 0 0;
+              color: #fde68a;
+              font-size: 13px;
+              line-height: 1.5;
+              overflow-wrap: anywhere;
+            }
             .footer {
               display: flex;
               justify-content: space-between;
@@ -117,6 +188,10 @@ struct SVGAQuickLookHTMLBuilder {
               background: rgba(255, 94, 94, 0.18);
               color: #ffd3d3;
             }
+            .pill.is-warning {
+              background: rgba(251, 191, 36, 0.18);
+              color: #fef3c7;
+            }
           </style>
         </head>
         <body>
@@ -131,8 +206,15 @@ struct SVGAQuickLookHTMLBuilder {
               </div>
             </div>
             <div class="stage-wrap">
-              <div class="stage">
+              <div class="stage" id="stage">
                 <canvas id="canvas"></canvas>
+                <div class="playback-warning" id="playbackWarning" role="alert" aria-live="assertive" hidden>
+                  <div class="playback-warning-icon" aria-hidden="true">!</div>
+                  <div>
+                    <p class="playback-warning-title" id="playbackWarningTitle">\(htmlEscaped(QuickLookStrings.unableToPlay))</p>
+                    <p class="playback-warning-message" id="playbackWarningMessage"></p>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="footer">
@@ -144,12 +226,15 @@ struct SVGAQuickLookHTMLBuilder {
           <script>
             const strings = \(localizedJSON);
             const payload = '\(encodedData)';
+            const stage = document.getElementById('stage');
             const canvas = document.getElementById('canvas');
             const meta = document.getElementById('meta');
             const progress = document.getElementById('progress');
             const metricSize = document.getElementById('metricSize');
             const metricFPS = document.getElementById('metricFPS');
             const metricMemory = document.getElementById('metricMemory');
+            const playbackWarning = document.getElementById('playbackWarning');
+            const playbackWarningMessage = document.getElementById('playbackWarningMessage');
             const consoleProxy = window.console || {
               log() {},
               info() {},
@@ -206,6 +291,15 @@ struct SVGAQuickLookHTMLBuilder {
               const fallbackSurfaceBytes = surfaceBytes * (hasVideo ? 4.6 : 3.2);
               const decodedPayloadBytes = payloadBytes * (hasVideo ? 2.1 : 1.5);
               return Math.round(fallbackSurfaceBytes + decodedPayloadBytes);
+            }
+
+            function estimateVAPBytes({ width = 0, height = 0, videoWidth = 0, videoHeight = 0, payloadBytes = 0, resources = 0 }) {
+              const outputSurfaceBytes = Math.max(width, 0) * Math.max(height, 0) * 4;
+              const videoSurfaceBytes = Math.max(videoWidth, 0) * Math.max(videoHeight, 0) * 4;
+              const compositorBytes = outputSurfaceBytes * 3;
+              const decodedVideoBytes = videoSurfaceBytes * 3;
+              const resourceBytes = outputSurfaceBytes * Math.min(Math.max(resources, 0), 4) * 0.35;
+              return Math.round(compositorBytes + decodedVideoBytes + resourceBytes + payloadBytes * 1.25);
             }
 
             function updateMetrics({ width = 0, height = 0, fps = 0, frames = 0, estimatedRuntimeBytes = 0 }) {
@@ -294,20 +388,37 @@ struct SVGAQuickLookHTMLBuilder {
               sendState('error', detail);
             }
 
+            function showMP4Warning(error) {
+              if (stage.classList.contains('has-playback-warning')) {
+                return;
+              }
+              const detail = error && error.message ? error.message : String(error || strings.unknownScriptError);
+              stage.classList.add('has-playback-warning');
+              playbackWarningMessage.textContent = `${strings.mp4WarningDetail}${detail}`;
+              playbackWarning.hidden = false;
+              meta.textContent = strings.mp4WarningTitle;
+              progress.textContent = strings.unableToPlay;
+              meta.classList.add('is-warning');
+              progress.classList.add('is-warning');
+              sendState('error', `MP4 playback failed: ${detail}`);
+            }
+
+            const reportPreviewFailure = \(previewFailureHandler);
+
             window.addEventListener('error', (event) => {
               const line = event && event.lineno ? ' line:' + event.lineno : '';
               const column = event && event.colno ? ' col:' + event.colno : '';
               const message = event && event.message ? event.message + line + column : strings.unknownScriptError;
-              showError(event.error || message);
+              reportPreviewFailure(event.error || message);
             });
 
             window.addEventListener('unhandledrejection', (event) => {
-              showError(event.reason || strings.unhandledPromise);
+              reportPreviewFailure(event.reason || strings.unhandledPromise);
             });
 
             \(bootstrapScript)
 
-            startPreview().catch(showError);
+            startPreview().catch(reportPreviewFailure);
           </script>
         </body>
         </html>
@@ -349,6 +460,11 @@ struct SVGAQuickLookHTMLBuilder {
             window.__bandianPagWasmBase64 = '\(wasmBase64)';
             </script>
             """
+        case .vap:
+            return """
+            <script src="vap-config-parser.js"></script>
+            <script src="vap.min.js"></script>
+            """
         }
     }
 
@@ -358,6 +474,8 @@ struct SVGAQuickLookHTMLBuilder {
             return svgaBootstrapScript()
         case .pag:
             return pagBootstrapScript()
+        case .vap:
+            return vapBootstrapScript()
         }
     }
 
@@ -509,6 +627,145 @@ struct SVGAQuickLookHTMLBuilder {
           sendState('state', 'player-started');
           sendState('state', 'first-frame-0');
           sendState('ready', 'mounted');
+        }
+        """
+    }
+
+    private func vapBootstrapScript() -> String {
+        """
+        async function startPreview() {
+          sendState('state', 'startPreview');
+          const vapConstructor = window.Vap && window.Vap.default;
+          const configParser = window.BandianVAPConfig;
+          if (typeof vapConstructor !== 'function' || !configParser) {
+            throw new Error(strings.vapRuntimeUnavailable);
+          }
+          sendState('state', 'module-loaded');
+
+          const bytes = payloadBytes;
+          async function playStandardMP4() {
+            canvas.remove();
+            stage.classList.add('is-vap');
+            document.querySelector('.subtitle').textContent = strings.standardMP4Subtitle;
+            const standardURL = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+            const video = document.createElement('video');
+            video.autoplay = true;
+            video.controls = true;
+            video.loop = true;
+            video.muted = true;
+            video.playsInline = true;
+            const loaded = new Promise((resolve, reject) => {
+              video.addEventListener('loadeddata', resolve, { once: true });
+              video.addEventListener('error', () => reject(new Error(strings.mp4DecodeFailed)), { once: true });
+            });
+            video.src = standardURL;
+            stage.appendChild(video);
+            window.addEventListener('beforeunload', () => URL.revokeObjectURL(standardURL), { once: true });
+            await loaded;
+
+            const width = Number(video.videoWidth) || 0;
+            const height = Number(video.videoHeight) || 0;
+            updateMetrics({
+              width: width,
+              height: height,
+              fps: 0,
+              frames: 0,
+              estimatedRuntimeBytes: estimateVAPBytes({
+                width: width,
+                height: height,
+                videoWidth: width,
+                videoHeight: height,
+                payloadBytes: bytes.length
+              })
+            });
+            meta.textContent = `${width}×${height} · ${strings.standardMP4}`;
+            progress.textContent = strings.playing;
+            await video.play();
+            sendState('state', 'standard-mp4-first-frame');
+            sendState('ready', 'mounted');
+          }
+
+          let config;
+          try {
+            config = configParser.extractConfiguration(bytes);
+          } catch (error) {
+            if (error && error.code === 'VAP_CONFIG_NOT_FOUND') {
+              await playStandardMP4();
+              return;
+            }
+            throw error;
+          }
+          const info = config.info;
+          sendState('state', `vapc-${info.w}x${info.h}-${info.fps}`);
+
+          canvas.remove();
+          stage.classList.add('is-vap');
+          const sourceURL = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+          const resourceOptions = configParser.makeResourceOptions(config);
+          let player = null;
+          let reportedFirstFrame = false;
+
+          function dispose() {
+            if (player && typeof player.destroy === 'function') {
+              player.destroy();
+            }
+            player = null;
+            URL.revokeObjectURL(sourceURL);
+          }
+          window.addEventListener('beforeunload', dispose, { once: true });
+
+          player = new vapConstructor();
+          player.play({
+            ...resourceOptions,
+            container: stage,
+            src: sourceURL,
+            config: config,
+            width: Number(info.w),
+            height: Number(info.h),
+            fps: Number(info.fps),
+            loop: true,
+            mute: true,
+            accurate: true,
+            type: 1,
+            onLoadError(error) {
+              dispose();
+              reportPreviewFailure(error || new Error(strings.vapMP4DecodeFailed));
+            }
+          });
+
+          player.on('playing', () => {
+            sendState('state', 'player-started');
+          });
+          player.on('frame', (frameIndex) => {
+            const frame = Math.max(0, Number(frameIndex) || 0);
+            const totalFrames = Math.max(1, Number(info.f) || 1);
+            progress.textContent = `${Math.min(100, Math.round((frame / totalFrames) * 100))}%`;
+            if (!reportedFirstFrame) {
+              reportedFirstFrame = true;
+              sendState('state', 'first-frame');
+              sendState('ready', 'mounted');
+            }
+          });
+          player.on('ended', () => {
+            progress.textContent = '100%';
+          });
+
+          updateMetrics({
+            width: info.w,
+            height: info.h,
+            fps: info.fps,
+            frames: info.f,
+            estimatedRuntimeBytes: estimateVAPBytes({
+              width: info.w,
+              height: info.h,
+              videoWidth: info.videoW,
+              videoHeight: info.videoH,
+              payloadBytes: bytes.length,
+              resources: config.src.length
+            })
+          });
+          meta.textContent = `${info.w}×${info.h} · ${info.fps} FPS · ${info.f} ${strings.frames}`;
+          progress.textContent = strings.playing;
         }
         """
     }

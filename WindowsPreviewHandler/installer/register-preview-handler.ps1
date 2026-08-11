@@ -24,7 +24,7 @@ $previewHandlerName = "Bandian Preview Handler"
 $classesRoot = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes"
 $previewHandlersCatalog = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\PreviewHandlers"
 $previewHandlerShellEx = "{8895B1C6-B41F-4C1C-A562-0D564250836F}"
-$supportedExtensions = @(".svga", ".pag")
+$supportedExtensions = @(".svga", ".pag", ".mp4")
 
 function Write-Step {
     param([string]$Message)
@@ -495,6 +495,18 @@ if (-not (Test-Path (Join-Path $resolvedWebRoot "pag-preview.html"))) {
     throw "PAG preview page not found under: $resolvedWebRoot"
 }
 
+if (-not (Test-Path (Join-Path $resolvedWebRoot "vap-preview.html"))) {
+    throw "VAP preview page not found under: $resolvedWebRoot"
+}
+
+if (-not (Test-Path (Join-Path $resolvedWebRoot "vap-config-parser.js"))) {
+    throw "VAP MP4 config parser not found under: $resolvedWebRoot"
+}
+
+if (-not (Test-Path (Join-Path $resolvedWebRoot "vendor\vap.min.js"))) {
+    throw "Tencent VAP Web runtime not found under: $resolvedWebRoot\vendor"
+}
+
 if (-not (Test-Path $resolvedWebView2LoaderDll)) {
     if ($BuildFromSource -and -not [string]::IsNullOrWhiteSpace($env:BANDIAN_WEBVIEW2_SDK_ROOT)) {
         $resolvedWebView2LoaderDll = Join-Path $env:BANDIAN_WEBVIEW2_SDK_ROOT "bin\\x64\\WebView2Loader.dll"
@@ -533,5 +545,5 @@ Set-RegistryValue -Path $previewHandlersCatalog -Name $previewHandlerClsid -Valu
 
 Write-Step "Registration script completed."
 Write-Step "Runtime payload looks complete: DLL + WebView2Loader + web assets."
-Write-Step "Verification on Windows: enable Explorer Preview Pane, then select a .svga file and a .pag file."
+Write-Step "Verification on Windows: enable Explorer Preview Pane, then select .svga, .pag, and Tencent VAP .mp4 files."
 Write-Step "If Explorer shows a blank preview, install the Evergreen WebView2 Runtime from https://developer.microsoft.com/microsoft-edge/webview2/ and restart Explorer."

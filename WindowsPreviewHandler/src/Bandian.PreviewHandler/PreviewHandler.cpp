@@ -213,6 +213,9 @@ std::wstring PreviewHandler::DetectFormat(const std::wstring& filePath) const {
     if (lowerPath.ends_with(L".pag")) {
         return L"PAG";
     }
+    if (lowerPath.ends_with(L".mp4")) {
+        return L"VAP";
+    }
     return L"Unsupported";
 }
 

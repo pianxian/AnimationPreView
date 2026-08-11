@@ -11,6 +11,16 @@ enum QuickLookStrings {
         defaultValue: "Quick Look PAG preview. Press Space to view the animation.",
         comment: "PAG Quick Look preview subtitle"
     )
+    static let vapSubtitle = String(
+        localized: "preview.subtitle.vap",
+        defaultValue: "Quick Look Tencent VAP MP4 preview.",
+        comment: "VAP MP4 Quick Look preview subtitle"
+    )
+    static let standardMP4Subtitle = String(
+        localized: "preview.subtitle.standardMP4",
+        defaultValue: "Standard MP4 video preview. No Tencent VAP configuration was detected.",
+        comment: "Standard MP4 fallback preview subtitle"
+    )
     static let size = String(localized: "metric.size", defaultValue: "Size", comment: "Preview size metric")
     static let frameRate = String(
         localized: "metric.frameRate",
@@ -28,6 +38,26 @@ enum QuickLookStrings {
         localized: "state.previewFailed",
         defaultValue: "Preview Failed",
         comment: "Preview failure state"
+    )
+    static let unableToPlay = String(
+        localized: "state.unableToPlay",
+        defaultValue: "Unable to Play",
+        comment: "MP4 playback failure state"
+    )
+    static let mp4WarningTitle = String(
+        localized: "warning.mp4.title",
+        defaultValue: "MP4 Playback Warning",
+        comment: "MP4 playback warning title"
+    )
+    static let mp4WarningDetail = String(
+        localized: "warning.mp4.detail",
+        defaultValue: "The file may be damaged, use an unsupported codec, or contain invalid VAP metadata. Error: ",
+        comment: "MP4 playback warning description before error details"
+    )
+    static let standardMP4 = String(
+        localized: "format.standardMP4",
+        defaultValue: "Standard MP4",
+        comment: "Standard MP4 format label"
     )
     static let frames = String(localized: "unit.frames", defaultValue: "frames", comment: "Frame count unit")
     static let unknownScriptError = String(
@@ -54,6 +84,21 @@ enum QuickLookStrings {
         localized: "error.pagParseFailed",
         defaultValue: "The PAG file could not be parsed.",
         comment: "PAG parsing error"
+    )
+    static let vapRuntimeUnavailable = String(
+        localized: "error.vapRuntimeUnavailable",
+        defaultValue: "The Tencent VAP Web runtime could not be loaded.",
+        comment: "VAP runtime load error"
+    )
+    static let mp4DecodeFailed = String(
+        localized: "error.mp4DecodeFailed",
+        defaultValue: "The MP4 video could not be decoded.",
+        comment: "Standard MP4 decoding error"
+    )
+    static let vapMP4DecodeFailed = String(
+        localized: "error.vapMP4DecodeFailed",
+        defaultValue: "The VAP MP4 video could not be decoded.",
+        comment: "VAP MP4 decoding error"
     )
     static let nativePAGUnavailable = String(
         localized: "error.nativePAGUnavailable",

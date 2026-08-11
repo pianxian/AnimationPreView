@@ -38,6 +38,8 @@
     refs.metricSize = document.getElementById("metricSize");
     refs.metricFPS = document.getElementById("metricFPS");
     refs.metricMemory = document.getElementById("metricMemory");
+    refs.playbackWarning = document.getElementById("playbackWarning");
+    refs.playbackWarningMessage = document.getElementById("playbackWarningMessage");
   }
 
   function decodeBase64(base64) {
@@ -105,6 +107,11 @@
     ensureDomReferences();
     refs.meta.classList.remove("is-error");
     refs.progress.classList.remove("is-error");
+    refs.meta.classList.remove("is-warning");
+    refs.progress.classList.remove("is-warning");
+    if (refs.playbackWarning) {
+      refs.playbackWarning.hidden = true;
+    }
   }
 
   function sendNative(message) {
@@ -127,6 +134,30 @@
     refs.meta.classList.add("is-error");
     refs.progress.classList.add("is-error");
     sendNative(`error:${detail}`);
+  }
+
+  function showPlaybackWarning(error) {
+    ensureDomReferences();
+    const stage = document.getElementById("stage");
+    if (stage && stage.classList.contains("has-playback-warning")) {
+      return;
+    }
+
+    const detail =
+      error && error.message ? error.message : String(error || "未知错误");
+    if (stage) {
+      stage.classList.add("has-playback-warning");
+    }
+    if (refs.playbackWarning && refs.playbackWarningMessage) {
+      refs.playbackWarningMessage.textContent =
+        `文件可能已损坏、编码不受支持，或 VAP 元数据无效。错误详情：${detail}`;
+      refs.playbackWarning.hidden = false;
+    }
+    refs.meta.textContent = "MP4 播放警告";
+    refs.progress.textContent = "无法播放";
+    refs.meta.classList.add("is-warning");
+    refs.progress.classList.add("is-warning");
+    sendNative(`error:MP4 playback failed: ${detail}`);
   }
 
   function handleBootstrap(bootstrap) {
@@ -165,7 +196,19 @@
     const line = event && event.lineno ? ` line:${event.lineno}` : "";
     const column = event && event.colno ? ` col:${event.colno}` : "";
     const message = event && event.message ? `${event.message}${line}${column}` : "未知脚本错误";
-    showError(event.error || message);
+    if (document.getElementById("playbackWarning")) {
+      showPlaybackWarning(event.error || message);
+    } else {
+      showError(event.error || message);
+    }
+  });
+
+  window.addEventListener("unhandledrejection", (event) => {
+    if (document.getElementById("playbackWarning")) {
+      showPlaybackWarning(event.reason || "Promise 未处理异常");
+    } else {
+      showError(event.reason || "Promise 未处理异常");
+    }
   });
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -198,6 +241,7 @@
     setProgress,
     clearErrorState,
     showError,
+    showPlaybackWarning,
     sendState(message) {
       sendNative(`state:${message}`);
     }

@@ -4,8 +4,9 @@ This directory is the Windows Explorer Preview Handler handoff package for:
 
 - `.svga`
 - `.pag`
+- Tencent VAP `.mp4`
 
-It now includes a native COM Preview Handler that hosts a bundled WebView2 renderer for both formats, plus the install and package scripts needed to deploy the renderer assets with the DLL. The implementation still has one honest limitation: it has **not been verified inside Explorer on a real Windows machine from this macOS workspace**.
+It includes a native COM Preview Handler that hosts bundled WebView2 renderers for all three formats, plus install and package scripts that deploy the renderer assets with the DLL. The implementation still has one honest limitation: it has **not been verified inside Explorer on a real Windows machine from this macOS workspace**.
 
 ## Delivery status
 
@@ -13,10 +14,11 @@ It now includes a native COM Preview Handler that hosts a bundled WebView2 rende
 - The handler now creates a WebView2 child surface inside Explorer Preview Pane.
 - `.svga` uses the bundled Web SVGA player.
 - `.pag` uses the bundled `libpag` web runtime and local wasm asset.
+- Tencent VAP `.mp4` extracts embedded `vapc` metadata and uses Tencent's bundled WebGL player; ordinary MP4 falls back to standard video playback.
 - Registration and uninstall script exists under `installer/`.
 - Registration, architecture, and packaging notes exist under `docs/`.
 - Release packaging script now stages the DLL, source files, `web/` assets, and `WebView2Loader.dll`.
-- Explorer Preview Handler wiring for `.svga` and `.pag` is documented consistently and uses stable GUIDs.
+- Explorer Preview Handler wiring for `.svga`, `.pag`, and `.mp4` is documented consistently and uses stable GUIDs.
 - A vendored WebView2 SDK slice is checked in under `Vendor/WebView2Sdk/` so Windows builds do not need to rediscover headers and loader binaries.
 
 ## Honest current limitations
@@ -112,7 +114,7 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 `
   -PreviewHandlerDll "$PWD/WindowsPreviewHandler/build/Release/BandianPreviewHandler.dll"
 ```
 
-7. Open Explorer, enable the Preview Pane, then test both `.svga` and `.pag`.
+7. Open Explorer, enable the Preview Pane, then test `.svga`, `.pag`, and Tencent VAP `.mp4`.
 8. If Explorer shows a blank preview, install the Evergreen WebView2 Runtime and restart Explorer.
 
 ## Uninstall flow
@@ -129,7 +131,7 @@ If Explorer continues to show cached state, restart Explorer or `prevhost.exe` a
 
 ## What the installer currently does
 
-- creates direct Preview Handler `ShellEx` mappings for `.svga` and `.pag`
+- creates direct Preview Handler `ShellEx` mappings for `.svga`, `.pag`, and `.mp4`
 - creates an optional shared ProgID `Bandian.PreviewHandler`
 - can install missing Visual Studio Build Tools and Evergreen WebView2 Runtime through `-InstallDependencies`
 - can download a local WebView2 SDK copy for standalone installs
@@ -167,9 +169,10 @@ That means the recipient can still double-click install and let the script build
 4. Verify the expected registry keys from `docs/registration.md`.
 5. In Explorer Preview Pane, select one `.svga` file and confirm the animation starts automatically.
 6. In Explorer Preview Pane, select one `.pag` file and confirm the animation starts automatically.
-7. If Explorer still reports that the file cannot be previewed, inspect `%LOCALAPPDATA%\BandianPreviewHandler\BandianPreviewHandler.log`.
-8. Confirm expected behavior, or capture the Explorer / `prevhost.exe` failure mode.
-9. Run uninstall and confirm the registry entries are removed cleanly.
+7. Select one Tencent VAP `.mp4` and confirm the composed transparent animation appears instead of the split RGB/alpha source video.
+8. Select one ordinary `.mp4` and confirm standard video fallback works.
+9. If Explorer still reports that the file cannot be previewed, inspect `%LOCALAPPDATA%\BandianPreviewHandler\BandianPreviewHandler.log`.
+10. Run uninstall and confirm the registry entries are removed cleanly.
 
 ## Handoff files
 

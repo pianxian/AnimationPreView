@@ -1,11 +1,11 @@
 # Windows Preview Handler Registration
 
-This document describes the registry state required for Explorer Preview Pane to discover a custom Preview Handler for both `.svga` and `.pag`.
+This document describes the registry state required for Explorer Preview Pane to discover a custom Preview Handler for `.svga`, `.pag`, and `.mp4`.
 
 ## Scope
 
 - shared ProgID: `Bandian.PreviewHandler`
-- supported extensions: `.svga`, `.pag`
+- supported extensions: `.svga`, `.pag`, `.mp4`
 - current CLSID in repo: `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
 - host AppID in repo: `{6D2B5079-2F0B-48DD-AB7F-97CEC514D30B}` (`Prevhost.exe`)
 
@@ -26,6 +26,7 @@ The installer writes direct ShellEx bindings under `HKLM\SOFTWARE\Classes`, whic
 
 - `HKLM\SOFTWARE\Classes\.svga\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
 - `HKLM\SOFTWARE\Classes\.pag\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
+- `HKLM\SOFTWARE\Classes\.mp4\ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}` default = `{D5875B64-6C54-4841-A5F8-CF5A68320019}`
 
 ### 2. ProgID to Preview Handler binding
 
@@ -80,7 +81,7 @@ Expected value:
 - verify the DLL path exists for install mode
 - verify `web/` renderer assets exist for install mode
 - verify `WebView2Loader.dll` exists next to the DLL
-- write the registry keys for both `.svga` and `.pag`
+- write the registry keys for `.svga`, `.pag`, and `.mp4`
 - bind the CLSID to the system `Prevhost.exe` AppID
 - remove those keys in uninstall mode
 - support dry-run logging through `-WhatIf`
@@ -135,12 +136,14 @@ pwsh WindowsPreviewHandler/installer/register-preview-handler.ps1 -Unregister
 2. Open Explorer and enable the Preview Pane.
 3. Select a `.svga` file and confirm the animation preview appears.
 4. Select a `.pag` file and confirm the animation preview appears.
-5. If Preview Pane still says it cannot preview the file, inspect `%LOCALAPPDATA%\BandianPreviewHandler\BandianPreviewHandler.log`.
-6. If Preview Pane state looks stale, restart Explorer or `prevhost.exe`.
-7. Run uninstall and confirm both extension bindings and CLSID entries are removed.
+5. Select a Tencent VAP `.mp4` and confirm the alpha-composited animation preview appears.
+6. Select an ordinary `.mp4` and confirm standard video fallback appears.
+7. If Preview Pane still says it cannot preview the file, inspect `%LOCALAPPDATA%\BandianPreviewHandler\BandianPreviewHandler.log`.
+8. If Preview Pane state looks stale, restart Explorer or `prevhost.exe`.
+9. Run uninstall and confirm all extension bindings and CLSID entries are removed.
 
 ## Known limitations
 
 - This repository has not verified the install flow on a real Windows machine yet.
 - The current COM implementation now depends on the bundled `web/` directory and `WebView2Loader.dll`.
-- The installer avoids replacing `HKCR\.svga` or `HKCR\.pag` defaults, but registry changes should still be validated before broad rollout.
+- The installer does not replace each extension's default file association, but `.mp4` Preview Handler registration supersedes the existing preview provider. The standard-video fallback must be validated before broad rollout.

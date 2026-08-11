@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VAP Preview</title>
+  <link rel="stylesheet" href="./shared-metrics.css">
+</head>
+<body>
+  <div class="header">
+    <h1 class="title" id="title">VAP Preview</h1>
+    <p class="subtitle" id="subtitle">等待 Explorer 载入文件...</p>
+    <div class="metrics">
+      <div class="metric" id="metricSize">尺寸: 解析中</div>
+      <div class="metric" id="metricFPS">帧率: 解析中</div>
+      <div class="metric" id="metricMemory">预估内存: 解析中</div>
+    </div>
+  </div>
+  <div class="stage-wrap">
+    <div class="stage vap-stage" id="stage">
+      <div class="playback-warning" id="playbackWarning" role="alert" aria-live="assertive" hidden>
+        <div class="playback-warning-icon" aria-hidden="true">!</div>
+        <div>
+          <p class="playback-warning-title" id="playbackWarningTitle">MP4 无法播放</p>
+          <p class="playback-warning-message" id="playbackWarningMessage"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="pill" id="meta">等待文件...</div>
+    <div class="pill" id="progress">0%</div>
+  </div>
+  <script src="./shared-bridge.js"></script>
+  <script src="./vap-config-parser.js"></script>
+  <script src="./vendor/vap.min.js"></script>
+  <script type="module" src="./vap-renderer.js"></script>
+</body>
+</html>

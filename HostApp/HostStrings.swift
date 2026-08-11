@@ -51,7 +51,7 @@ enum HostStrings {
     )
     static let supportedFormats = String(
         localized: "inspector.supportedFormats",
-        defaultValue: "SVGA + PAG",
+        defaultValue: "SVGA + PAG + VAP MP4",
         comment: "Supported formats shown in the sidebar"
     )
     static let format = String(localized: "metadata.format", defaultValue: "Format", comment: "File metadata label")
@@ -68,7 +68,7 @@ enum HostStrings {
     )
     static let openPrompt = String(
         localized: "empty.openPrompt",
-        defaultValue: "Open an SVGA or PAG file",
+        defaultValue: "Open an SVGA, PAG, or VAP MP4 file",
         comment: "Main empty state prompt"
     )
     static let chooseFile = String(

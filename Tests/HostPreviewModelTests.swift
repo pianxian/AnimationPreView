@@ -22,6 +22,12 @@ struct HostPreviewModelTests {
         let pagDocument = try PreviewDocument(url: pagURL)
         precondition(pagDocument.format == .pag)
 
+        let vapURL = fixtureDirectory.appendingPathComponent("sample.MP4")
+        try Data([0, 0, 0, 8, 0x66, 0x74, 0x79, 0x70]).write(to: vapURL)
+        let vapDocument = try PreviewDocument(url: vapURL)
+        precondition(vapDocument.format == .mp4)
+        precondition(vapDocument.format.displayName == "VAP MP4")
+
         let unsupportedURL = fixtureDirectory.appendingPathComponent("notes.txt")
         try Data("text".utf8).write(to: unsupportedURL)
         do {

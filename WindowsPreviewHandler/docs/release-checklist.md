@@ -7,8 +7,9 @@ This checklist is for the first real Windows-side validation pass and any future
 1. Build `BandianPreviewHandler.dll` on Windows in `Release x64`.
 2. Confirm the DLL exports `DllGetClassObject` and `DllCanUnloadNow`.
 3. Confirm `WebView2Loader.dll` sits next to `BandianPreviewHandler.dll`.
-4. Confirm `web/` with `svga-preview.html`, `pag-preview.html`, `shared-bridge.js`, and `vendor/` is collected in `dist/package/`.
+4. Confirm `web/` includes all three preview pages, `vap-config-parser.js`, `shared-bridge.js`, and every file under `vendor/`.
 5. Confirm the installer script points at the expected DLL output path.
+6. Confirm `ThirdPartyNotices.md` and `Tencent-VAP-LICENSE.txt` are in the staged package.
 
 ## Install validation
 
@@ -22,9 +23,11 @@ This checklist is for the first real Windows-side validation pass and any future
 
 1. Test at least one valid `.svga` file in Explorer Preview Pane and confirm the animation starts automatically.
 2. Test at least one valid `.pag` file in Explorer Preview Pane and confirm the animation starts automatically.
-3. Confirm the red metrics chips show size, frame rate, and estimated memory.
-4. Test one malformed file for each extension and capture the failure behavior.
-5. Confirm Preview Pane failure does not hang Explorer.
+3. Test a Tencent VAP `.mp4` and confirm WebGL shows the alpha-composited output, not the split source video.
+4. Test an ordinary `.mp4` and confirm standard video fallback works.
+5. Confirm the red metrics chips show size, frame rate, and estimated memory.
+6. Test one malformed file for each extension and capture the failure behavior.
+7. Confirm Preview Pane failure does not hang Explorer.
 
 ## Uninstall validation
 

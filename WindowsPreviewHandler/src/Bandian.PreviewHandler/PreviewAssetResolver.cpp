@@ -66,9 +66,9 @@ HRESULT PreviewAssetResolver::Resolve(
         return E_POINTER;
     }
 
-    if (formatKey != L"svga" && formatKey != L"pag") {
+    if (formatKey != L"svga" && formatKey != L"pag" && formatKey != L"vap") {
         if (errorMessage != nullptr) {
-            *errorMessage = L"Only .svga and .pag previews are supported.";
+            *errorMessage = L"Only .svga, .pag, and Tencent VAP .mp4 previews are supported.";
         }
         return E_INVALIDARG;
     }
@@ -81,10 +81,16 @@ HRESULT PreviewAssetResolver::Resolve(
     }
 
     const std::filesystem::path webRoot = moduleDirectory / L"web";
-    const std::filesystem::path previewPagePath = webRoot / (formatKey == L"svga" ? L"svga-preview.html" : L"pag-preview.html");
+    const std::wstring previewPageName = formatKey == L"svga"
+        ? L"svga-preview.html"
+        : formatKey == L"pag" ? L"pag-preview.html" : L"vap-preview.html";
+    const std::wstring runtimeName = formatKey == L"svga"
+        ? L"svga.min.js"
+        : formatKey == L"pag" ? L"libpag.min.js" : L"vap.min.js";
+    const std::filesystem::path previewPagePath = webRoot / previewPageName;
     const std::filesystem::path bridgeScriptPath = webRoot / L"shared-bridge.js";
     const std::filesystem::path metricsStylePath = webRoot / L"shared-metrics.css";
-    const std::filesystem::path runtimePath = webRoot / L"vendor" / (formatKey == L"svga" ? L"svga.min.js" : L"libpag.min.js");
+    const std::filesystem::path runtimePath = webRoot / L"vendor" / runtimeName;
 
     if (!FileExists(previewPagePath)) {
         if (errorMessage != nullptr) {
@@ -123,6 +129,17 @@ HRESULT PreviewAssetResolver::Resolve(
         if (!FileExists(wasmPath)) {
             if (errorMessage != nullptr) {
                 *errorMessage = FormatMissingPathMessage(L"PAG wasm", wasmPath);
+            }
+            Diagnostics::Log(*errorMessage);
+            return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+        }
+    }
+
+    if (formatKey == L"vap") {
+        const std::filesystem::path configParserPath = webRoot / L"vap-config-parser.js";
+        if (!FileExists(configParserPath)) {
+            if (errorMessage != nullptr) {
+                *errorMessage = FormatMissingPathMessage(L"VAP config parser", configParserPath);
             }
             Diagnostics::Log(*errorMessage);
             return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);

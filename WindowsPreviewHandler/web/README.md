@@ -6,19 +6,25 @@ This directory contains the actual WebView2 renderer surface hosted by the Windo
 
 - `svga-preview.html`
 - `pag-preview.html`
+- `vap-preview.html`
 - `shared-bridge.js`
 - `shared-metrics.css`
 - `svga-renderer.js`
 - `pag-renderer.js`
+- `vap-renderer.js`
+- `vap-config-parser.js`
 - `vendor/svga.min.js`
 - `vendor/libpag.min.js`
 - `vendor/libpag.wasm`
+- `vendor/vap.min.js`
 
 ## Intended responsibilities
 
 - receive a file payload from the native Preview Handler
 - render `.svga` content
 - render `.pag` content
+- extract `vapc` metadata and render Tencent VAP `.mp4` content
+- fall back to standard video playback for ordinary `.mp4` files
 - show useful metadata and error states
 - surface renderer state and renderer errors back to the native host
 

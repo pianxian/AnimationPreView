@@ -1,118 +1,381 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "error.javaScript" : {
+    "error.mp4DecodeFailed" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The Quick Look preview script failed: %@" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look 预览脚本执行失败：%@" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The MP4 video could not be decoded." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "MP4 视频解码失败。" } }
+      }
+    },
+    "error.vapMP4DecodeFailed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The VAP MP4 video could not be decoded." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "VAP MP4 视频解码失败。" } }
+      }
+    },
+    "error.vapRuntimeUnavailable" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The Tencent VAP Web runtime could not be loaded." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Tencent VAP Web 运行时未正确加载。" } }
+      }
+    },
+    "format.standardMP4" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Standard MP4" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "标准 MP4" } }
+      }
+    },
+    "preview.subtitle.standardMP4" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Standard MP4 video preview. No Tencent VAP configuration was detected." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "标准 MP4 视频预览（未检测到 Tencent VAP 配置）。" } }
+      }
+    },
+    "preview.subtitle.vap" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look Tencent VAP MP4 preview." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look Tencent VAP MP4 预览。" } }
+      }
+    },
+    "state.unableToPlay" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unable to Play" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法播放" } }
+      }
+    },
+    "warning.mp4.detail" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The file may be damaged, use an unsupported codec, or contain invalid VAP metadata. Error: " } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件可能已损坏、编码不受支持，或 VAP 元数据无效。错误详情：" } }
+      }
+    },
+    "warning.mp4.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "MP4 Playback Warning" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "MP4 播放警告" } }
+      }
+    },
+    "error.javaScript" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Quick Look preview script failed: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look 预览脚本执行失败：%@"
+          }
+        }
       }
     },
     "error.missingJavaScript" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "A JavaScript resource required for Quick Look preview is missing." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "缺少 Quick Look 预览所需的 JavaScript 资源。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A JavaScript resource required for Quick Look preview is missing."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少 Quick Look 预览所需的 JavaScript 资源。"
+          }
+        }
       }
     },
     "error.nativePAGUnavailable" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The native libpag framework is unavailable in this build." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前构建未接入原生 libpag framework。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The native libpag framework is unavailable in this build."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前构建未接入原生 libpag framework。"
+          }
+        }
       }
     },
     "error.pagParseFailed" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The PAG file could not be parsed." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "PAG 文件解析失败。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The PAG file could not be parsed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAG 文件解析失败。"
+          }
+        }
       }
     },
     "error.pagRuntimeUnavailable" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The PAG Web runtime could not be loaded." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "PAG Web 运行时未正确加载。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The PAG Web runtime could not be loaded."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAG Web 运行时未正确加载。"
+          }
+        }
       }
     },
     "error.previewTimedOut" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The Quick Look preview timed out." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look 预览加载超时。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Quick Look preview timed out."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look 预览加载超时。"
+          }
+        }
       }
     },
     "error.svgaRuntimeUnavailable" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The SVGA Web player could not be loaded." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "SVGA Web 播放器未正确加载。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The SVGA Web player could not be loaded."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SVGA Web 播放器未正确加载。"
+          }
+        }
       }
     },
     "error.unhandledPromise" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unhandled Promise rejection" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Promise 未处理异常" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unhandled Promise rejection"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promise 未处理异常"
+          }
+        }
       }
     },
     "error.unknownScript" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unknown script error" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未知脚本错误" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown script error"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知脚本错误"
+          }
+        }
       }
     },
     "error.unsupportedFormat" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preview is not supported for .%@ files." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂不支持预览 .%@ 文件。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview is not supported for .%@ files."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不支持预览 .%@ 文件。"
+          }
+        }
       }
     },
     "metric.estimatedMemory" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Estimated Memory" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "预估内存" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated Memory"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预估内存"
+          }
+        }
       }
     },
     "metric.frameRate" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Frame Rate" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "帧率" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frame Rate"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帧率"
+          }
+        }
       }
     },
     "metric.size" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Size" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "尺寸" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尺寸"
+          }
+        }
       }
     },
     "preview.subtitle.pag" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look PAG preview. Press Space to view the animation." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look PAG 预览，按空格键即可查看动画。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look PAG preview. Press Space to view the animation."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look PAG 预览，按空格键即可查看动画。"
+          }
+        }
       }
     },
     "preview.subtitle.svga" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look SVGA preview. Press Space to view the animation." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look SVGA 预览，按空格键即可查看动画。" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look SVGA preview. Press Space to view the animation."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look SVGA 预览，按空格键即可查看动画。"
+          }
+        }
       }
     },
     "state.parsing" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Parsing" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在解析" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parsing"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解析"
+          }
+        }
       }
     },
     "state.playing" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Playing" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放中" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放中"
+          }
+        }
       }
     },
     "state.previewFailed" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preview Failed" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "预览失败" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Failed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览失败"
+          }
+        }
       }
     },
     "unit.frames" : {
+      "extractionState" : "stale",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "frames" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "帧" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "frames"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帧"
+          }
+        }
       }
     }
   },

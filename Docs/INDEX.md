@@ -2,7 +2,7 @@
 
 <!-- 维护注释：本索引只覆盖自有源码、配置和操作文档；Vendor、Dist、build、压缩运行时、wasm、图片和发布包按依赖入口索引，不展开内部符号。 -->
 
-最后扫描：2026-07-20
+最后扫描：2026-07-22
 
 知识库入口：[KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md)
 
@@ -32,8 +32,9 @@
 | 调试 Windows WebView2 | `WindowsPreviewHandler/src/Bandian.PreviewHandler/WebViewPreviewHost.cpp` | `PreviewAssetResolver.cpp`、`Diagnostics.cpp` |
 | 修改 Windows SVGA 渲染 | `WindowsPreviewHandler/web/svga-renderer.js` | `svga-preview.html`、`vendor/svga.min.js` |
 | 修改 Windows PAG 渲染 | `WindowsPreviewHandler/web/pag-renderer.js` | `pag-preview.html`、`vendor/libpag.*` |
+| 修改 Tencent VAP MP4 渲染 | `QuickLookExtension/Resources/vap-config-parser.js` | `SVGAQuickLookHTMLBuilder.swift`、`WindowsPreviewHandler/web/vap-renderer.js`、`vendor/vap.min.js` |
 | 修改 Windows native/web 协议 | `WindowsPreviewHandler/web/shared-bridge.js` | `WebViewPreviewHost.cpp` |
-| 修改 Windows 共享预览 UI | `WindowsPreviewHandler/web/shared-metrics.css` | `svga-preview.html`、`pag-preview.html` |
+| 修改 Windows 共享预览 UI | `WindowsPreviewHandler/web/shared-metrics.css` | 三个 `*-preview.html` 页面 |
 | 构建 Windows DLL | `WindowsPreviewHandler/CMakeLists.txt` | `Vendor/WebView2Sdk` |
 | 注册/卸载 Windows handler | `WindowsPreviewHandler/installer/register-preview-handler.ps1` | `docs/registration.md`、两个 `.cmd` launcher |
 | 组装 Windows 发布包 | `WindowsPreviewHandler/installer/prepare-release.ps1` | `dist/README.md`、`docs/release-checklist.md` |
@@ -65,19 +66,19 @@
 - `SVGAPreviewHostApp.swift`：AppKit 入口、主窗口控制器、菜单、Dock reopen 与 Finder open-file 事件。
 - `SVGAPreviewHostView.swift`：宿主预览工作区、文件元数据、工具栏、拖放和空状态。
 - `HostPreviewModel.swift`：文件选择、拖放、安全作用域与宿主状态。
-- `PreviewDocument.swift`：SVGA/PAG 文件校验和元数据模型。
+- `PreviewDocument.swift`：SVGA/PAG/VAP MP4 文件校验和元数据模型。
 - `QuickLookPreviewView.swift`：宿主 App 内嵌系统 `QLPreviewView`。
 - `FontUtility.swift`：宿主字体兼容封装。
-- `Info.plist`：App metadata、SVGA/PAG document type 与 UTI 导入。
+- `Info.plist`：App metadata、SVGA/PAG document type、`public.mpeg-4` 注册与 UTI 导入。
 - `svgapreView.entitlements`：宿主 sandbox 与用户选择文件只读权限。
 - `Assets.xcassets/`：App icon 资源。
 
 ### `QuickLookExtension/`
 
 - `PreviewViewController.swift`：Quick Look 唯一生产入口。
-- `PreviewFormat.swift`：扩展名到 `.svga` / `.pag` 的格式映射。
-- `SVGAQuickLookHTMLBuilder.swift`：页面、样式、载荷、bridge 与两种格式启动代码。
-- `PreviewWKWebViewBridge.swift`：SVGA/PAG 共用 WKWebView bridge 与 ready/error timeout。
+- `PreviewFormat.swift`：扩展名到 `.svga` / `.pag` / VAP `.mp4` 的格式映射。
+- `SVGAQuickLookHTMLBuilder.swift`：页面、样式、载荷、bridge 与三种格式启动代码；普通 MP4 使用标准视频回退。
+- `PreviewWKWebViewBridge.swift`：三种格式共用 WKWebView bridge 与 ready/error timeout。
 - `NativePAGPreviewView.swift`：未启用的原生 libpag 预览路径。
 - `PreviewMemoryEstimator.swift`：Swift 端经验内存估算。
 - `PreviewContainerView.swift`：替换并约束当前预览子视图。
@@ -85,7 +86,7 @@
 - `FontUtility.swift`：扩展 UI 字体兼容封装。
 - `Info.plist`：Quick Look extension point 与 supported content types。
 - `SVGAPreviewExtension.entitlements`：extension sandbox、用户选择文件只读、network client。
-- `Resources/`：SVGA JS、PAG JS 和 wasm，均为运行时必需资源。
+- `Resources/`：SVGA JS、PAG JS/wasm、VAP runtime 与 `vapc` parser。
 
 ### `WindowsPreviewHandler/src/Bandian.PreviewHandler/`
 
@@ -100,12 +101,13 @@
 
 ### `WindowsPreviewHandler/web/`
 
-- `svga-preview.html` / `pag-preview.html`：格式页面入口。
+- `svga-preview.html` / `pag-preview.html` / `vap-preview.html`：格式页面入口。
 - `shared-bridge.js`：native/web 消息协议、bootstrap 等待、Base64 解码与公共 UI 状态。
-- `svga-renderer.js` / `pag-renderer.js`：格式解析和播放。
+- `svga-renderer.js` / `pag-renderer.js` / `vap-renderer.js`：格式解析和播放。
+- `vap-config-parser.js`：有界 MP4 box 遍历、`vapc` JSON 提取和动态文本占位参数。
 - `memory-estimator.js`：浏览器侧内存估算。
 - `shared-metrics.css`：共享视觉样式。
-- `vendor/`：SVGA、libpag 与 wasm 第三方运行时。
+- `vendor/`：SVGA、libpag、VAP 与 wasm 第三方运行时。
 
 ### 构建、安装与发布
 
@@ -116,7 +118,7 @@
 - `Scripts/normalize-embedded-frameworks.sh`：恢复嵌入 libpag framework symlink 并重签。
 - `Scripts/validate-macos-signature.sh`：拒绝 ad-hoc Quick Look 发布产物。
 - `Scripts/tests/`：shell smoke tests。
-- `Tests/QuickLookWebPreviewHarness.swift`：命令行 WKWebView harness，复用 Quick Look HTML builder 和 bridge 验证真实 SVGA/PAG 样本。
+- `Tests/QuickLookWebPreviewHarness.swift`：命令行 WKWebView harness，复用 Quick Look HTML builder 和 bridge 验证真实 SVGA/PAG/VAP MP4 样本。
 - `WindowsPreviewHandler/installer/`：Windows 依赖、构建、注册、卸载和发布组装。
 - `WindowsPreviewHandler/docs/`：Windows 架构、注册和发布验证。
 - `WindowsPreviewHandler/dist/`：Windows release package staging 目录。
@@ -147,7 +149,8 @@
 | `WebViewPreviewHost::PostBootstrapMessageIfNeeded` | `WindowsPreviewHandler/src/Bandian.PreviewHandler/WebViewPreviewHost.cpp` | 投递 Base64 文件载荷 |
 | `PreviewAssetResolver::Resolve` | `WindowsPreviewHandler/src/Bandian.PreviewHandler/PreviewAssetResolver.cpp` | 解析页面、runtime 和用户数据目录 |
 | `BandianPreviewBridge` | `WindowsPreviewHandler/web/shared-bridge.js` | Windows native/web 协议入口 |
-| `estimateSVGABytes` / `estimatePAGBytes` | `WindowsPreviewHandler/web/memory-estimator.js` | Windows Web 内存估算 |
+| `BandianVAPConfig.extractConfiguration` | `QuickLookExtension/Resources/vap-config-parser.js` | 校验 MP4 box 并提取 `vapc` JSON |
+| `estimateSVGABytes` / `estimatePAGBytes` / `estimateVAPBytes` | `WindowsPreviewHandler/web/memory-estimator.js` | Windows Web 内存估算 |
 
 ## 4. 消息协议索引
 
@@ -160,7 +163,7 @@ JavaScript 通过 `window.webkit.messageHandlers` 调用以下 channel：
 - `previewError`：标记加载失败并向 Quick Look 抛错。
 - `previewConsole`：转发浏览器日志。
 
-Swift 侧默认等待 ready 5 秒。
+Swift 侧 SVGA/PAG 默认等待 ready 5 秒，VAP MP4 等待 15 秒。
 
 ### Windows WebView2
 
@@ -173,7 +176,7 @@ Web 到 native 使用字符串消息：
 Native 到 web 使用 JSON：
 
 - `type`: `preview-bootstrap`
-- `format`: `svga` 或 `pag`
+- `format`: `svga`、`pag` 或 `vap`
 - `fileName`: 文件名
 - `fullPath`: 完整路径
 - `payloadBase64`: 文件内容
@@ -188,7 +191,7 @@ Native 到 web 使用 JSON：
 | Swift version | 5.0 | `project.yml`、`svgapreView.xcodeproj/project.pbxproj` |
 | 当前宿主 bundle id | `com.svgapag.preView` | `svgapreView.xcodeproj/project.pbxproj` |
 | 当前扩展 bundle id | `com.svgapag.preView.exten` | `svgapreView.xcodeproj/project.pbxproj` |
-| UTI | `com.bandian.svga`、`com.bandian.pag` | `HostApp/Info.plist`、`QuickLookExtension/Info.plist` |
+| UTI | `com.bandian.svga`、`com.bandian.pag`、`public.mpeg-4` | `HostApp/Info.plist`、`QuickLookExtension/Info.plist` |
 | 日志 subsystem | `com.bandian.animationpreview` | `HostApp/`、`QuickLookExtension/` |
 | Windows CLSID | `{D5875B64-6C54-4841-A5F8-CF5A68320019}` | `Guids.h`、`register-preview-handler.ps1` |
 | Windows ProgID | `Bandian.PreviewHandler` | `register-preview-handler.ps1`、`docs/registration.md` |
@@ -218,7 +221,7 @@ rg -n 'class |struct |enum |HRESULT|IFACEMETHODIMP' \
   HostApp QuickLookExtension WindowsPreviewHandler/src
 
 # 文件格式、UTI 和注册绑定
-rg -n 'svga|pag|QLSupportedContentTypes|ShellEx|PreviewHandlers' \
+rg -n 'svga|pag|vap|mp4|QLSupportedContentTypes|ShellEx|PreviewHandlers' \
   HostApp QuickLookExtension WindowsPreviewHandler
 
 # Web bridge 和错误状态
