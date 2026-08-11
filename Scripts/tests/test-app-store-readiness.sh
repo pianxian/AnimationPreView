@@ -32,9 +32,9 @@ for catalog in HostApp/Localizable.xcstrings QuickLookExtension/Localizable.xcst
   /usr/bin/jq -e '
     .sourceLanguage == "en" and
     .version == "1.0" and
-    ([.strings[].localizations | has("en") and has("zh-Hans")] | all)
+    ([.strings[].localizations | keys == ["en"]] | all)
   ' "$catalog" >/dev/null || {
-    echo "FAIL: $catalog must contain complete English and Simplified Chinese localizations" >&2
+    echo "FAIL: $catalog must contain English-only localizations" >&2
     exit 1
   }
 done
@@ -49,7 +49,10 @@ if [[ "$(/usr/bin/grep -c 'PRODUCT_NAME = "SVGA & PAG PreView";' svgapreView.xco
   exit 1
 fi
 
-/usr/bin/grep -q '"zh-Hans",' svgapreView.xcodeproj/project.pbxproj
+if /usr/bin/grep -q '"zh-Hans",' svgapreView.xcodeproj/project.pbxproj; then
+  echo "FAIL: Xcode project must not declare Simplified Chinese localization" >&2
+  exit 1
+fi
 
 if [[ "$(/usr/bin/grep -c 'Localizable.xcstrings in Resources \*/,$' svgapreView.xcodeproj/project.pbxproj)" -ne 2 ]]; then
   echo "FAIL: both localization catalogs must be included in target resources" >&2
