@@ -177,6 +177,28 @@
         }
       }
     },
+    "menu.showMainWindow": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Main Window"
+          }
+        }
+      }
+    },
+    "menu.window": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window"
+          }
+        }
+      }
+    },
     "metadata.format": {
       "extractionState": "stale",
       "localizations": {

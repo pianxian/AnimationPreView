@@ -21,6 +21,16 @@ enum HostStrings {
         defaultValue: "Close Window",
         comment: "Close window menu item"
     )
+    static let windowMenu = String(
+        localized: "menu.window",
+        defaultValue: "Window",
+        comment: "Window menu title"
+    )
+    static let showMainWindow = String(
+        localized: "menu.showMainWindow",
+        defaultValue: "Show Main Window",
+        comment: "Window menu item"
+    )
     static let open = String(localized: "toolbar.open", defaultValue: "Open", comment: "Open toolbar button")
     static let openHelp = String(
         localized: "toolbar.open.help",

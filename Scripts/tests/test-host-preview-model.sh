@@ -22,6 +22,9 @@ fi
 # window. The host owns one explicit AppKit window so launch and Dock reopen are deterministic.
 /usr/bin/grep -q 'final class HostWindowController: NSWindowController' "$ROOT_DIR/HostApp/SVGAPreviewHostApp.swift"
 /usr/bin/grep -q 'applicationShouldHandleReopen' "$ROOT_DIR/HostApp/SVGAPreviewHostApp.swift"
+/usr/bin/grep -q 'HostStrings.windowMenu' "$ROOT_DIR/HostApp/SVGAPreviewHostApp.swift"
+/usr/bin/grep -q 'HostStrings.showMainWindow' "$ROOT_DIR/HostApp/SVGAPreviewHostApp.swift"
+/usr/bin/grep -q 'showMainWindowMenuItem' "$ROOT_DIR/HostApp/SVGAPreviewHostApp.swift"
 /usr/bin/grep -q 'HostPreviewModel()' "$ROOT_DIR/HostApp/SVGAPreviewHostApp.swift"
 /usr/bin/grep -q 'static func main()' "$ROOT_DIR/HostApp/SVGAPreviewHostApp.swift"
 /usr/bin/grep -q 'application.delegate = delegate' "$ROOT_DIR/HostApp/SVGAPreviewHostApp.swift"

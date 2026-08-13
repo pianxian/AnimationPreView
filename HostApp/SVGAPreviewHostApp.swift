@@ -67,6 +67,10 @@ final class HostApplicationDelegate: NSObject, NSApplicationDelegate {
         model.openDocumentPicker()
     }
 
+    @objc private func showMainWindowMenuItem(_ sender: Any?) {
+        showMainWindow()
+    }
+
     func applicationShouldRestoreSecureApplicationState(_ app: NSApplication) -> Bool {
         false
     }
@@ -122,6 +126,17 @@ final class HostApplicationDelegate: NSObject, NSApplicationDelegate {
             keyEquivalent: "w"
         )
         fileMenuItem.submenu = fileMenu
+
+        let windowMenuItem = NSMenuItem(title: HostStrings.windowMenu, action: nil, keyEquivalent: "")
+        mainMenu.addItem(windowMenuItem)
+        let windowMenu = NSMenu(title: HostStrings.windowMenu)
+        let showMainWindowItem = windowMenu.addItem(
+            withTitle: HostStrings.showMainWindow,
+            action: #selector(showMainWindowMenuItem(_:)),
+            keyEquivalent: "0"
+        )
+        showMainWindowItem.target = self
+        windowMenuItem.submenu = windowMenu
 
         application.mainMenu = mainMenu
     }

@@ -300,6 +300,10 @@ h1 {
   background: linear-gradient(135deg, #7c3aed, #06b6d4);
 }
 
+.format-badge.vap {
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+}
+
 .format-row strong {
   display: block;
   font-size: 18px;
@@ -329,6 +333,35 @@ h1 {
 .privacy-band .button {
   background: #ffffff;
   color: #101827;
+}
+
+.support-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.support-list {
+  display: grid;
+  gap: 14px;
+}
+
+.support-item {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.support-item h3 {
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.support-item p {
+  margin: 0;
+  color: var(--muted);
 }
 
 .site-footer {
@@ -420,6 +453,7 @@ h1 {
 
   .feature-grid,
   .showcase,
+  .support-layout,
   .privacy-band {
     grid-template-columns: 1fr;
   }
