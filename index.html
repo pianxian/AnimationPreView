@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Animation Preview - SVGA & PAG Preview for macOS</title>
-  <meta name="description" content="Animation Preview is a lightweight macOS app and Quick Look extension for opening SVGA and PAG animation files locally.">
+  <title>SVGA &amp; PAG PreView - macOS Support</title>
+  <meta name="description" content="Support and product information for SVGA &amp; PAG PreView, a macOS preview app for SVGA, PAG, and VAP MP4 animation files.">
   <link rel="canonical" href="https://pianxian.github.io/AnimationPreView/">
-  <meta property="og:title" content="Animation Preview">
-  <meta property="og:description" content="Preview SVGA and PAG animation files instantly on macOS.">
+  <meta property="og:title" content="SVGA &amp; PAG PreView Support">
+  <meta property="og:description" content="Get help with SVGA, PAG, and VAP MP4 previews on macOS.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pianxian.github.io/AnimationPreView/">
   <meta property="og:image" content="https://pianxian.github.io/AnimationPreView/site-assets/hero-window.png">
@@ -18,13 +18,14 @@
     <nav class="nav" aria-label="Main navigation">
       <a class="brand" href="./">
         <img src="site-assets/app-icon.png" alt="">
-        <span>Animation Preview</span>
+        <span>SVGA &amp; PAG PreView</span>
       </a>
       <div class="nav-links">
         <a href="#features">Features</a>
         <a href="#formats">Formats</a>
+        <a href="#support">Support</a>
         <a href="privacy.html">Privacy</a>
-        <a href="https://github.com/pianxian/AnimationPreView">GitHub</a>
+        <a href="https://github.com/pianxian/AnimationPreView/issues">GitHub Issues</a>
       </div>
     </nav>
   </header>
@@ -33,11 +34,11 @@
     <section class="hero">
       <div class="hero-inner">
         <p class="eyebrow">macOS app + Quick Look extension</p>
-        <h1>Animation Preview</h1>
-        <p class="hero-copy">Preview SVGA and PAG animation files instantly on macOS. Open files in the app, inspect asset details, or use Finder Quick Look for fast local review.</p>
+        <h1>SVGA &amp; PAG PreView</h1>
+        <p class="hero-copy">Preview SVGA, PAG, Tencent VAP MP4, and standard MP4 animation files on macOS. Open files in the app, inspect asset details, or use Finder Quick Look for fast local review.</p>
         <div class="hero-actions">
-          <a class="button" href="#features">Explore Features</a>
-          <a class="button secondary" href="privacy.html">Privacy Policy</a>
+          <a class="button" href="#support">Get Support</a>
+          <a class="button secondary" href="https://github.com/pianxian/AnimationPreView/issues/new">Report an Issue</a>
         </div>
       </div>
     </section>
@@ -46,7 +47,7 @@
       <div class="container">
         <div class="section-heading">
           <h2>Fast animation checks without a project import.</h2>
-          <p>Animation Preview is built for designers and developers who need a focused way to review exported motion assets before they ship.</p>
+          <p>SVGA &amp; PAG PreView is built for designers and developers who need a focused way to review exported motion assets before they ship.</p>
         </div>
         <div class="feature-grid">
           <article class="feature">
@@ -90,6 +91,13 @@
                 <span>Review PAG motion files without adding them to an app project first.</span>
               </div>
             </div>
+            <div class="format-row">
+              <div class="format-badge vap">MP4</div>
+              <div>
+                <strong>VAP and standard .mp4 files</strong>
+                <span>Preview Tencent VAP effects with VAP playback and use standard video playback as a fallback for regular MP4 files.</span>
+              </div>
+            </div>
           </div>
         </div>
         <img src="site-assets/showcase-workflow.png" alt="Animation Preview showing SVGA and PAG files in a macOS workflow.">
@@ -101,9 +109,37 @@
         <div class="privacy-band">
           <div>
             <h2>Local-first by design.</h2>
-            <p>Animation Preview does not require an account, does not collect personal data, and does not upload your animation files.</p>
+            <p>SVGA &amp; PAG PreView does not require an account, does not collect personal data, and does not upload your animation files.</p>
           </div>
           <a class="button" href="privacy.html">Read Privacy Policy</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="support">
+      <div class="container support-layout">
+        <div class="section-heading">
+          <p class="eyebrow">Need help?</p>
+          <h2>Support for opening and previewing animation files.</h2>
+          <p>Use the troubleshooting steps below first. When the issue persists, open a GitHub Issue and include your macOS version, app version, file format, and any error message.</p>
+          <div class="hero-actions">
+            <a class="button" href="https://github.com/pianxian/AnimationPreView/issues/new">Create a Support Issue</a>
+            <a class="button secondary" href="https://github.com/pianxian/AnimationPreView/issues">View Existing Issues</a>
+          </div>
+        </div>
+        <div class="support-list">
+          <article class="support-item">
+            <h3>The file does not open</h3>
+            <p>Confirm that the file uses .svga, .pag, or .mp4 and that Finder can read it. Try opening it again from the app's File menu.</p>
+          </article>
+          <article class="support-item">
+            <h3>MP4 playback fails</h3>
+            <p>Check that the MP4 is complete and uses a supported codec. VAP files must include valid VAP metadata; damaged files show a playback warning.</p>
+          </article>
+          <article class="support-item">
+            <h3>Quick Look is unavailable</h3>
+            <p>Open the app once, then select the file in Finder and press Space. If the preview is still unavailable, restart Finder and report the file type in GitHub Issues.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -111,8 +147,8 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>© 2026 Animation Preview</span>
-      <span><a href="https://github.com/pianxian/AnimationPreView">GitHub Support</a></span>
+      <span>© 2026 SVGA &amp; PAG PreView</span>
+      <span><a href="https://github.com/pianxian/AnimationPreView/issues/new">Report an Issue</a> · <a href="privacy.html">Privacy Policy</a></span>
     </div>
   </footer>
 </body>
